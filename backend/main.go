@@ -1,14 +1,25 @@
 package main
 
 import (
+	"encoding/json"
 	"log"
 	"net/http"
+	"social-network/pkg/env"
+	"social-network/pkg/handlers/uploads"
 	"social-network/pkg/middlewares"
 )
 
 func main() {
+	env.Init()
+
 	http.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("Hello, World!"))
+	})
+
+	http.HandleFunc("POST /upload", func(w http.ResponseWriter, r *http.Request) {
+		uploadedImage := uploads.UploadImageHandler(w, r)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(uploadedImage)
 	})
 
 	log.Println("Server started on port 8080")
