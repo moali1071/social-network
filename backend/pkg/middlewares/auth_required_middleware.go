@@ -3,7 +3,7 @@ package middlewares
 import (
 	"log"
 	"net/http"
-	"social-network/pkg/db"
+	"social-network/pkg/db/sqlite"
 	"time"
 )
 
@@ -28,7 +28,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 		sessionsQuery := "SELECT expiresAt FROM sessions WHERE id = ?"
 		var expiresAtSession time.Time
 
-		sessionStmt, sessionErr := db.GetDB().Prepare(sessionsQuery)
+		sessionStmt, sessionErr := sqlite.GetDB().Prepare(sessionsQuery)
 		if sessionErr != nil {
 			log.Println(sessionErr)
 			http.Error(w, "Error preparing query", http.StatusInternalServerError)
@@ -46,7 +46,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 		if time.Now().After(expiresAtSession) {
 			deleteSessionQuery := "DELETE FROM sessions WHERE id = ?"
 
-			sessionExecErr := db.PrepareAndExecute(deleteSessionQuery, cookie.Value)
+			sessionExecErr := sqlite.PrepareAndExecute(deleteSessionQuery, cookie.Value)
 			if sessionExecErr != nil {
 				log.Println(sessionExecErr)
 				http.Error(w, "Error deleting session", http.StatusInternalServerError)
@@ -69,7 +69,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 		moreThanOneSessionQuery := "SELECT userId FROM sessions WHERE id = ?"
 		var userId int
 
-		moreThanOneSessionStmt, moreThanOneSessionError := db.GetDB().Prepare(moreThanOneSessionQuery)
+		moreThanOneSessionStmt, moreThanOneSessionError := sqlite.GetDB().Prepare(moreThanOneSessionQuery)
 		if moreThanOneSessionError != nil {
 			log.Println(moreThanOneSessionError)
 			http.Error(w, "Error preparing query", http.StatusInternalServerError)
@@ -89,7 +89,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 
 		deleteAllSessionsQuery := "DELETE FROM sessions WHERE userId = ? AND id != ?"
 
-		deleteAllSessionsExecErr := db.PrepareAndExecute(deleteAllSessionsQuery, userId, cookie.Value)
+		deleteAllSessionsExecErr := sqlite.PrepareAndExecute(deleteAllSessionsQuery, userId, cookie.Value)
 		if deleteAllSessionsExecErr != nil {
 			log.Println(deleteAllSessionsExecErr)
 			http.Error(w, "Error deleting sessions", http.StatusInternalServerError)
