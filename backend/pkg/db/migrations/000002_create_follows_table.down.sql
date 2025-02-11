@@ -2,9 +2,9 @@ CREATE TABLE Follows (
     id INTEGER PRIMARY KEY,
     createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-    followerID INTEGER NOT NULL,
-    followingID INTEGER NOT NULL,
-    PRIMARY KEY (followerID, followingID),
-    FOREIGN KEY (followerID) REFERENCES Users (id) ON DELETE CASCADE,
-    FOREIGN KEY (followingID) REFERENCES Users (id) ON DELETE CASCADE
+    followerId INTEGER NOT NULL,
+    followingId INTEGER NOT NULL,
+    PRIMARY KEY (followerId, followingId),
+    FOREIGN KEY (followerId) REFERENCES Users (id) ON DELETE CASCADE,
+    FOREIGN KEY (followingId) REFERENCES Users (id) ON DELETE CASCADE
 );
