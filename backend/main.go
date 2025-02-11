@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"social-network/pkg/db/sqlite"
 	"social-network/pkg/env"
 	"social-network/pkg/handlers/uploads"
 	"social-network/pkg/middlewares"
@@ -11,6 +12,9 @@ import (
 
 func main() {
 	env.Init()
+
+	sqlite.Init()
+	defer sqlite.CloseDB()
 
 	http.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("Hello, World!"))
