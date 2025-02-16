@@ -1,0 +1,9 @@
+CREATE TABLE Notifications (
+    id INTEGER PRIMARY KEY,
+    receiverId INTEGER NOT NULL,
+    metadata TEXT NOT NULL CHECK (json_valid(metadata)) DEFAULT '{}',
+    createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+    type TEXT NOT NULL,
+    FOREIGN KEY (receiverId) REFERENCES Users (id) ON DELETE CASCADE
+);
