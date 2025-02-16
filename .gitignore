@@ -5,3 +5,6 @@
 .DS_Store
 
 .env
+
+# Ignore database file
+social-network.db

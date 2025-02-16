@@ -1,0 +1,14 @@
+CREATE TABLE Reactions(
+    id INTEGER PRIMARY KEY,
+    authorId INTEGER NOT NULL,
+    postId INTEGER,
+    commentId INTEGER,
+    chatId INTEGER,
+    reaction TEXT NOT NULL,
+    createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (authorId) REFERENCES Users(id),
+    FOREIGN KEY (postId) REFERENCES Posts(id),
+    FOREIGN KEY (commentId) REFERENCES Comments(id),
+    FOREIGN KEY (chatId) REFERENCES Chats(id)
+);
