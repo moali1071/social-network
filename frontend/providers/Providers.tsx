@@ -17,7 +17,7 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
 		<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
 			<QueryClientProvider client={queryClient}>
 				{/* <AuthProvider> */}
-				{children}
+				<main>{children}</main>
 				{/* </AuthProvider> */}
 			</QueryClientProvider>
 		</ThemeProvider>
