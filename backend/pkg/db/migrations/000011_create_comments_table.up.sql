@@ -1,0 +1,11 @@
+CREATE TABLE Comments(
+    id INTEGER PRIMARY KEY,
+    authorId INTEGER NOT NULL,
+    postId INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    attachments TEXT,
+    FOREIGN KEY (authorId) REFERENCES Users(id),
+    FOREIGN KEY (postId) REFERENCES Posts(id)
+);
