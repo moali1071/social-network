@@ -14,6 +14,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 		cookie, cookieErr := r.Cookie("sessionId")
 
 		if cookieErr != nil {
+			log.Println("<AuthRequiredMiddleware> Error getting cookie: ", cookieErr)
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 			return
 		}
@@ -24,7 +25,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 		sessionStmt, sessionErr := sqlite.GetDB().Prepare(sessionsQuery)
 		if sessionErr != nil {
 			log.Println("<AuthRequiredMiddleware> Error preparing query: ", sessionErr)
-			http.Error(w, "Error preparing query", http.StatusInternalServerError)
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 			return
 		}
 		defer sessionStmt.Close()
@@ -32,7 +33,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 		err := sessionStmt.QueryRow(cookie.Value).Scan(&expiresAtSession)
 		if err != nil {
 			log.Println("<AuthRequiredMiddleware> Error scanning row: ", err)
-			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 			return
 		}
 
@@ -42,7 +43,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 			sessionExecErr := sqlite.PrepareAndExecute(deleteSessionQuery, cookie.Value)
 			if sessionExecErr != nil {
 				log.Println("<AuthRequiredMiddleware> Error deleting session: ", sessionExecErr)
-				http.Error(w, "Error deleting session", http.StatusInternalServerError)
+				http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 				return
 			}
 
@@ -74,7 +75,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 
 		if moreThanOneSessionError != nil {
 			log.Println("<AuthRequiredMiddleware> Error scanning row: ", moreThanOneSessionError)
-			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 			return
 		}
 
