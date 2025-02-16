@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/env"
+	"social-network/pkg/handlers/auth"
 	"social-network/pkg/handlers/uploads"
 	"social-network/pkg/middlewares"
 )
@@ -19,6 +20,9 @@ func main() {
 	http.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("Hello, World!"))
 	})
+
+	http.HandleFunc("POST /auth/sign-in", auth.AuthSignInHandler)
+	http.HandleFunc("POST /auth/sign-out", auth.AuthSignOutHandler)
 
 	http.HandleFunc("POST /upload", func(w http.ResponseWriter, r *http.Request) {
 		uploadedImage := uploads.UploadImageHandler(w, r)
