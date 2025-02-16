@@ -11,17 +11,10 @@ import (
 // If not, it redirects the user to the login page.
 func AuthRequiredMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-
-		// To avoid ERR_TOO_MANY_REDIRECTS, we need to check if the user is trying to access the login page
-		if r.URL.Path == "/login" {
-			next.ServeHTTP(w, r)
-			return
-		}
-
 		cookie, cookieErr := r.Cookie("sessionId")
 
 		if cookieErr != nil {
-			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 			return
 		}
 
@@ -30,7 +23,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 
 		sessionStmt, sessionErr := sqlite.GetDB().Prepare(sessionsQuery)
 		if sessionErr != nil {
-			log.Println(sessionErr)
+			log.Println("<AuthRequiredMiddleware> Error preparing query: ", sessionErr)
 			http.Error(w, "Error preparing query", http.StatusInternalServerError)
 			return
 		}
@@ -38,7 +31,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 
 		err := sessionStmt.QueryRow(cookie.Value).Scan(&expiresAtSession)
 		if err != nil {
-			log.Println(err)
+			log.Println("<AuthRequiredMiddleware> Error scanning row: ", err)
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}
@@ -48,7 +41,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 
 			sessionExecErr := sqlite.PrepareAndExecute(deleteSessionQuery, cookie.Value)
 			if sessionExecErr != nil {
-				log.Println(sessionExecErr)
+				log.Println("<AuthRequiredMiddleware> Error deleting session: ", sessionExecErr)
 				http.Error(w, "Error deleting session", http.StatusInternalServerError)
 				return
 			}
@@ -59,7 +52,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 				Expires: time.Now(),
 			})
 
-			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 			return
 		}
 
@@ -71,8 +64,8 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 
 		moreThanOneSessionStmt, moreThanOneSessionError := sqlite.GetDB().Prepare(moreThanOneSessionQuery)
 		if moreThanOneSessionError != nil {
-			log.Println(moreThanOneSessionError)
-			http.Error(w, "Error preparing query", http.StatusInternalServerError)
+			log.Println("<AuthRequiredMiddleware> Error preparing query: ", moreThanOneSessionError)
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 			return
 		}
 		defer moreThanOneSessionStmt.Close()
@@ -80,7 +73,7 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 		moreThanOneSessionError = moreThanOneSessionStmt.QueryRow(cookie.Value).Scan(&userId)
 
 		if moreThanOneSessionError != nil {
-			log.Println(moreThanOneSessionError)
+			log.Println("<AuthRequiredMiddleware> Error scanning row: ", moreThanOneSessionError)
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}
@@ -91,8 +84,8 @@ func AuthRequiredMiddleware(next http.Handler) http.Handler {
 
 		deleteAllSessionsExecErr := sqlite.PrepareAndExecute(deleteAllSessionsQuery, userId, cookie.Value)
 		if deleteAllSessionsExecErr != nil {
-			log.Println(deleteAllSessionsExecErr)
-			http.Error(w, "Error deleting sessions", http.StatusInternalServerError)
+			log.Println("<AuthRequiredMiddleware> Error deleting all sessions: ", deleteAllSessionsExecErr)
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 			return
 		}
 
