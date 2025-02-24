@@ -9,6 +9,7 @@ import (
 	"social-network/pkg/handlers/auth"
 	"social-network/pkg/handlers/uploads"
 	"social-network/pkg/middlewares"
+	"social-network/pkg/utils"
 )
 
 func main() {
@@ -30,6 +31,6 @@ func main() {
 		json.NewEncoder(w).Encode(uploadedImage)
 	})
 
-	log.Println("Server started on port 8080")
+	utils.LogInfo("API", "Server started at :8080")
 	log.Fatal(http.ListenAndServe(":8080", middlewares.LoggingMiddleware(middlewares.CorsMiddleware(http.DefaultServeMux))))
 }
