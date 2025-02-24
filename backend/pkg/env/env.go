@@ -1,8 +1,8 @@
 package env
 
 import (
-	"log"
 	"os"
+	"social-network/pkg/utils"
 	"strings"
 )
 
@@ -15,7 +15,8 @@ func Init() {
 func LoadEnv(filePath string) error {
 	data, err := os.ReadFile(filePath)
 	if err != nil {
-		log.Fatalln("Error reading .env file:", err)
+		// log.Fatalln("Error reading .env file:", err)
+		utils.LogFatal("Env", "Error reading .env file: %v", err)
 		return err
 	}
 
@@ -36,5 +37,6 @@ func LoadEnv(filePath string) error {
 		os.Setenv(key, value)
 	}
 
+	utils.LogInfo("Env", "Environment variables loaded from %s", filePath)
 	return nil
 }

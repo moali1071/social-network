@@ -6,11 +6,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
 	"mime/multipart"
 	"net/http"
 	"os"
 	Types "social-network/pkg/types"
+	"social-network/pkg/utils"
 )
 
 func UploadImageHandler(w http.ResponseWriter, r *http.Request) Types.UploadedImage {
@@ -18,14 +18,14 @@ func UploadImageHandler(w http.ResponseWriter, r *http.Request) Types.UploadedIm
 
 	err := r.ParseMultipartForm(maxUploadSize + 1)
 	if err != nil {
-		log.Println("<UploadImageHandler> Image too large")
+		utils.LogInfo("UploadImageHandler", "Image too large")
 		w.WriteHeader(http.StatusRequestEntityTooLarge)
 		return Types.UploadedImage{}
 	}
 
 	file, _, err := r.FormFile("image")
 	if err != nil {
-		log.Println("<UploadImageHandler> Error reading file")
+		utils.LogInfo("UploadImageHandler", "Error reading file")
 		w.WriteHeader(http.StatusInternalServerError)
 		return Types.UploadedImage{}
 	}
@@ -33,7 +33,7 @@ func UploadImageHandler(w http.ResponseWriter, r *http.Request) Types.UploadedIm
 
 	fileBytes, err := io.ReadAll(file)
 	if err != nil {
-		log.Println("<UploadImageHandler> Error reading file")
+		utils.LogInfo("UploadImageHandler", "Error reading file")
 		w.WriteHeader(http.StatusInternalServerError)
 		return Types.UploadedImage{}
 	}
@@ -46,13 +46,13 @@ func UploadImageHandler(w http.ResponseWriter, r *http.Request) Types.UploadedIm
 	fw, err := formData.CreateFormField("source")
 
 	if err != nil {
-		log.Println("<UploadImageHandler> Error creating source form field")
+		utils.LogInfo("UploadImageHandler", "Error creating source form field")
 		w.WriteHeader(http.StatusInternalServerError)
 		return Types.UploadedImage{}
 	}
 
 	if _, err = fw.Write([]byte(encoded)); err != nil {
-		log.Println("<UploadImageHandler> Error writing to source form field")
+		utils.LogInfo("UploadImageHandler", "Error writing to source form field")
 		w.WriteHeader(http.StatusInternalServerError)
 		return Types.UploadedImage{}
 	}
@@ -61,14 +61,14 @@ func UploadImageHandler(w http.ResponseWriter, r *http.Request) Types.UploadedIm
 	apiKey, exists := os.LookupEnv("FREEIMAGEHOST_API_KEY")
 
 	if !exists {
-		log.Println("<UploadImageHandler> API key not found")
+		utils.LogInfo("UploadImageHandler", "API key not found")
 		w.WriteHeader(http.StatusInternalServerError)
 		return Types.UploadedImage{}
 	}
 
 	req, err := http.NewRequest("POST", fmt.Sprintf("https://freeimage.host/api/1/upload?key=%s", apiKey), &b)
 	if err != nil {
-		log.Println("<UploadImageHandler> Error creating request")
+		utils.LogInfo("UploadImageHandler", "Error creating request")
 		w.WriteHeader(http.StatusInternalServerError)
 		return Types.UploadedImage{}
 	}
@@ -79,7 +79,7 @@ func UploadImageHandler(w http.ResponseWriter, r *http.Request) Types.UploadedIm
 
 	resp, err := client.Do(req)
 	if err != nil {
-		log.Println("<UploadImageHandler> Error sending request")
+		utils.LogInfo("UploadImageHandler", "Error sending request")
 		w.WriteHeader(http.StatusInternalServerError)
 		return Types.UploadedImage{}
 	}
@@ -87,7 +87,7 @@ func UploadImageHandler(w http.ResponseWriter, r *http.Request) Types.UploadedIm
 
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
-		log.Println("<UploadImageHandler> Error reading response")
+		utils.LogInfo("UploadImageHandler", "Error reading response")
 		w.WriteHeader(http.StatusInternalServerError)
 		return Types.UploadedImage{}
 	}
@@ -97,7 +97,7 @@ func UploadImageHandler(w http.ResponseWriter, r *http.Request) Types.UploadedIm
 	jsonUnmarshalErr := json.Unmarshal(respBody, &uploadedImage)
 
 	if jsonUnmarshalErr != nil {
-		log.Println("<UploadImageHandler> Error unmarshalling response")
+		utils.LogInfo("UploadImageHandler", "Error unmarshalling response")
 		w.WriteHeader(http.StatusInternalServerError)
 		return Types.UploadedImage{}
 	}

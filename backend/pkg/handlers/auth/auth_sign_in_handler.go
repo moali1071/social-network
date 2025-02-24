@@ -3,7 +3,6 @@ package auth
 import (
 	"database/sql"
 	"encoding/json"
-	"log"
 	"net/http"
 	"regexp"
 	"social-network/pkg/db/sqlite"
@@ -21,7 +20,7 @@ func AuthSignInHandler(w http.ResponseWriter, r *http.Request) {
 	var body AuthSignInBody
 	err := json.NewDecoder(r.Body).Decode(&body)
 	if err != nil {
-		log.Println("<AuthSignInHandler> Error decoding request body:", err)
+		utils.LogInfo("AuthSignInHandler", "Error decoding request body: %v", err)
 		http.Error(w, "Bad Request", http.StatusBadRequest)
 		return
 	}
@@ -34,7 +33,7 @@ func AuthSignInHandler(w http.ResponseWriter, r *http.Request) {
 	password := body.Password
 
 	if !isEmail && (len(identifier) < 3 || len(identifier) > 20) || len(password) < 8 || len(password) > 128 {
-		log.Println("<AuthSignInHandler> Invalid identifier or password")
+		utils.LogInfo("AuthSignInHandler", "Invalid identifier or password")
 		http.Error(w, "Bad Request", http.StatusBadRequest)
 		return
 	}
@@ -49,7 +48,7 @@ func AuthSignInHandler(w http.ResponseWriter, r *http.Request) {
 
 	userStmt, userErr := sqlite.GetDB().Prepare(userQuery)
 	if userErr != nil {
-		log.Println("<AuthSignInHandler> Error preparing user query:", userErr)
+		utils.LogInfo("AuthSignInHandler", "Error preparing user query: %v", userErr)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
@@ -61,18 +60,18 @@ func AuthSignInHandler(w http.ResponseWriter, r *http.Request) {
 	findUserErr := userStmt.QueryRow(identifier).Scan(&userId, &hashedPassword)
 	switch {
 	case findUserErr == sql.ErrNoRows:
-		log.Println("<AuthSignInHandler> User not found")
+		utils.LogInfo("AuthSignInHandler", "User not found")
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	case findUserErr != nil:
-		log.Println("<AuthSignInHandler> Error finding user:", findUserErr)
+		utils.LogInfo("AuthSignInHandler", "Error finding user: %v", findUserErr)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
 	compareErr := utils.CompareHashAndPassword(hashedPassword, password)
 	if compareErr != nil {
-		log.Println("<AuthSignInHandler> Error comparing password:", compareErr)
+		utils.LogInfo("AuthSignInHandler", "Invalid password")
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
@@ -82,7 +81,7 @@ func AuthSignInHandler(w http.ResponseWriter, r *http.Request) {
 
 	sessionDeleteExecErr := sqlite.PrepareAndExecute(sessionDeleteQuery, userId)
 	if sessionDeleteExecErr != nil {
-		log.Println("<AuthSignInHandler> Error deleting existing sessions:", sessionDeleteExecErr)
+		utils.LogInfo("AuthSignInHandler", "Error deleting existing sessions: %v", sessionDeleteExecErr)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
@@ -102,7 +101,7 @@ func AuthSignInHandler(w http.ResponseWriter, r *http.Request) {
 
 	sessionAddExecErr := sqlite.PrepareAndExecute(sessionsAddQuery, sessionId, userId, createdAt, expiresAt)
 	if sessionAddExecErr != nil {
-		log.Println("<AuthSignInHandler> Error adding session:", sessionAddExecErr)
+		utils.LogInfo("AuthSignInHandler", "Error adding session: %v", sessionAddExecErr)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
