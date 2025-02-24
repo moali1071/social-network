@@ -31,5 +31,5 @@ func main() {
 	})
 
 	log.Println("Server started on port 8080")
-	log.Fatal(http.ListenAndServe(":8080", middlewares.CorsMiddleware(http.DefaultServeMux)))
+	log.Fatal(http.ListenAndServe(":8080", middlewares.LoggingMiddleware(middlewares.CorsMiddleware(http.DefaultServeMux))))
 }
