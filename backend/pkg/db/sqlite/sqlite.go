@@ -19,7 +19,6 @@ var once sync.Once
 //TODO: Replace with Social Network stuff
 
 // Init initializes the database connection
-// Init initializes the database connection
 func Init() {
 	once.Do(func() {
 		dbFile := "./social-network.db"
@@ -28,20 +27,20 @@ func Init() {
 
 		conn, err := sql.Open("sqlite3", dbFile)
 		if err != nil {
-			log.Fatalf("Error opening the database: %s", err)
+			log.Fatalf("<DB> Error opening the database: %s", err)
 			return
 		}
 
 		if err := conn.Ping(); err != nil {
-			log.Fatalf("Error connecting to the database: %s", err)
+			log.Fatalf("<DB> Error connecting to the database: %s", err)
 			return
 		}
 
 		if !dbExists {
-			log.Println("Database file does not exist. Creating a new file and seeding database...")
+			log.Println("<DB> Database file does not exist. Creating a new file and seeding database...")
 		}
 
-		log.Println("Connected to the database")
+		log.Println("<DB> Connected to the database")
 
 		instance = &Types.Database{
 			Conn: conn,
@@ -52,21 +51,21 @@ func Init() {
 			"sqlite3://"+dbFile,
 		)
 		if err != nil {
-			log.Fatal("Failed to initialize migrations:", err)
+			log.Fatal("<DB> Failed to initialize migrations:", err)
 		}
 
 		// Get the current applied migration version
 		version, dirty, err := m.Version()
 		if err != nil {
 			if err == migrate.ErrNilVersion {
-				log.Println("No migrations applied yet.")
+				log.Println("<DB> No migrations applied yet.")
 			} else {
-				log.Fatal("Failed to fetch migration version:", err)
+				log.Fatal("<DB> Failed to fetch migration version:", err)
 			}
 		} else {
-			log.Printf("Current migration version: %d\n", version)
+			log.Printf("<DB >Current migration version: %d\n", version)
 			if dirty {
-				log.Println("Migration state is dirty! Consider fixing it.")
+				log.Println("<DB> Migration state is dirty! Consider fixing it.")
 			}
 		}
 
@@ -74,12 +73,12 @@ func Init() {
 		err = m.Up()
 		if err != nil {
 			if err == migrate.ErrNoChange {
-				log.Println("No new migrations to apply.")
+				log.Println("<DB> No new migrations to apply.")
 			} else {
-				log.Fatal("Migration failed:", err)
+				log.Fatal("<DB> Migration failed:", err)
 			}
 		} else {
-			log.Println("Migrations applied successfully!")
+			log.Println("<DB> Migrations applied successfully!")
 		}
 
 		// Seed the database if it was just created
@@ -101,18 +100,18 @@ func seedDB() {
 	for _, query := range initialData {
 		if err := PrepareAndExecute(query); err != nil {
 			log.Println(query)
-			log.Fatalf("Error inserting initial data: %s", err)
+			log.Fatalf("<DB> Error inserting initial data: %s", err)
 			return
 		}
 	}
 
-	log.Println("Database seeded successfully")
+	log.Println("<DB> Database seeded successfully")
 }
 
 // GetDB returns the database instance
 func GetDB() *sql.DB {
 	if instance == nil {
-		log.Fatal("Database not initialized. Call Init() first.")
+		log.Fatal("<DB> Database not initialized. Call Init() first.")
 	}
 	return instance.Conn
 }
@@ -123,7 +122,7 @@ func CloseDB() {
 		instance.Mu.Lock()
 		defer instance.Mu.Unlock()
 		if err := instance.Conn.Close(); err != nil {
-			log.Printf("Error closing the database: %s", err)
+			log.Printf("<DB> Error closing the database: %s", err)
 		}
 	}
 }
@@ -133,7 +132,7 @@ func CloseDB() {
 func PrepareAndExecute(query string, args ...interface{}) error {
 	stmt, stmtErr := GetDB().Prepare(query)
 	if stmtErr != nil {
-		log.Printf("Error preparing query: %s", stmtErr)
+		log.Printf("<DB> Error preparing query: %s", stmtErr)
 		return stmtErr
 	}
 
@@ -141,7 +140,7 @@ func PrepareAndExecute(query string, args ...interface{}) error {
 
 	_, execErr := stmt.Exec(args...)
 	if execErr != nil {
-		log.Printf("Error executing query: %s", execErr)
+		log.Printf("<DB> Error executing query: %s", execErr)
 		return execErr
 	}
 
