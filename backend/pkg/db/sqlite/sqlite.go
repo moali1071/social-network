@@ -2,8 +2,10 @@ package sqlite
 
 import (
 	"database/sql"
+	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 	Types "social-network/pkg/types"
 	"social-network/pkg/utils"
 	"sync"
@@ -16,8 +18,6 @@ import (
 
 var instance *Types.Database
 var once sync.Once
-
-//TODO: Replace with Social Network stuff
 
 // Init initializes the database connection
 func Init() {
@@ -64,7 +64,9 @@ func Init() {
 				utils.LogFatal("DB", "Failed to fetch migration version: %s", err)
 			}
 		} else {
+			migrationName := getMigrationName(version)
 			utils.LogInfo("DB", "Current migration version: %d", version)
+			utils.LogInfo("DB", "Last migration file: %s", migrationName)
 			if dirty {
 				utils.LogInfo("DB", "Migration state is dirty! Consider fixing it.")
 			}
@@ -145,4 +147,25 @@ func PrepareAndExecute(query string, args ...interface{}) error {
 	}
 
 	return nil
+}
+
+// getMigrationName returns the migration file name for a given version
+func getMigrationName(version uint) string {
+	migrationsDir := "./pkg/db/migrations"
+	files, err := os.ReadDir(migrationsDir)
+	if err != nil {
+		utils.LogFatal("DB", "Failed to read migrations directory: %s", err)
+	}
+
+	for _, file := range files {
+		if !file.IsDir() && filepath.Ext(file.Name()) == ".sql" {
+			var fileVersion uint
+			_, err := fmt.Sscanf(file.Name(), "%d_", &fileVersion)
+			if err == nil && fileVersion == version {
+				return file.Name()
+			}
+		}
+	}
+
+	return "unknown"
 }
