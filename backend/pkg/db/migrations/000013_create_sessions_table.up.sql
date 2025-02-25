@@ -1,0 +1,8 @@
+CREATE TABLE Sessions (
+	id TEXT PRIMARY KEY,
+	userId INTEGER NOT NULL,
+	data TEXT,
+	createdAt DATETIME NOT NULL,
+	expiresAt DATETIME NOT NULL,
+	FOREIGN KEY (userId) REFERENCES Users(id)
+);
