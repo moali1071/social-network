@@ -11,6 +11,10 @@ func LoggingMiddleware(next http.Handler) http.Handler {
 		rr := &responseRecorder{w, http.StatusOK}
 		next.ServeHTTP(rr, r)
 
+		if r.Method == "OPTIONS" && rr.statusCode == http.StatusOK {
+			return
+		}
+
 		log.Printf("<API> %s %s %d\n", r.Method, r.URL.String(), rr.statusCode)
 	})
 }
