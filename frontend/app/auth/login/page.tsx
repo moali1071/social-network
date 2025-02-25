@@ -6,6 +6,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { LoginBody, useLogin } from "@/api/endpoints/auth";
 import { SubmitHandler, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -27,7 +28,11 @@ export default function Login() {
 		},
 	});
 
-	const { mutate, isPending } = useLogin();
+	const { mutate, isPending } = useLogin({
+		onSuccess: () => {
+			toast.success("Logged in successfully.");
+		},
+	});
 
 	const onSubmit: SubmitHandler<LoginBody> = async data => {
 		mutate(data);

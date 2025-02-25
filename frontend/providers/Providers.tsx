@@ -3,6 +3,7 @@
 // import { AuthProvider } from "@/contexts/AuthContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "./ThemeProvider";
+import { Toaster } from "@/components/ui/sonner";
 
 export const Providers = ({ children }: { children: React.ReactNode }) => {
 	const queryClient = new QueryClient();
@@ -18,6 +19,7 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
 			<QueryClientProvider client={queryClient}>
 				{/* <AuthProvider> */}
 				<main>{children}</main>
+				<Toaster />
 				{/* </AuthProvider> */}
 			</QueryClientProvider>
 		</ThemeProvider>
