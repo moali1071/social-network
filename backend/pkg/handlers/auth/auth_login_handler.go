@@ -91,12 +91,6 @@ func AuthLoginHandler(w http.ResponseWriter, r *http.Request) {
 	createdAt := time.Now()
 	expiresAt := createdAt.Add(24 * time.Hour)
 
-	http.SetCookie(w, &http.Cookie{
-		Name:    "sessionId",
-		Value:   sessionId,
-		Expires: expiresAt,
-	})
-
 	sessionsAddQuery := "INSERT INTO sessions (id, userId, createdAt, expiresAt) VALUES (?, ?, ?, ?)"
 
 	sessionAddExecErr := sqlite.PrepareAndExecute(sessionsAddQuery, sessionId, userId, createdAt, expiresAt)
@@ -106,5 +100,5 @@ func AuthLoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]string{"sessionId": sessionId})
 }

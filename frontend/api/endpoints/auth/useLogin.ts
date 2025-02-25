@@ -7,7 +7,11 @@ export interface LoginBody {
 	password: string;
 }
 
-export const useLogin = (options?: MutationOptions<void, LoginBody>) => {
+interface LoginResponse {
+	sessionId: string;
+}
+
+export const useLogin = (options?: MutationOptions<LoginResponse, LoginBody>) => {
 	const client = useClient();
 	const mutationKey = ["login"];
 

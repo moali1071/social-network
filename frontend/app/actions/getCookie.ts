@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 
-export async function setLoginCookie(value: string) {
+export async function getCookie(key: string) {
 	const cookieStore = await cookies();
-	cookieStore.set("sessionId", value);
+	return cookieStore.get(key);
 }

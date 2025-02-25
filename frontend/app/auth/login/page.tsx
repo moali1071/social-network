@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { LoginBody, useLogin } from "@/api/endpoints/auth";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
+import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -20,6 +22,10 @@ const formSchema = z.object({
 });
 
 export default function Login() {
+	const { login } = useAuth();
+
+	const router = useRouter();
+
 	const form = useForm<LoginBody>({
 		resolver: zodResolver(formSchema),
 		defaultValues: {
@@ -29,11 +35,14 @@ export default function Login() {
 	});
 
 	const { mutate, isPending } = useLogin({
-		onError: () => {
+		onError: (error, variables, context) => {
+			console.log({ error, variables, context });
 			toast.error("Failed to login.");
 		},
-		onSuccess: () => {
+		onSuccess: ({ sessionId }) => {
+			login(sessionId);
 			toast.success("Logged in successfully.");
+			router.push("/");
 		},
 	});
 
