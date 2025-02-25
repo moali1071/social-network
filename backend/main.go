@@ -22,8 +22,8 @@ func main() {
 		w.Write([]byte("Hello, World!"))
 	})
 
-	http.HandleFunc("POST /auth/sign-in", auth.AuthSignInHandler)
-	http.HandleFunc("POST /auth/sign-out", auth.AuthSignOutHandler)
+	http.HandleFunc("POST /auth/login", auth.AuthLoginHandler)
+	http.HandleFunc("POST /auth/logout", auth.AuthLogoutHandler)
 
 	http.HandleFunc("POST /upload", func(w http.ResponseWriter, r *http.Request) {
 		uploadedImage := uploads.UploadImageHandler(w, r)

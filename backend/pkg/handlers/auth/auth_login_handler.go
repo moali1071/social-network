@@ -11,16 +11,16 @@ import (
 	"time"
 )
 
-type AuthSignInBody struct {
+type AuthLoginBody struct {
 	Identifier string `json:"identifier"`
 	Password   string `json:"password"`
 }
 
-func AuthSignInHandler(w http.ResponseWriter, r *http.Request) {
-	var body AuthSignInBody
+func AuthLoginHandler(w http.ResponseWriter, r *http.Request) {
+	var body AuthLoginBody
 	err := json.NewDecoder(r.Body).Decode(&body)
 	if err != nil {
-		utils.LogInfo("AuthSignInHandler", "Error decoding request body: %v", err)
+		utils.LogInfo("AuthLoginHandler", "Error decoding request body: %v", err)
 		http.Error(w, "Bad Request", http.StatusBadRequest)
 		return
 	}
@@ -33,7 +33,7 @@ func AuthSignInHandler(w http.ResponseWriter, r *http.Request) {
 	password := body.Password
 
 	if !isEmail && (len(identifier) < 3 || len(identifier) > 20) || len(password) < 8 || len(password) > 128 {
-		utils.LogInfo("AuthSignInHandler", "Invalid identifier or password")
+		utils.LogInfo("AuthLoginHandler", "Invalid identifier or password")
 		http.Error(w, "Bad Request", http.StatusBadRequest)
 		return
 	}
@@ -48,7 +48,7 @@ func AuthSignInHandler(w http.ResponseWriter, r *http.Request) {
 
 	userStmt, userErr := sqlite.GetDB().Prepare(userQuery)
 	if userErr != nil {
-		utils.LogInfo("AuthSignInHandler", "Error preparing user query: %v", userErr)
+		utils.LogInfo("AuthLoginHandler", "Error preparing user query: %v", userErr)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
@@ -60,18 +60,18 @@ func AuthSignInHandler(w http.ResponseWriter, r *http.Request) {
 	findUserErr := userStmt.QueryRow(identifier).Scan(&userId, &hashedPassword)
 	switch {
 	case findUserErr == sql.ErrNoRows:
-		utils.LogInfo("AuthSignInHandler", "User not found")
+		utils.LogInfo("AuthLoginHandler", "User not found")
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	case findUserErr != nil:
-		utils.LogInfo("AuthSignInHandler", "Error finding user: %v", findUserErr)
+		utils.LogInfo("AuthLoginHandler", "Error finding user: %v", findUserErr)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
 	compareErr := utils.CompareHashAndPassword(hashedPassword, password)
 	if compareErr != nil {
-		utils.LogInfo("AuthSignInHandler", "Invalid password")
+		utils.LogInfo("AuthLoginHandler", "Invalid password")
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}

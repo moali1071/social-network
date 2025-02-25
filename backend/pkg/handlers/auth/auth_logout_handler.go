@@ -7,10 +7,10 @@ import (
 	"time"
 )
 
-func AuthSignOutHandler(w http.ResponseWriter, r *http.Request) {
+func AuthLogoutHandler(w http.ResponseWriter, r *http.Request) {
 	cookie, cookieErr := r.Cookie("sessionId")
 	if cookieErr != nil {
-		utils.LogInfo("AuthSignOutHandler", "Error getting cookie: %v", cookieErr)
+		utils.LogInfo("AuthLogoutHandler", "Error getting cookie: %v", cookieErr)
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
@@ -21,7 +21,7 @@ func AuthSignOutHandler(w http.ResponseWriter, r *http.Request) {
 
 	sessionDeleteExecErr := sqlite.PrepareAndExecute(sessionDeleteQuery, sessionId)
 	if sessionDeleteExecErr != nil {
-		utils.LogInfo("AuthSignOutHandler", "Error deleting session: %v", sessionDeleteExecErr)
+		utils.LogInfo("AuthLogoutHandler", "Error deleting session: %v", sessionDeleteExecErr)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
