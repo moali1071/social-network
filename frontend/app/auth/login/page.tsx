@@ -35,8 +35,7 @@ export default function Login() {
 	});
 
 	const { mutate, isPending } = useLogin({
-		onError: (error, variables, context) => {
-			console.log({ error, variables, context });
+		onError: () => {
 			toast.error("Failed to login.");
 		},
 		onSuccess: ({ sessionId }) => {
