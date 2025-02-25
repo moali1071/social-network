@@ -1,0 +1,84 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { LoginBody } from "@/api/endpoints/auth";
+import { SubmitHandler, useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const formSchema = z.object({
+	identifier: z.string().min(1, {
+		message: "Username/Email is required.",
+	}),
+	password: z.string().min(1, {
+		message: "Password is required.",
+	}),
+});
+
+export default function Login() {
+	const form = useForm<LoginBody>({
+		resolver: zodResolver(formSchema),
+		defaultValues: {
+			identifier: "",
+			password: "",
+		},
+	});
+
+	const onSubmit: SubmitHandler<LoginBody> = async data => {
+		console.log(data);
+	};
+
+	return (
+		<>
+			<title>Social Network - Login</title>
+			<div className="h-screen flex justify-center items-center p-4">
+				<Card className="w-96">
+					<CardHeader>
+						<CardTitle>Login</CardTitle>
+					</CardHeader>
+
+					<CardContent>
+						<Form {...form}>
+							<form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
+								<FormField
+									control={form.control}
+									name="identifier"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Username/Email</FormLabel>
+											<FormControl>
+												<Input placeholder="Enter your username or email" {...field} />
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={form.control}
+									name="password"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Password</FormLabel>
+											<FormControl>
+												<Input placeholder="Enter your password" type="password" {...field} />
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+								<Button type="submit">
+									{/* {isPending && <i className="fas fa-spinner fa-spin mr-2 text-blue-500" />} */}
+									Login
+								</Button>
+							</form>
+						</Form>
+					</CardContent>
+				</Card>
+			</div>
+		</>
+	);
+}
