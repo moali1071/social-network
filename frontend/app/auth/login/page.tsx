@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { LoginBody } from "@/api/endpoints/auth";
+import { LoginBody, useLogin } from "@/api/endpoints/auth";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -27,8 +27,10 @@ export default function Login() {
 		},
 	});
 
+	const { mutate, isPending } = useLogin();
+
 	const onSubmit: SubmitHandler<LoginBody> = async data => {
-		console.log(data);
+		mutate(data);
 	};
 
 	return (
@@ -71,7 +73,7 @@ export default function Login() {
 									)}
 								/>
 								<Button type="submit">
-									{/* {isPending && <i className="fas fa-spinner fa-spin mr-2 text-blue-500" />} */}
+									{isPending && <i className="fas fa-spinner fa-spin mr-2 text-blue-500" />}
 									Login
 								</Button>
 							</form>
