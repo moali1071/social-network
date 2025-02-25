@@ -1,5 +1,5 @@
 import { MutationOptions } from "@/api/types";
-import { useClient } from "@/api/hooks/useClient";
+import { useAxios } from "@/api/hooks/useAxios";
 import { useMutation } from "@tanstack/react-query";
 
 export interface LoginBody {
@@ -12,7 +12,7 @@ interface LoginResponse {
 }
 
 export const useLogin = (options?: MutationOptions<LoginResponse, LoginBody>) => {
-	const client = useClient();
+	const client = useAxios();
 	const mutationKey = ["login"];
 
 	const mutationFn = async (body: LoginBody) => {

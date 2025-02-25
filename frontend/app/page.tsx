@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { useFetchUserBySession } from "@/api/endpoints/users";
 import { useLogout } from "@/api/endpoints/auth";
 
 export default function Home() {
@@ -17,6 +18,10 @@ export default function Home() {
 			toast.error("Failed to logout");
 		},
 	});
+
+	const { data } = useFetchUserBySession({ enabled: !!sessionId });
+
+	console.log(data?.user);
 
 	return (
 		<div>

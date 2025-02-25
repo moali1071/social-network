@@ -8,6 +8,7 @@ import (
 	"social-network/pkg/env"
 	"social-network/pkg/handlers/auth"
 	"social-network/pkg/handlers/uploads"
+	"social-network/pkg/handlers/users"
 	"social-network/pkg/middlewares"
 	"social-network/pkg/utils"
 )
@@ -24,6 +25,8 @@ func main() {
 
 	http.HandleFunc("POST /auth/login", auth.AuthLoginHandler)
 	http.HandleFunc("POST /auth/logout", auth.AuthLogoutHandler)
+
+	http.HandleFunc("GET /users/by-session", users.UserBySessionHandler)
 
 	http.HandleFunc("POST /upload", func(w http.ResponseWriter, r *http.Request) {
 		uploadedImage := uploads.UploadImageHandler(w, r)
