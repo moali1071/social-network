@@ -1,21 +1,27 @@
 package auth
 
 import (
+	"encoding/json"
 	"net/http"
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/utils"
 	"time"
 )
 
+type AuthLogoutBody struct {
+	SessionId string `json:"sessionId"`
+}
+
 func AuthLogoutHandler(w http.ResponseWriter, r *http.Request) {
-	cookie, cookieErr := r.Cookie("sessionId")
-	if cookieErr != nil {
-		utils.LogInfo("AuthLogoutHandler", "Error getting cookie: %v", cookieErr)
-		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+	var body AuthLogoutBody
+	err := json.NewDecoder(r.Body).Decode(&body)
+	if err != nil {
+		utils.LogInfo("AuthLogoutHandler", "Error decoding request body: %v", err)
+		http.Error(w, "Bad Request", http.StatusBadRequest)
 		return
 	}
 
-	sessionId := cookie.Value
+	sessionId := body.SessionId
 
 	sessionDeleteQuery := "DELETE FROM sessions WHERE id = ?"
 
