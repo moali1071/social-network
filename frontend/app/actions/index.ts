@@ -1,1 +1,1 @@
-export * from "./setLoginCookie"
+export * from "./setLoginCookie";
