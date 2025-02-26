@@ -66,9 +66,9 @@ export default function Login() {
 									name="identifier"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel>Nickname/Email</FormLabel>
+											<FormLabel>Email/Nickname</FormLabel>
 											<FormControl>
-												<Input placeholder="Enter your nickname or email" {...field} />
+												<Input placeholder="Enter your email or nickname" {...field} />
 											</FormControl>
 											<FormMessage />
 										</FormItem>
