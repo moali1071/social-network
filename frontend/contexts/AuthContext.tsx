@@ -62,14 +62,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
 	const login = (sessionId: string) => {
 		(async () => {
-			setCookie("sessionId", sessionId);
+			await setCookie("sessionId", sessionId);
 			setAuth({ sessionId, user: data?.user });
 		})();
 	};
 
 	const logout = () => {
 		(async () => {
-			deleteCookie("sessionId");
+			await deleteCookie("sessionId");
 			setAuth(undefined);
 		})();
 	};
