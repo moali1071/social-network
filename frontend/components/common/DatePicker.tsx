@@ -13,6 +13,8 @@ interface DatePickerProps extends Omit<DayPickerSingleProps, "mode"> {}
 
 export const DatePicker = (props: DatePickerProps) => {
 	const { selected } = props;
+
+	const [open, setOpen] = useState(false);
 	const [date, setDate] = useState<Date | undefined>(selected);
 
 	const formattedDate = useMemo(() => {
@@ -22,25 +24,48 @@ export const DatePicker = (props: DatePickerProps) => {
 	}, [date]);
 
 	return (
-		<Popover>
+		<Popover open={open}>
 			<PopoverTrigger asChild>
 				{date ? (
-					<Button className={cn("w-[240px] justify-between font-normal")} variant={"outline"}>
+					<Button
+						className={cn("w-[240px] justify-between font-normal")}
+						variant={"outline"}
+						onClick={() => setOpen(!open)}
+					>
 						<div className="flex items-center gap-2">
 							<CalendarIcon />
 							{formattedDate}
 						</div>
-						<i className="fas fa-times ml-2 hover:text-gray-300 transition-colors" onClick={() => setDate(undefined)} />
+						<i
+							className="fas fa-times ml-2 hover:text-gray-300 transition-colors"
+							onClick={e => {
+								e.stopPropagation();
+								setDate(undefined);
+							}}
+						/>
 					</Button>
 				) : (
-					<Button className={cn("w-[240px] justify-start font-normal", !date && "text-gray-300")} variant={"outline"}>
+					<Button
+						className={cn("w-[240px] justify-start font-normal", !date && "text-gray-300")}
+						variant={"outline"}
+						onClick={() => setOpen(!open)}
+					>
 						<CalendarIcon />
-						{date ? formattedDate : <span>Pick a date</span>}
+						<span>Pick a date</span>
 					</Button>
 				)}
 			</PopoverTrigger>
 			<PopoverContent align="start" className="w-auto p-0">
-				<Calendar mode="single" selected={date} initialFocus onSelect={setDate} {...props} />
+				<Calendar
+					mode="single"
+					selected={date}
+					initialFocus
+					onSelect={date => {
+						setDate(date);
+						setOpen(false);
+					}}
+					{...props}
+				/>
 			</PopoverContent>
 		</Popover>
 	);
