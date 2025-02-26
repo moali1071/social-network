@@ -30,7 +30,7 @@ export const DatePicker = (props: DatePickerProps) => {
 							<CalendarIcon />
 							{formattedDate}
 						</div>
-						<i className="fas fa-times ml-2" onClick={() => setDate(undefined)} />
+						<i className="fas fa-times ml-2 hover:text-gray-300 transition-colors" onClick={() => setDate(undefined)} />
 					</Button>
 				) : (
 					<Button className={cn("w-[240px] justify-start font-normal", !date && "text-gray-300")} variant={"outline"}>
