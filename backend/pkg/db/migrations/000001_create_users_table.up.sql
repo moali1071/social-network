@@ -6,9 +6,11 @@ CREATE TABLE Users (
     lastName TEXT NOT NULL,
     gender TEXT NOT NULL,
     dateOfBirth TEXT NOT NULL,
-    username TEXT UNIQUE NOT NULL,
+    nickname TEXT UNIQUE,
     email TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
     profilePicture TEXT,
-    bio TEXT
+    bio TEXT,
+    CONSTRAINT email_unique UNIQUE (email),
+    CONSTRAINT nickname_unique UNIQUE (nickname)
 );

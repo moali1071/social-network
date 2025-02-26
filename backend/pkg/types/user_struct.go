@@ -9,9 +9,9 @@ type User struct {
 	Name           string `json:"name"`
 	Gender         string `json:"gender"`
 	DateOfBirth    string `json:"dateOfBirth"`
-	Username       string `json:"username"`
+	NickName       string `json:"nickName,omitempty"`
 	Email          string `json:"email"`
 	Password       string `json:"password"`
-	ProfilePicture string `json:"profilePicture"`
-	Bio            string `json:"bio"`
+	ProfilePicture string `json:"profilePicture,omitempty"`
+	Bio            string `json:"bio,omitempty"`
 }
