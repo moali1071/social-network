@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/common";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetchUserBySession } from "@/api/endpoints/users";
@@ -32,6 +33,7 @@ export default function Home() {
 					Logout
 				</Button>
 			)}
+			<DatePicker />
 		</div>
 	);
 }
