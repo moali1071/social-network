@@ -1,5 +1,5 @@
 export interface IUser {
-	id: string;
+	id: number;
 	createdAt: string;
 	updatedAt: string;
 
