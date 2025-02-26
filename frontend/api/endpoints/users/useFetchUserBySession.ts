@@ -4,7 +4,7 @@ import { useAxios } from "@/api/hooks/useAxios";
 import { useQuery } from "@tanstack/react-query";
 
 interface Response {
-	user: IUser;
+	user: Pick<IUser, "id">;
 }
 
 export function useFetchUserBySession(options?: QueryOptions<Response>) {

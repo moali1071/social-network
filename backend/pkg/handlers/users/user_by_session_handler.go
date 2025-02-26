@@ -2,7 +2,6 @@ package users
 
 import (
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
 	"social-network/pkg/db/sqlite"
@@ -30,7 +29,7 @@ func UserBySessionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userQuery := "SELECT * FROM users WHERE id = ?"
+	userQuery := "SELECT id FROM users WHERE id = ?"
 
 	userStmt, userErr := sqlite.GetDB().Prepare(userQuery)
 
@@ -42,7 +41,7 @@ func UserBySessionHandler(w http.ResponseWriter, r *http.Request) {
 
 	var user Types.User
 
-	userRowErr := userStmt.QueryRow(userId).Scan(&user.ID, &user.CreatedAt, &user.UpdatedAt, &user.FirstName, &user.LastName, &user.Gender, &user.DateOfBirth, &user.Username, &user.Email, &user.Password, &user.ProfilePicture, &user.Bio)
+	userRowErr := userStmt.QueryRow(userId).Scan(&user.ID)
 
 	if userRowErr != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
@@ -50,10 +49,10 @@ func UserBySessionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user.Name = fmt.Sprintf("%s %s", user.FirstName, user.LastName)
-
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
-		"user": user,
+		"user": map[string]interface{}{
+			"id": user.ID,
+		},
 	})
 }
