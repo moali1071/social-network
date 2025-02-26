@@ -3,11 +3,10 @@
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { useFetchUserBySession } from "@/api/endpoints/users";
 import { useLogout } from "@/api/endpoints/auth";
 
 export default function Home() {
-	const { logout, isLoggedIn, sessionId } = useAuth();
+	const { logout, isLoggedIn, sessionId, user } = useAuth();
 
 	const { mutate, isPending } = useLogout({
 		onSuccess: () => {
@@ -19,9 +18,7 @@ export default function Home() {
 		},
 	});
 
-	const { data } = useFetchUserBySession({ enabled: !!sessionId });
-
-	console.log(data?.user);
+	console.log(user);
 
 	return (
 		<div>

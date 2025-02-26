@@ -3,20 +3,22 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { deleteCookie, getCookie, setCookie } from "@/app/actions";
 import { redirect, usePathname } from "next/navigation";
+import { useFetchUserBySession } from "@/api/endpoints/users";
 
-// interface User {
-// 	id: number;
-// }
+interface User {
+	id: number;
+}
 
 interface Auth {
 	sessionId: string;
+	user?: Pick<User, "id">;
 }
 
 interface AuthContextType {
 	sessionId: string;
 	login: (sessionId: string) => void;
 	logout: () => void;
-	// user?: User;
+	user?: User;
 	isLoggedIn: boolean;
 	isLoading: boolean;
 }
@@ -31,6 +33,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 	const [auth, setAuth] = useState<Auth>();
 	const [isLoading, setIsLoading] = useState(true);
 
+	const { data } = useFetchUserBySession({ enabled: !!auth?.sessionId });
+
+	useEffect(() => {
+		if (!data || !auth?.sessionId) return;
+
+		setAuth({ sessionId: auth.sessionId, user: data?.user });
+	}, [data]);
+
 	const pathname = usePathname();
 
 	useEffect(() => {
@@ -38,7 +48,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 			const cookie = await getCookie("sessionId");
 			const sessionId = cookie?.value;
 			if (sessionId) {
-				setAuth({ sessionId: cookie.value });
+				setAuth({ sessionId: cookie.value, user: data?.user });
 			}
 			setIsLoading(false);
 		})();
@@ -53,7 +63,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 	const login = (sessionId: string) => {
 		(async () => {
 			setCookie("sessionId", sessionId);
-			setAuth({ sessionId });
+			setAuth({ sessionId, user: data?.user });
 		})();
 	};
 
@@ -68,7 +78,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 		<AuthContext.Provider
 			value={{
 				sessionId: auth?.sessionId || "",
-				// user: auth?.user,
+				user: auth?.user,
 				isLoggedIn: !!auth?.sessionId,
 				isLoading,
 				login,
