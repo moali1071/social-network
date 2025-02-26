@@ -43,7 +43,7 @@ func AuthLoginHandler(w http.ResponseWriter, r *http.Request) {
 	if isEmail {
 		userQuery += "email = ?"
 	} else {
-		userQuery += "username = ?"
+		userQuery += "nickname = ?"
 	}
 
 	userStmt, userErr := sqlite.GetDB().Prepare(userQuery)

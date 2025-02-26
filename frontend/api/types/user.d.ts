@@ -8,8 +8,8 @@ export interface IUser {
 	name: string;
 	gender: string;
 	dateOfBirth: string;
-	username: string;
 	email: string;
-	profilePicture: string;
-	bio: string;
+	nickname?: string;
+	profilePicture?: string;
+	bio?: string;
 }
