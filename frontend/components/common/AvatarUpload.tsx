@@ -18,6 +18,8 @@ export const AvatarUpload = (props: AvatarUploadProps) => {
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+		if (image) setImage(null);
+
 		const file = event.target.files?.[0];
 
 		if (!file) return;
