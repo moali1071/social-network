@@ -5,7 +5,7 @@ CREATE TABLE Users (
     firstName TEXT NOT NULL,
     lastName TEXT NOT NULL,
     gender TEXT NOT NULL,
-    dateOfBirth TEXT NOT NULL,
+    dateOfBirth DATE NOT NULL,
     nickname TEXT UNIQUE,
     email TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
