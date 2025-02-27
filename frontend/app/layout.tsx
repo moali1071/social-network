@@ -25,7 +25,9 @@ export default function RootLayout({
 				<link href="https://atugatran.github.io/FontAwesome6Pro/css/all.min.css" rel="stylesheet" />
 			</head>
 			<body>
-				<Providers>{children}</Providers>
+				<Providers>
+					<main className="p-5">{children}</main>
+				</Providers>
 			</body>
 		</html>
 	);

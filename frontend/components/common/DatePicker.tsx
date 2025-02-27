@@ -9,10 +9,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useMemo, useState } from "react";
 import dayjs from "dayjs";
 
-interface DatePickerProps extends Omit<DayPickerSingleProps, "mode"> {}
+interface DatePickerProps extends Omit<DayPickerSingleProps, "mode"> {
+	onChange?: (date: Date) => void;
+	placeholder?: string;
+}
 
 export const DatePicker = (props: DatePickerProps) => {
-	const { selected } = props;
+	const { selected, onChange, placeholder } = props;
 
 	const [open, setOpen] = useState(false);
 	const [date, setDate] = useState<Date | undefined>(selected);
@@ -23,21 +26,23 @@ export const DatePicker = (props: DatePickerProps) => {
 		return dayjs(date).format("MMMM DD, YYYY");
 	}, [date]);
 
+	const handleChange = (date: Date) => {
+		onChange?.(date);
+		setDate(date);
+		setOpen(false);
+	};
+
 	return (
 		<Popover open={open}>
 			<PopoverTrigger asChild>
 				{date ? (
-					<Button
-						className={cn("w-[240px] justify-between font-normal")}
-						variant={"outline"}
-						onClick={() => setOpen(!open)}
-					>
+					<Button className="flex w-full justify-between" variant={"outline"} onClick={() => setOpen(!open)}>
 						<div className="flex items-center gap-2">
 							<CalendarIcon />
 							{formattedDate}
 						</div>
 						<i
-							className="fas fa-times ml-2 hover:text-gray-300 transition-colors"
+							className="fas fa-times hover:text-gray-300 transition-colors"
 							onClick={e => {
 								e.stopPropagation();
 								setDate(undefined);
@@ -46,12 +51,12 @@ export const DatePicker = (props: DatePickerProps) => {
 					</Button>
 				) : (
 					<Button
-						className={cn("w-[240px] justify-start font-normal", !date && "text-gray-300")}
+						className={cn("flex w-full justify-start", !date && "text-zinc-400")}
 						variant={"outline"}
 						onClick={() => setOpen(!open)}
 					>
 						<CalendarIcon />
-						<span>Pick a date</span>
+						<span>{placeholder || "Select a date"}</span>
 					</Button>
 				)}
 			</PopoverTrigger>
@@ -61,8 +66,8 @@ export const DatePicker = (props: DatePickerProps) => {
 					selected={date}
 					initialFocus
 					onSelect={date => {
-						setDate(date);
-						setOpen(false);
+						if (!date) return;
+						handleChange(date);
 					}}
 					{...props}
 				/>

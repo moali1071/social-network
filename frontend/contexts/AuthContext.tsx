@@ -55,7 +55,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 	}, []);
 
 	useEffect(() => {
-		if (!isLoading && !auth?.sessionId && !pathname.includes("login")) {
+		if (!isLoading && !auth?.sessionId && !pathname.includes("login") && !pathname.includes("register")) {
 			redirect("/auth/login");
 		}
 	}, [pathname, isLoading, auth?.sessionId]);
