@@ -1,6 +1,5 @@
 "use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AvatarUpload, DatePicker } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +13,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import dayjs from "dayjs";
 
 const formSchema = z.object({
 	firstName: z.string().min(1, {
@@ -68,11 +68,11 @@ export default function Register() {
 	});
 
 	const onSubmit: SubmitHandler<RegisterBody> = async data => {
-		// mutate(data);
-		console.log(data);
+		mutate(data);
 	};
 
-	const profilePicture = form.watch("profilePicture");
+	const fallBackFirstName = form.getValues("firstName")[0]?.toUpperCase() ?? "";
+	const fallBackLastName = form.getValues("lastName")[0]?.toUpperCase() ?? "";
 
 	return (
 		<>
@@ -86,7 +86,13 @@ export default function Register() {
 					<CardContent>
 						<Form {...form}>
 							<form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
-								<AvatarUpload />
+								<FormField
+									control={form.control}
+									name="profilePicture"
+									render={({ field }) => (
+										<AvatarUpload {...field} fallback={`${fallBackFirstName}${fallBackLastName}`} />
+									)}
+								/>
 
 								<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 									<FormField
@@ -148,7 +154,10 @@ export default function Register() {
 											<FormItem>
 												<FormLabel>Date of Birth</FormLabel>
 												<FormControl>
-													<DatePicker required onChange={(date: Date) => field.onChange(date.toString())} />
+													<DatePicker
+														required
+														onChange={(date: Date) => field.onChange(dayjs(date).format("YYYY-MM-DD"))}
+													/>
 												</FormControl>
 												<FormMessage />
 											</FormItem>
@@ -217,7 +226,7 @@ export default function Register() {
 								/>
 
 								<Button type="submit">
-									{/* {isPending && <i className="fas fa-spinner fa-spin mr-2 text-blue-500" />} */}
+									{isPending && <i className="fas fa-spinner fa-spin mr-2 text-blue-500" />}
 									Register
 								</Button>
 							</form>
