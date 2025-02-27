@@ -95,8 +95,8 @@ func Init() {
 func seedDB() {
 	initialData := []string{
 		`INSERT INTO Users (id,firstName,lastName,gender,dateOfBirth,nickname,email,password,profilePicture,bio) VALUES
- (1,'test', 'test', 'Male', '2005-01-01T00:00:00Z', 'test','test@gmail.com','$2a$10$M9APgO1pJZgsfMdj9SmZEORF94WYnS5RkXrIaVA7ZG6bXgzSB5lEa','https://images.rawpixel.com/image_800/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHUyMzMxNjM2LWltYWdlLWt3dnk3dzV3LmpwZw.jpg','Test bio'),
- (2, 'Zahid', 'Allaulddin', 'Male', '1999-07-28T00:00:00Z','zahidala','zahidalaaudin@gmail.com','$2a$10$eWLZgEL6/qgDjNA6AEI0tOBlwOyYNjetKUlYyufRB/uBLybll6afC','https://xdaforums.com/data/avatars/s/4837/4837581.jpg?1600603599','Zahid bio')`,
+ (1,'test', 'test', 'Male', '2005-01-01', 'test','test@gmail.com','$2a$10$M9APgO1pJZgsfMdj9SmZEORF94WYnS5RkXrIaVA7ZG6bXgzSB5lEa','https://images.rawpixel.com/image_800/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHUyMzMxNjM2LWltYWdlLWt3dnk3dzV3LmpwZw.jpg','Test bio'),
+ (2, 'Zahid', 'Allaulddin', 'Male', '1999-07-28','zahidala','zahidalaaudin@gmail.com','$2a$10$eWLZgEL6/qgDjNA6AEI0tOBlwOyYNjetKUlYyufRB/uBLybll6afC','https://xdaforums.com/data/avatars/s/4837/4837581.jpg?1600603599','Zahid bio')`,
 	}
 
 	// Insert initial data
