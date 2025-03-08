@@ -10,6 +10,7 @@ CREATE TABLE Users (
     email TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
     profilePicture TEXT,
+    isPublic TEXT NOT NULL DEFAULT 'true' CHECK(isPublic IN ('true', 'false')),
     bio TEXT,
     CONSTRAINT email_unique UNIQUE (email),
     CONSTRAINT nickname_unique UNIQUE (nickname)

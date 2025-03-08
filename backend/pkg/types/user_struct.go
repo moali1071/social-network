@@ -13,5 +13,6 @@ type User struct {
 	Email          string `json:"email"`
 	Password       string `json:"password"`
 	ProfilePicture string `json:"profilePicture,omitempty"`
+	IsPublic       string `json:"isPublic"`
 	Bio            string `json:"bio,omitempty"`
 }

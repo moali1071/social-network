@@ -23,6 +23,7 @@ func UserBasicInfoHandler(w http.ResponseWriter, r *http.Request) {
 							'nickname', u.nickname,
 							'email', u.email,
 							'profilePicture', u.profilePicture,
+							'isPublic', u.isPublic,
 							'bio', u.bio
 						) as user
 						FROM users u
