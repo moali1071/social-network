@@ -28,6 +28,8 @@ func main() {
 	http.HandleFunc("POST /auth/register", auth.AuthRegisterHandler)
 
 	http.HandleFunc("GET /users/by-session", users.UserBySessionHandler)
+	http.HandleFunc("GET /users/{id}/basic-info", users.UserBasicInfoHandler)
+	http.HandleFunc("GET /users/{id}/follows", users.UserFollowsHandler)
 
 	http.HandleFunc("POST /upload", func(w http.ResponseWriter, r *http.Request) {
 		uploadedImage := uploads.UploadImageHandler(w, r)
