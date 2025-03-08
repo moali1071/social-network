@@ -1,2 +1,3 @@
 export * from "./DatePicker";
 export * from "./AvatarUpload";
+export * from "./UserAvatar";
