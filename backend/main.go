@@ -7,6 +7,7 @@ import (
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/env"
 	"social-network/pkg/handlers/auth"
+	"social-network/pkg/handlers/posts"
 	"social-network/pkg/handlers/uploads"
 	"social-network/pkg/handlers/users"
 	"social-network/pkg/handlers/users/follows"
@@ -36,6 +37,9 @@ func main() {
 	http.HandleFunc("PUT /users/{id}/follow-request-accept", follows.FollowRequestAcceptHandler)
 	http.HandleFunc("PUT /users/{id}/follow-request-reject", follows.FollowRequestRejectHandler)
 	http.HandleFunc("DELETE /users/{id}/unfollow", follows.UnfollowHandler)
+
+	http.HandleFunc("GET /posts/{id}", posts.PostHandler)
+	http.HandleFunc("POST /posts", posts.PostCreateHandler)
 
 	http.HandleFunc("POST /upload", func(w http.ResponseWriter, r *http.Request) {
 		uploadedImage := uploads.UploadImageHandler(w, r)
