@@ -32,7 +32,7 @@ func main() {
 	http.HandleFunc("GET /users/{id}/basic-info", users.UserBasicInfoHandler)
 
 	http.HandleFunc("GET /users/{id}/follows", follows.FollowsHandler)
-	http.HandleFunc("PUT /users/{id}/follow-request", follows.FollowRequestHandler)
+	http.HandleFunc("POST /users/{id}/follow-request", follows.FollowRequestHandler)
 	http.HandleFunc("PUT /users/{id}/follow-request-accept", follows.FollowRequestAcceptHandler)
 	http.HandleFunc("PUT /users/{id}/follow-request-reject", follows.FollowRequestRejectHandler)
 	http.HandleFunc("DELETE /users/{id}/unfollow", follows.UnfollowHandler)
