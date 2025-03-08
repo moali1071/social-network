@@ -9,6 +9,7 @@ import (
 	"social-network/pkg/handlers/auth"
 	"social-network/pkg/handlers/uploads"
 	"social-network/pkg/handlers/users"
+	"social-network/pkg/handlers/users/follows"
 	"social-network/pkg/middlewares"
 	"social-network/pkg/utils"
 )
@@ -29,7 +30,8 @@ func main() {
 
 	http.HandleFunc("GET /users/by-session", users.UserBySessionHandler)
 	http.HandleFunc("GET /users/{id}/basic-info", users.UserBasicInfoHandler)
-	http.HandleFunc("GET /users/{id}/follows", users.UserFollowsHandler)
+
+	http.HandleFunc("GET /users/{id}/follows", follows.FollowsHandler)
 
 	http.HandleFunc("POST /upload", func(w http.ResponseWriter, r *http.Request) {
 		uploadedImage := uploads.UploadImageHandler(w, r)

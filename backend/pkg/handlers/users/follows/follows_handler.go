@@ -1,4 +1,4 @@
-package users
+package follows
 
 import (
 	"encoding/json"
@@ -15,7 +15,7 @@ type UserFollows struct {
 	FollowingCount int          `json:"followingCount"`
 }
 
-func UserFollowsHandler(w http.ResponseWriter, r *http.Request) {
+func FollowsHandler(w http.ResponseWriter, r *http.Request) {
 	userId := r.PathValue("id")
 
 	query := `SELECT json_object(
