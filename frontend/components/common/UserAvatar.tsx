@@ -19,7 +19,7 @@ export const UserAvatar = (props: UserAvatarProps) => {
 	})();
 
 	return (
-		<div className="relative mx-auto w-20 h-20">
+		<div className="relative mx-auto w-20 h-20 my-5">
 			<Avatar className="w-full h-full">
 				{src ? (
 					<AvatarImage src={src} />
