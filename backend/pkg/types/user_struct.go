@@ -12,7 +12,7 @@ type User struct {
 	NickName       string `json:"nickName"`
 	Email          string `json:"email"`
 	Password       string `json:"password"`
-	ProfilePicture string `json:"profilePicture`
+	ProfilePicture string `json:"profilePicture"`
 	IsPublic       string `json:"isPublic"`
 	Bio            string `json:"bio"`
 }
