@@ -8,7 +8,7 @@ import { useLogout } from "@/api/endpoints/auth";
 import { UserCard } from "@/components/home/UserCard";
 
 export default function Home() {
-	const { logout, isLoggedIn, sessionId, user } = useAuth();
+	const { logout, isLoggedIn, sessionId } = useAuth();
 
 	const { mutate, isPending } = useLogout({
 		onSuccess: () => {
@@ -19,8 +19,6 @@ export default function Home() {
 			toast.error("Failed to logout");
 		},
 	});
-
-	console.log(user);
 
 	return (
 		<div className="grid grid-cols-5 gap-5">
