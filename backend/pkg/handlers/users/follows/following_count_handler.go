@@ -38,5 +38,5 @@ func FollowingCountHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(followingCount)
+	json.NewEncoder(w).Encode(map[string]int{"followingCount": followingCount})
 }

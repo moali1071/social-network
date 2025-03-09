@@ -10,8 +10,7 @@ import (
 )
 
 type UserFollowing struct {
-	Following      []Types.User `json:"following"`
-	FollowingCount int          `json:"followingCount"`
+	Following []Types.User `json:"following"`
 }
 
 func FollowingHandler(w http.ResponseWriter, r *http.Request) {
@@ -40,8 +39,7 @@ func FollowingHandler(w http.ResponseWriter, r *http.Request) {
 												'name', CONCAT(u2.firstName, ' ', u2.lastName),
 												'profilePicture', u2.profilePicture
 										)
-								),
-								'followingCount', COUNT(DISTINCT u2.id)
+								)
 						) as user_following
 						FROM users u
 						LEFT JOIN follows f2 ON u.id = f2.followerId
@@ -92,5 +90,7 @@ func FollowingHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(userFollowing)
+	json.NewEncoder(w).Encode(map[string][]Types.User{
+		"following": userFollowing.Following,
+	})
 }
