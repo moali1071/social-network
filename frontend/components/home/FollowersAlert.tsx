@@ -1,6 +1,6 @@
 import {
 	AlertDialog,
-	AlertDialogAction,
+	// AlertDialogAction,
 	AlertDialogCancel,
 	AlertDialogContent,
 	AlertDialogDescription,
@@ -9,25 +9,31 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Skeleton } from "../ui/skeleton";
+import { useAuth } from "@/contexts/AuthContext";
+import { useFetchFollowersCount } from "@/api/endpoints/users/follows";
 
-interface FollowsProps {
-	title: "Followers" | "Following";
-	count?: number;
-}
+interface FollowersAlertProps {}
 
-export const Follows = ({ title, count }: FollowsProps) => {
+export const FollowersAlert = (props: FollowersAlertProps) => {
+	const {} = props;
+
+	const { user } = useAuth();
+
+	const { data, isLoading } = useFetchFollowersCount({ id: user?.id || 0 }, { enabled: !!user?.id });
+
 	return (
 		<AlertDialog>
 			<AlertDialogTrigger>
 				<div className="flex flex-col gap-2">
-					<span className="font-bold">{count}</span>
-					<span>{title}</span>
+					{!isLoading ? <span className="font-bold">{data?.followersCount || 0}</span> : <Skeleton className="h-6" />}
+					<span>Followers</span>
 				</div>
 			</AlertDialogTrigger>
 			<AlertDialogContent>
 				<AlertDialogHeader>
 					<AlertDialogTitle className="flex justify-between">
-						{title}
+						Followers
 						<AlertDialogCancel>Back</AlertDialogCancel>
 					</AlertDialogTitle>
 					<AlertDialogDescription>

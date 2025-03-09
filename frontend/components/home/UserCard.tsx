@@ -2,7 +2,7 @@
 
 import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Follows } from "./Follows";
+import { FollowersAlert, FollowingAlert } from "@/components/home";
 import { Separator } from "../ui/separator";
 import { UserAvatar } from "../common";
 
@@ -16,9 +16,9 @@ export const UserCard = () => {
 				<p>Bio</p>
 			</CardHeader>
 			<CardContent className="flex flex-row gap-5">
-				<Follows count={6969} title="Followers" />
+				<FollowersAlert />
 				<Separator orientation="vertical" />
-				<Follows count={6969} title="Following" />
+				<FollowingAlert />
 			</CardContent>
 			<CardFooter className="mt-4">
 				<Button>Go to profile</Button>
