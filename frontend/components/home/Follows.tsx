@@ -20,7 +20,7 @@ export const Follows = ({ title, count }: FollowsProps) => {
 		<AlertDialog>
 			<AlertDialogTrigger>
 				<div className="flex flex-col gap-2">
-					<span>{count}</span>
+					<span className="font-bold">{count}</span>
 					<span>{title}</span>
 				</div>
 			</AlertDialogTrigger>

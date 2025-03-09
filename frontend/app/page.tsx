@@ -22,10 +22,10 @@ export default function Home() {
 
 	return (
 		<div className="grid grid-cols-5 gap-5">
-			<UserCard></UserCard>
+			<UserCard />
 			<div className="col-span-3 flex flex-col gap-5 border-2 border-dashed">
 				Social Network
-				<Post></Post>
+				<Post />
 			</div>
 			{isLoggedIn && (
 				<Button disabled={isPending} onClick={() => mutate({ sessionId })}>

@@ -16,9 +16,9 @@ export const UserCard = () => {
 				<p>Bio</p>
 			</CardHeader>
 			<CardContent className="flex flex-row gap-5">
-				<Follows count={6969} title="Followers"></Follows>
-				<Separator orientation="vertical"></Separator>
-				<Follows count={6969} title="Following"></Follows>
+				<Follows count={6969} title="Followers" />
+				<Separator orientation="vertical" />
+				<Follows count={6969} title="Following" />
 			</CardContent>
 			<CardFooter className="mt-4">
 				<Button>Go to profile</Button>
