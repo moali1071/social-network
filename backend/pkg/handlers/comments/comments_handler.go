@@ -21,13 +21,13 @@ func CommentsHandler(w http.ResponseWriter, r *http.Request) {
 
 	limit, err := strconv.Atoi(limitStr)
 	if err != nil {
-		utils.LogInfo("FollowersHandler", err.Error())
+		utils.LogInfo("CommentsHandler", err.Error())
 		limit = 10 // default limit
 	}
 
 	offset, err := strconv.Atoi(offsetStr)
 	if err != nil {
-		utils.LogInfo("FollowersHandler", err.Error())
+		utils.LogInfo("CommentsHandler", err.Error())
 		offset = 0 // default offset
 	}
 
