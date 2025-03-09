@@ -8,6 +8,7 @@ import (
 	"social-network/pkg/env"
 	"social-network/pkg/handlers/auth"
 	"social-network/pkg/handlers/posts"
+	reactions "social-network/pkg/handlers/reactions/posts"
 	"social-network/pkg/handlers/uploads"
 	"social-network/pkg/handlers/users"
 	"social-network/pkg/handlers/users/follows"
@@ -32,7 +33,10 @@ func main() {
 	http.HandleFunc("GET /users/by-session", users.UserBySessionHandler)
 	http.HandleFunc("GET /users/{id}/basic-info", users.UserBasicInfoHandler)
 
-	http.HandleFunc("GET /users/{id}/follows", follows.FollowsHandler)
+	http.HandleFunc("GET /users/{id}/followers", follows.FollowersHandler)
+	http.HandleFunc("GET /users/{id}/following", follows.FollowingHandler)
+	http.HandleFunc("GET /users/{id}/followers/count", follows.FollowersCountHandler)
+	http.HandleFunc("GET /users/{id}/following/count", follows.FollowingCountHandler)
 	http.HandleFunc("POST /users/{id}/follow-request", follows.FollowRequestHandler)
 	http.HandleFunc("PUT /users/{id}/follow-request-accept", follows.FollowRequestAcceptHandler)
 	http.HandleFunc("PUT /users/{id}/follow-request-reject", follows.FollowRequestRejectHandler)
@@ -40,6 +44,9 @@ func main() {
 
 	http.HandleFunc("GET /posts/{id}", posts.PostHandler)
 	http.HandleFunc("POST /posts", posts.PostCreateHandler)
+
+	http.HandleFunc("POST /reactions/by-post/{id}/like", reactions.ReactionPostLikeHandler)
+	http.HandleFunc("POST /reactions/by-post/{id}/dislike", reactions.ReactionPostDislikeHandler)
 
 	http.HandleFunc("POST /upload", func(w http.ResponseWriter, r *http.Request) {
 		uploadedImage := uploads.UploadImageHandler(w, r)
