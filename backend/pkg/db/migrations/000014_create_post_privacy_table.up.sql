@@ -1,0 +1,7 @@
+CREATE TABLE PostPrivacy (
+    postId INTEGER NOT NULL,
+    userId INTEGER NOT NULL,
+    PRIMARY KEY (postId, userId),
+    FOREIGN KEY (postId) REFERENCES Posts (id) ON DELETE CASCADE,
+    FOREIGN KEY (userId) REFERENCES Users (id) ON DELETE CASCADE
+);
