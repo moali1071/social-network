@@ -4,16 +4,24 @@ import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { FollowersAlert, FollowingAlert } from "@/components/home";
 import { Separator } from "../ui/separator";
+import { useAuth } from "@/contexts/AuthContext";
+import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import { UserAvatar } from "../common";
 
 export const UserCard = () => {
+	const { user: currentUser } = useAuth();
+
+	const { data, isLoading } = useFetchUserBasicInfo({ id: currentUser?.id || 0 }, { enabled: !!currentUser?.id });
+
+	const user = data?.user;
+
 	return (
 		<Card className="flex flex-col items-center justify-center text-center">
 			<CardHeader className="flex flex-col items-center justify-center">
-				<UserAvatar />
-				<CardTitle className="text-lg font-bold">Full Name</CardTitle>
-				<CardDescription className=" text-sm text-gray-600 pb-2">username</CardDescription>
-				<p>Bio</p>
+				<UserAvatar fallback={user?.name} loading={isLoading} src={user?.profilePicture} />
+				<CardTitle className="text-lg font-bold">{user?.name}</CardTitle>
+				<CardDescription className=" text-sm text-gray-600 pb-2">{user?.nickname}</CardDescription>
+				<p>{user?.bio}</p>
 			</CardHeader>
 			<CardContent className="flex flex-row gap-5">
 				<FollowersAlert />

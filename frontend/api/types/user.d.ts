@@ -11,5 +11,6 @@ export interface IUser {
 	email: string;
 	nickname?: string;
 	profilePicture?: string;
+	isPublic: string;
 	bio?: string;
 }

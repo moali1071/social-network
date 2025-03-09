@@ -13,8 +13,8 @@ func UserBasicInfoHandler(w http.ResponseWriter, r *http.Request) {
 
 	query := `SELECT json_object(
 							'id', u.id,		
-							'createdAt', strftime('%Y-%m-%dT%H:%M:%SZ', p.createdAt),
-							'updatedAt', strftime('%Y-%m-%dT%H:%M:%SZ', p.updatedAt),
+							'createdAt', strftime('%Y-%m-%dT%H:%M:%SZ', u.createdAt),
+							'updatedAt', strftime('%Y-%m-%dT%H:%M:%SZ', u.updatedAt),
 							'firstName', u.firstName,
 							'lastName', u.lastName,
 							'name', CONCAT(u.firstName, ' ', u.lastName),
@@ -70,5 +70,5 @@ func UserBasicInfoHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(user)
+	json.NewEncoder(w).Encode(map[string]Types.User{"user": user})
 }
