@@ -7,8 +7,9 @@ import (
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/env"
 	"social-network/pkg/handlers/auth"
+	"social-network/pkg/handlers/comments"
 	"social-network/pkg/handlers/posts"
-	reactions "social-network/pkg/handlers/reactions/posts"
+	"social-network/pkg/handlers/reactions"
 	"social-network/pkg/handlers/uploads"
 	"social-network/pkg/handlers/users"
 	"social-network/pkg/handlers/users/follows"
@@ -45,8 +46,13 @@ func main() {
 	http.HandleFunc("GET /posts/{id}", posts.PostHandler)
 	http.HandleFunc("POST /posts", posts.PostCreateHandler)
 
+	http.HandleFunc("GET /comments/{postId}", comments.CommentsHandler)
+	http.HandleFunc("POST /comments/{postId}", comments.CommentCreateHandler)
+
 	http.HandleFunc("POST /reactions/by-post/{id}/like", reactions.ReactionPostLikeHandler)
 	http.HandleFunc("POST /reactions/by-post/{id}/dislike", reactions.ReactionPostDislikeHandler)
+	http.HandleFunc("POST /reactions/by-comment/{id}/like", reactions.ReactionCommentLikeHandler)
+	http.HandleFunc("POST /reactions/by-comment/{id}/dislike", reactions.ReactionCommentDislikeHandler)
 
 	http.HandleFunc("POST /upload", func(w http.ResponseWriter, r *http.Request) {
 		uploadedImage := uploads.UploadImageHandler(w, r)
