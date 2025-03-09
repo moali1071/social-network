@@ -9,7 +9,7 @@ type Post struct {
 	AuthorID    int       `json:"authorId"`
 	CreatedAt   time.Time `json:"createdAt"`
 	UpdatedAt   time.Time `json:"updatedAt"`
-	Attachments string    `json:"attachments,omitempty"`
+	Attachments string    `json:"attachments"`
 	Privacy     string    `json:"privacy"`
-	GroupID     int       `json:"groupId,omitempty"`
+	GroupID     int       `json:"groupId"`
 }
