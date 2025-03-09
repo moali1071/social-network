@@ -1,14 +1,12 @@
 import {
-	AlertDialog,
-	// AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-	AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	// DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "../ui/dialog";
 import { Skeleton } from "../ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetchFollowersCount } from "@/api/endpoints/users/follows";
@@ -23,26 +21,22 @@ export const FollowersAlert = (props: FollowersAlertProps) => {
 	const { data, isLoading } = useFetchFollowersCount({ id: user?.id || 0 }, { enabled: !!user?.id });
 
 	return (
-		<AlertDialog>
-			<AlertDialogTrigger>
+		<Dialog>
+			<DialogTrigger>
 				<div className="flex flex-col gap-2">
 					{!isLoading ? <span className="font-bold">{data?.followersCount || 0}</span> : <Skeleton className="h-6" />}
 					<span>Followers</span>
 				</div>
-			</AlertDialogTrigger>
-			<AlertDialogContent>
-				<AlertDialogHeader>
-					<AlertDialogTitle className="flex justify-between">
-						Followers
-						<AlertDialogCancel>Back</AlertDialogCancel>
-					</AlertDialogTitle>
-					<AlertDialogDescription>
-						{/* This action cannot be undone. This will permanently delete your
-            account and remove your data from our servers. */}
-					</AlertDialogDescription>
-				</AlertDialogHeader>
-				<AlertDialogFooter>{/* <AlertDialogAction>Continue</AlertDialogAction> */}</AlertDialogFooter>
-			</AlertDialogContent>
-		</AlertDialog>
+			</DialogTrigger>
+			<DialogContent>
+				<DialogHeader>
+					<DialogTitle>Followers</DialogTitle>
+					<DialogDescription>
+						{/* This action cannot be undone. This will permanently delete your account and remove your data from our
+						servers. */}
+					</DialogDescription>
+				</DialogHeader>
+			</DialogContent>
+		</Dialog>
 	);
 };
