@@ -78,5 +78,5 @@ func PostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(postWithAuthor)
+	json.NewEncoder(w).Encode(map[string]PostWithAuthor{"post": postWithAuthor})
 }
