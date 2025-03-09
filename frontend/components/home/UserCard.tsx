@@ -20,8 +20,8 @@ export const UserCard = () => {
 			<CardHeader className="flex flex-col items-center justify-center">
 				<UserAvatar fallback={user?.name} loading={isLoading} src={user?.profilePicture} />
 				<CardTitle className="text-lg font-bold">{user?.name}</CardTitle>
-				<CardDescription className=" text-sm text-gray-600 pb-2">{user?.nickname}</CardDescription>
-				<p>{user?.bio}</p>
+				{user?.nickname && <CardDescription className=" text-md text-gray-600 pb-2">{user?.nickname}</CardDescription>}
+				{user?.bio && <span className="text-sm">{user?.bio}</span>}
 			</CardHeader>
 			<CardContent className="flex flex-row gap-5">
 				<FollowersAlert />
