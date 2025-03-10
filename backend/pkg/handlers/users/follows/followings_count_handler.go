@@ -11,7 +11,7 @@ type FollowingCount struct {
 	FollowingCount int `json:"followingCount"`
 }
 
-func FollowingCountHandler(w http.ResponseWriter, r *http.Request) {
+func FollowingsCountHandler(w http.ResponseWriter, r *http.Request) {
 	userId := r.PathValue("id")
 
 	query := `SELECT COUNT(DISTINCT u2.id) as followingCount
@@ -38,5 +38,5 @@ func FollowingCountHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]int{"followingCount": followingCount})
+	json.NewEncoder(w).Encode(map[string]int{"followingsCount": followingCount})
 }

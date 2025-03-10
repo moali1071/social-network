@@ -35,9 +35,9 @@ func main() {
 	http.HandleFunc("GET /users/{id}/basic-info", users.UserBasicInfoHandler)
 
 	http.HandleFunc("GET /users/{id}/followers", follows.FollowersHandler)
-	http.HandleFunc("GET /users/{id}/following", follows.FollowingHandler)
+	http.HandleFunc("GET /users/{id}/followings", follows.FollowingsHandler)
 	http.HandleFunc("GET /users/{id}/followers/count", follows.FollowersCountHandler)
-	http.HandleFunc("GET /users/{id}/following/count", follows.FollowingCountHandler)
+	http.HandleFunc("GET /users/{id}/followings/count", follows.FollowingsCountHandler)
 	http.HandleFunc("POST /users/{id}/follow-request", follows.FollowRequestHandler)
 	http.HandleFunc("PUT /users/{id}/follow-request-accept", follows.FollowRequestAcceptHandler)
 	http.HandleFunc("PUT /users/{id}/follow-request-reject", follows.FollowRequestRejectHandler)

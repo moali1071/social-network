@@ -13,7 +13,7 @@ type UserFollowing struct {
 	Following []Types.User `json:"following"`
 }
 
-func FollowingHandler(w http.ResponseWriter, r *http.Request) {
+func FollowingsHandler(w http.ResponseWriter, r *http.Request) {
 	userId := r.PathValue("id")
 	limitStr := r.URL.Query().Get("limit")
 	offsetStr := r.URL.Query().Get("offset")
@@ -91,6 +91,6 @@ func FollowingHandler(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string][]Types.User{
-		"following": userFollowing.Following,
+		"followings": userFollowing.Following,
 	})
 }

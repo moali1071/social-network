@@ -7,15 +7,15 @@ interface Params {
 }
 
 interface Response {
-	followingCount: number;
+	followingsCount: number;
 }
 
-export function useFetchFollowingCount(params: Params, options?: QueryOptions<Response>) {
+export function useFetchFollowingsCount(params: Params, options?: QueryOptions<Response>) {
 	const client = useAxios();
-	const queryKey = ["follows", "following", "count", params.id];
+	const queryKey = ["follows", "followings", "count", params.id];
 
 	const request = async (): Promise<Response> => {
-		const response = await client.get(`/users/${params.id}/following/count`);
+		const response = await client.get(`/users/${params.id}/followings/count`);
 
 		return response.data;
 	};

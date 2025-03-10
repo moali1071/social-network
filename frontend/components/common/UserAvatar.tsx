@@ -1,14 +1,16 @@
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "../ui/skeleton";
 
 interface UserAvatarProps {
 	src?: string;
 	loading?: boolean;
 	fallback?: string;
+	className?: string;
 }
 
 export const UserAvatar = (props: UserAvatarProps) => {
-	const { src, fallback, loading } = props;
+	const { src, fallback, loading, className } = props;
 
 	const initials = (() => {
 		if (!fallback) return null;
@@ -19,7 +21,7 @@ export const UserAvatar = (props: UserAvatarProps) => {
 	})();
 
 	return (
-		<div className="relative mx-auto w-20 h-20 my-5">
+		<div className={cn("relative mx-auto w-20 h-20 my-5", className)}>
 			<Avatar className="w-full h-full">
 				{src ? (
 					<AvatarImage src={src} />

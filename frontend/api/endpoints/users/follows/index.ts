@@ -1,2 +1,3 @@
 export * from "./useFetchFollowersCount";
-export * from "./useFetchFollowingCount";
+export * from "./useFetchFollowingsCount";
+export * from "./useFetchFollowings";
