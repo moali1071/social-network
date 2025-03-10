@@ -10,7 +10,7 @@ import {
 import { Skeleton } from "../ui/skeleton";
 import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useFetchFollowings, useFetchFollowingsCount } from "@/api/endpoints/users/follows";
 import { useInView } from "react-intersection-observer";
 
@@ -20,6 +20,8 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 	const {} = props;
 
 	const { user } = useAuth();
+
+	const [open, setOpen] = useState(false);
 
 	const { data, isLoading } = useFetchFollowingsCount({ id: user?.id || 0 }, { enabled: !!user?.id });
 
@@ -46,7 +48,13 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 
 	return (
 		<Dialog>
-			<DialogTrigger>
+			<DialogTrigger
+				className={data?.followingsCount === 0 ? "cursor-default" : "cursor-pointer"}
+				onClick={() => {
+					if (data?.followingsCount === 0) return;
+					setOpen(!open);
+				}}
+			>
 				<div className="flex flex-col gap-2">
 					{!isLoading ? <span className="font-bold">{data?.followingsCount || 0}</span> : <Skeleton className="h-6" />}
 					<span>Following</span>
