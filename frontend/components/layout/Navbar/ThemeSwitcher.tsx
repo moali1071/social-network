@@ -11,7 +11,7 @@ export const ThemeSwitcher = () => {
 	return (
 		<div>
 			<Button className="rounded-full" size="icon" variant="outline" onClick={handleSetTheme}>
-				<i className={`fa-regular ${theme === "light" ? "fa-moon" : "fa-sun"} fa-xl`}></i>
+				<i className={`fa-regular ${theme === "light" ? "fa-moon" : "fa-sun"} fa-xl text-black dark:text-white`}></i>
 			</Button>
 		</div>
 	);
