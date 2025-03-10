@@ -47,14 +47,14 @@ export const FollowersDialog = (props: FollowersDialogProps) => {
 	}, [inView, fetchNextPage, hasNextPage]);
 
 	return (
-		<Dialog open={open}>
-			<DialogTrigger
-				className={data?.followersCount === 0 ? "cursor-default" : "cursor-pointer"}
-				onClick={() => {
-					if (data?.followersCount === 0) return;
-					setOpen(!open);
-				}}
-			>
+		<Dialog
+			open={open}
+			onOpenChange={() => {
+				if (data?.followersCount === 0) return;
+				setOpen(!open);
+			}}
+		>
+			<DialogTrigger className={data?.followersCount === 0 ? "cursor-default" : "cursor-pointer"}>
 				<div className="flex flex-col gap-2">
 					{!isLoading ? <span className="font-bold">{data?.followersCount || 0}</span> : <Skeleton className="h-6" />}
 					<span>Followers</span>
