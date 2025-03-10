@@ -8,11 +8,11 @@ import {
 	DialogTrigger,
 } from "../ui/dialog";
 import { Skeleton } from "../ui/skeleton";
+import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect } from "react";
 import { useFetchFollowings, useFetchFollowingsCount } from "@/api/endpoints/users/follows";
 import { useInView } from "react-intersection-observer";
-import { UserAvatar } from "../common";
 
 interface FollowingsDialogProps {}
 
@@ -44,8 +44,6 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 		}
 	}, [inView, fetchNextPage, hasNextPage]);
 
-	console.log(followingData);
-
 	return (
 		<Dialog>
 			<DialogTrigger>
@@ -59,7 +57,9 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 					<DialogTitle>Following</DialogTitle>
 					<DialogDescription asChild>
 						<div className="flex flex-col gap-4 max-h-[300px] overflow-y-auto py-5">
-							{followingIsLoading ? (
+							{!followingIsLoading && followingData?.pages.flatMap(page => page.followings).length === 0 ? (
+								<span className="text-gray-500">No following</span>
+							) : followingIsLoading ? (
 								<>
 									{[...Array(10)].map((_, index) => (
 										<div key={index} className="flex items-center gap-2">
@@ -69,6 +69,7 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 									))}
 								</>
 							) : (
+								isSuccess &&
 								followingData?.pages
 									.flatMap(page => page.followings)
 									.map((following, index) => (
@@ -88,6 +89,8 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 										</div>
 									))
 							)}
+
+							{isFetchingNextPage && <Spinner className="flex-1" size="small" />}
 						</div>
 					</DialogDescription>
 				</DialogHeader>

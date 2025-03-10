@@ -20,7 +20,7 @@ interface Response {
 
 export function useFetchFollowings(params: Params, options?: InfiniteQueryOptions<Response>) {
 	const client = useAxios();
-	const queryKey = ["users", "following", params.id];
+	const queryKey = ["users", "followings", params.id];
 
 	const fetchTotalCount = async (): Promise<number> => {
 		const response = await client.get(`/users/${params.id}/followings/count`);
@@ -28,12 +28,10 @@ export function useFetchFollowings(params: Params, options?: InfiniteQueryOption
 	};
 
 	const request = async ({ pageParam = 0 }: { pageParam?: number }): Promise<Response> => {
-		const offset = pageParam * (params.limit || 10);
-
 		const response = await client.get(`/users/${params.id}/followings`, {
 			params: {
 				limit: params.limit || 10,
-				offset,
+				offset: pageParam,
 			},
 		});
 
@@ -47,12 +45,11 @@ export function useFetchFollowings(params: Params, options?: InfiniteQueryOption
 			return { ...data, totalCount };
 		},
 		queryKey,
-		initialPageParam: params.offset ? Math.floor(params.offset / (params.limit || 10)) : 0,
-		getNextPageParam: (lastPage, pages) => {
+		initialPageParam: 0,
+		getNextPageParam: (lastPage, allPages) => {
 			const { totalCount } = lastPage;
-			const nextPage = pages.length;
-			const nextOffset = nextPage * (params.limit || 10);
-			return nextOffset < totalCount ? nextPage : false;
+			const nextOffset = allPages.length * (params.limit || 10);
+			return totalCount && nextOffset < totalCount ? nextOffset : undefined;
 		},
 		...options,
 	});

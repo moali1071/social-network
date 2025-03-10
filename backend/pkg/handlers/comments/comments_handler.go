@@ -31,25 +31,27 @@ func CommentsHandler(w http.ResponseWriter, r *http.Request) {
 		offset = 0 // default offset
 	}
 
-	query := `SELECT json_group_array(
-											json_object(
-												'id', c.id,
-												'content', c.content,
-												'attachments', c.attachments,
-												'author', json_object(
-													'id', u.id,
-													'name', CONCAT(u.firstName, ' ', u.lastName),
-													'nickname', u.nickname,
-													'profilePicture', u.profilePicture
-												),
-												'createdAt', strftime('%Y-%m-%dT%H:%M:%SZ', c.createdAt),
-												'updatedAt', strftime('%Y-%m-%dT%H:%M:%SZ', c.updatedAt)
-											)
-										) as comments
-						FROM comments c
-						JOIN users u ON c.authorId = u.id
-						WHERE c.postId = ?
-						LIMIT ? OFFSET ?`
+	query := `SELECT json_group_array(json(comment)) AS comments 
+	FROM (
+			SELECT json_object(
+					'id', c.id,
+					'content', c.content,
+					'attachments', c.attachments,
+					'author', json_object(
+							'id', u.id,
+							'name', u.firstName || ' ' || u.lastName,
+							'nickname', u.nickname,
+							'profilePicture', u.profilePicture
+					),
+					'createdAt', strftime('%Y-%m-%dT%H:%M:%SZ', c.createdAt),
+					'updatedAt', strftime('%Y-%m-%dT%H:%M:%SZ', c.updatedAt)
+			) AS comment
+			FROM comments c
+			JOIN users u ON c.authorId = u.id
+			WHERE c.postId = ?
+			ORDER BY c.createdAt ASC
+			LIMIT ? OFFSET ?
+	);`
 
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
@@ -58,40 +60,14 @@ func CommentsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rows, err := stmt.Query(postId, limit, offset)
-	if err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("CommentsHandler", err.Error())
-		return
-	}
-	defer rows.Close()
-
-	var commentsJSON string
-
-	for rows.Next() {
-		err = rows.Scan(&commentsJSON)
-		if err != nil {
-			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-			utils.LogInfo("CommentsHandler", err.Error())
-			return
-		}
-	}
-
-	var comments []CommentWithAuthor
-
-	err = json.Unmarshal([]byte(commentsJSON), &comments)
-	if err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("CommentsHandler", err.Error())
-		return
-	}
-
-	if rows.Err() != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("CommentsHandler", rows.Err().Error())
-		return
+	var commentsJson string
+	err = stmt.QueryRow(postId, limit, offset).Scan(&commentsJson)
+	if err != nil || commentsJson == "" {
+		commentsJson = "[]" // Ensure empty array when no data
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string][]CommentWithAuthor{"comments": comments})
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"comments": json.RawMessage(commentsJson),
+	})
 }

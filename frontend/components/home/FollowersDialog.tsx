@@ -8,8 +8,11 @@ import {
 	DialogTrigger,
 } from "../ui/dialog";
 import { Skeleton } from "../ui/skeleton";
+import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
-import { useFetchFollowersCount } from "@/api/endpoints/users/follows";
+import { useEffect } from "react";
+import { useFetchFollowers, useFetchFollowersCount } from "@/api/endpoints/users/follows";
+import { useInView } from "react-intersection-observer";
 
 interface FollowersDialogProps {}
 
@@ -19,6 +22,27 @@ export const FollowersDialog = (props: FollowersDialogProps) => {
 	const { user } = useAuth();
 
 	const { data, isLoading } = useFetchFollowersCount({ id: user?.id || 0 }, { enabled: !!user?.id });
+
+	const { ref, inView } = useInView();
+
+	const {
+		data: followersData,
+		isLoading: followersIsLoading,
+		isSuccess,
+		hasNextPage,
+		isFetchingNextPage,
+		fetchNextPage,
+	} = useFetchFollowers({
+		id: user?.id || 0,
+		limit: 10,
+		offset: 0,
+	});
+
+	useEffect(() => {
+		if (inView && hasNextPage) {
+			fetchNextPage();
+		}
+	}, [inView, fetchNextPage, hasNextPage]);
 
 	return (
 		<Dialog>
@@ -31,9 +55,41 @@ export const FollowersDialog = (props: FollowersDialogProps) => {
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Followers</DialogTitle>
-					<DialogDescription>
-						{/* This action cannot be undone. This will permanently delete your account and remove your data from our
-						servers. */}
+					<DialogDescription asChild>
+						<div className="flex flex-col gap-4 max-h-[300px] overflow-y-auto py-5">
+							{!followersIsLoading && followersData?.pages.flatMap(page => page.followers).length === 0 ? (
+								<span className="text-gray-500">No followers</span>
+							) : followersIsLoading ? (
+								<>
+									{[...Array(10)].map((_, index) => (
+										<div key={index} className="flex items-center gap-2">
+											<Skeleton className="w-10 h-10 rounded-full" />
+											<Skeleton className="h-5 flex-1 max-w-[200px]" />
+										</div>
+									))}
+								</>
+							) : (
+								isSuccess &&
+								followersData?.pages
+									.flatMap(page => page.followers)
+									.map((follower, index) => (
+										<div
+											key={follower.id}
+											ref={index === (followersData.pages.flatMap(page => page.followers).length || 0) - 5 ? ref : null}
+											className="flex items-center gap-4"
+										>
+											<UserAvatar
+												className="w-10 h-10 mx-0 my-0"
+												fallback={follower.name}
+												src={follower.profilePicture}
+											/>
+											<span>{follower.name}</span>
+										</div>
+									))
+							)}
+
+							{isFetchingNextPage && <Spinner className="flex-1" size="small" />}
+						</div>
 					</DialogDescription>
 				</DialogHeader>
 			</DialogContent>
