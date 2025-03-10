@@ -2,7 +2,7 @@
 
 import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { FollowersAlert, FollowingAlert } from "@/components/home";
+import { FollowersDialog, FollowingDialog } from "@/components/home";
 import { Separator } from "../ui/separator";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
@@ -24,9 +24,9 @@ export const UserCard = () => {
 				{user?.bio && <span className="text-sm">{user?.bio}</span>}
 			</CardHeader>
 			<CardContent className="flex flex-row gap-5">
-				<FollowersAlert />
+				<FollowersDialog />
 				<Separator orientation="vertical" />
-				<FollowingAlert />
+				<FollowingDialog />
 			</CardContent>
 			<CardFooter className="mt-4">
 				<Button>Go to profile</Button>
