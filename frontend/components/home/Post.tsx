@@ -10,6 +10,14 @@ import { useState } from "react";
 export const Post = () => {
 	const timestamp: string = "2025-03-11T14:00:00Z";
 	const [isLiked, setLike] = useState(false);
+	const [animate, setAnimate] = useState(false);
+
+	const handleLike = () => {
+		setLike(!isLiked);
+		setAnimate(true);
+		setTimeout(() => setAnimate(false), 300); // Reset animation after 300ms
+	};
+
 	return (
 		<Card>
 			<CardHeader>
@@ -33,15 +41,19 @@ export const Post = () => {
 					eius fugit ut a consectetur, amet id beatae fuga cum odit neque. Dolores voluptatem iste sint ullam!
 				</p>
 				{/* <div className="mt-4">
-					<img
-						className="max-h-[500px] max-w-[500px]"
-						src="https://images.rawpixel.com/image_800/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHUyMzMxNjM2LWltYWdlLWt3dnk3dzV3LmpwZw.jpg"
-					/>
-				</div> */}
+								<img
+										className="max-h-[500px] max-w-[500px]"
+										src="https://images.rawpixel.com/image_800/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHUyMzMxNjM2LWltYWdlLWt3dnk3dzV3LmpwZw.jpg"
+								/>
+						</div> */}
 			</CardContent>
 			<CardFooter className="gap-4 ml-0 md:ml-[3.2rem]">
-				<Button className="w-[5rem]" onClick={() => setLike(!isLiked)}>
-					<i className={`${isLiked ? "fa-solid" : "fa-regular"} fa-lg fa-heart`}></i>{" "}
+				<Button className="w-[5rem]" onClick={handleLike}>
+					<i
+						className={`${isLiked ? "fa-solid" : "fa-regular"} fa-lg fa-heart ${isLiked ? "text-red-500" : ""} ${
+							animate ? "animate-pop" : ""
+						}`}
+					></i>
 				</Button>
 				<Button className="w-[5rem]">
 					<i className="fa-regular fa-lg fa-comment"></i>
