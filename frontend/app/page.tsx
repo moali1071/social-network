@@ -1,7 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { CreatePostCard } from "@/components/home";
 import { Post } from "@/components/home/Post";
+import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLogout } from "@/api/endpoints/auth";
@@ -23,8 +25,15 @@ export default function Home() {
 	return (
 		<div className="grid grid-cols-5 gap-5">
 			<UserCard />
-			<div className="col-span-3 flex flex-col gap-5">
-				<Post />
+
+			<div className="col-span-3 space-y-4">
+				<CreatePostCard />
+
+				<Separator />
+
+				<div className="flex flex-col gap-5">
+					<Post />
+				</div>
 			</div>
 			{isLoggedIn && (
 				<Button disabled={isPending} onClick={() => mutate({ sessionId })}>
