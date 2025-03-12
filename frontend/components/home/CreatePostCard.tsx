@@ -1,9 +1,9 @@
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
+import { EmojiPicker, UserAvatar } from "../common";
 import { Input } from "../ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
-import { UserAvatar } from "../common";
 
 interface CreatePostCardProps {}
 
@@ -34,7 +34,7 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 				<div className="mt-4 flex justify-between items-center">
 					<div className="flex gap-4">
 						<i className="fas fa-image text-xl text-blue-500 cursor-pointer hover:text-blue-600 transition-colors"></i>
-						<i className="far fa-smile text-xl text-blue-500 cursor-pointer hover:text-blue-600 transition-colors"></i>
+						<EmojiPicker onChange={({ native }) => console.log({ native })} />
 					</div>
 
 					<Button className="rounded-full">Post</Button>
