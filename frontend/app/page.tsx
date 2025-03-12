@@ -24,7 +24,9 @@ export default function Home() {
 
 	return (
 		<div className="grid grid-cols-5 gap-5">
-			<UserCard />
+			<div>
+				<UserCard />
+			</div>
 
 			<div className="col-span-3 space-y-4">
 				<CreatePostCard />
@@ -32,6 +34,11 @@ export default function Home() {
 				<Separator />
 
 				<div className="flex flex-col gap-5">
+					<Post />
+					<Post />
+					<Post />
+					<Post />
+					<Post />
 					<Post />
 				</div>
 			</div>

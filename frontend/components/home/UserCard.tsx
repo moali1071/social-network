@@ -23,10 +23,12 @@ export const UserCard = () => {
 				{user?.nickname && <CardDescription className=" text-md text-gray-600 pb-2">{user?.nickname}</CardDescription>}
 				{user?.bio && <span className="text-sm">{user?.bio}</span>}
 			</CardHeader>
-			<CardContent className="flex flex-row gap-5">
-				<FollowersDialog />
-				<Separator orientation="vertical" />
-				<FollowingsDialog />
+			<CardContent className="flex">
+				<div className="flex flex-row gap-5">
+					<FollowersDialog />
+					<Separator orientation="vertical" />
+					<FollowingsDialog />
+				</div>
 			</CardContent>
 			<CardFooter className="mt-4">
 				<Button>Go to profile</Button>
