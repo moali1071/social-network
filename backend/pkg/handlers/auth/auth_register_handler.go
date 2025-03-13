@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/utils"
+	"strings"
 )
 
 type AuthRegisterBody struct {
@@ -33,6 +34,11 @@ func AuthRegisterHandler(w http.ResponseWriter, r *http.Request) {
 		utils.LogInfo("AuthRegisterHandler", "Error hashing password: %v", hashErr)
 		http.Error(w, "Error generating password hash", http.StatusInternalServerError)
 		return
+	}
+
+	// If nickname is not provided, generate it from first name and last name
+	if body.Nickname == "" {
+		body.Nickname = strings.ToLower(body.FirstName[0:1] + body.LastName)
 	}
 
 	query := "INSERT INTO users (firstName, lastName, gender, dateOfBirth, nickname, email, password, profilePicture, bio) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
