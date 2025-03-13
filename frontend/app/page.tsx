@@ -34,12 +34,9 @@ export default function Home() {
 				<Separator />
 
 				<div className="flex flex-col gap-5">
-					<Post />
-					<Post />
-					<Post />
-					<Post />
-					<Post />
-					<Post />
+					{[...Array(10)].map((_, index) => (
+						<Post key={index} />
+					))}
 				</div>
 			</div>
 			{isLoggedIn && (
