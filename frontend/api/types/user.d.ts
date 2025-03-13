@@ -9,7 +9,7 @@ export interface IUser {
 	gender: string;
 	dateOfBirth: string;
 	email: string;
-	nickname?: string;
+	nickname: string;
 	profilePicture?: string;
 	isPublic: string;
 	bio?: string;
