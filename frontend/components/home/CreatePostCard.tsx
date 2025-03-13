@@ -15,7 +15,7 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 	const { data, isLoading } = useFetchUserBasicInfo({ id: user?.id || 0 }, { enabled: !!user?.id });
 
 	return (
-		<Card className="grid grid-cols-[0.1fr,1fr] gap-2 p-4">
+		<Card className="grid grid-cols-[2.75rem,1fr] gap-2 p-4">
 			<div>
 				<UserAvatar
 					className="mx-0 my-0 size-11"
