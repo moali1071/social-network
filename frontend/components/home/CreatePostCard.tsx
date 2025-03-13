@@ -1,18 +1,67 @@
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
-import { EmojiPicker, UserAvatar } from "../common";
+import { EmojiPicker, Spinner, UserAvatar } from "../common";
 import { Input } from "../ui/input";
+import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
+import { useRef, useState } from "react";
+import axios from "axios";
 
 interface CreatePostCardProps {}
 
 export const CreatePostCard = (props: CreatePostCardProps) => {
 	const {} = props;
 
+	const [text, setText] = useState("");
+	const [cursorPosition, setCursorPosition] = useState(0);
+	const [image, setImage] = useState<string | null>(null);
+	const [isUploading, setIsUploading] = useState(false);
+
+	const inputRef = useRef<HTMLInputElement>(null);
+	const fileInputRef = useRef<HTMLInputElement>(null);
+
 	const { user } = useAuth();
 
 	const { data, isLoading } = useFetchUserBasicInfo({ id: user?.id || 0 }, { enabled: !!user?.id });
+
+	const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+		if (image) setImage(null);
+
+		const file = event.target.files?.[0];
+
+		if (!file) return;
+
+		setIsUploading(true);
+
+		const formData = new FormData();
+		formData.append("image", file);
+
+		try {
+			const response = await axios.post("http://localhost:8080/upload", formData);
+
+			setIsUploading(false);
+			setImage(response.data.image.url);
+		} catch (error) {
+			console.log(error);
+			toast.error("Failed to upload image.");
+		}
+
+		setIsUploading(false);
+	};
+
+	const handleIconClick = () => {
+		fileInputRef.current?.click();
+	};
+
+	const handleEmojiSelect = (emoji: { native: string }) => {
+		const newText = text.slice(0, cursorPosition) + emoji.native + text.slice(cursorPosition);
+		setText(newText);
+		if (!inputRef.current) return;
+		inputRef.current.value = newText;
+		inputRef.current.focus();
+		setCursorPosition(cursorPosition + emoji.native.length);
+	};
 
 	return (
 		<Card className="grid grid-cols-[2.75rem,1fr] gap-4 p-4">
@@ -27,17 +76,48 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 
 			<div className="flex flex-col gap-2 w-full">
 				<Input
+					ref={inputRef}
 					className="w-full h-12 text-lg bg-gray-200 rounded-lg placeholder:text-lg dark:bg-gray-600"
 					placeholder="What's on your mind?"
+					value={text}
+					onChange={e => setText(e.target.value)}
+					onSelect={e => setCursorPosition((e.target as HTMLInputElement).selectionStart as number)}
 				/>
+
+				{isUploading && (
+					<div className="pt-4">
+						<Spinner className="w-6 h-6" />
+					</div>
+				)}
+
+				{image && (
+					<div className="pt-4 flex flex-col items-center gap-4">
+						<img alt="Post image" className="w-full max-h-64 object-contain" src={image} />
+						<Button
+							size="sm"
+							onClick={() => {
+								setImage(null);
+							}}
+						>
+							<i className="fas fa-times" />
+							<span>Remove</span>
+						</Button>
+					</div>
+				)}
 
 				<div className="mt-4 flex justify-between items-center">
 					<div className="flex gap-4">
-						<i className="fas fa-image text-xl text-blue-500 cursor-pointer hover:text-blue-600 transition-colors"></i>
-						<EmojiPicker onChange={({ native }) => console.log({ native })} />
+						<i
+							className="fas fa-image text-xl text-blue-500 cursor-pointer hover:text-blue-600 transition-colors"
+							onClick={handleIconClick}
+						/>
+						<input ref={fileInputRef} accept="image/*" className="hidden" type="file" onChange={handleImageUpload} />
+						<EmojiPicker onChange={handleEmojiSelect} />
 					</div>
 
-					<Button className="rounded-full">Post</Button>
+					<Button className="rounded-full" disabled={!text.trim() || text.trim().length > 280}>
+						Post
+					</Button>
 				</div>
 			</div>
 		</Card>
