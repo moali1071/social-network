@@ -184,7 +184,11 @@ export const PostPrivacyDropdownMenu = () => {
 
 									{isFetchingNextPage && <Spinner className="flex-1" size="small" />}
 								</div>
-								<DropdownMenuSeparator />
+
+								<div className="pt-0 pb-2">
+									<DropdownMenuSeparator />
+								</div>
+
 								<Button
 									className="w-full"
 									variant="default"
