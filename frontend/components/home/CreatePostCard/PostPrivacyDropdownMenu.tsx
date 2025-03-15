@@ -25,6 +25,7 @@ export const PostPrivacyDropdownMenu = () => {
 	const { ref, inView } = useInView();
 
 	const [open, setOpen] = useState(false);
+	const [openFollowers, setOpenFollowers] = useState(false);
 	const [privacy, setPrivacy] = useState<"Public" | "Semi Private" | "Private">("Public");
 	const [selectedFollowers, setSelectedFollowers] = useState<number[]>([]);
 
@@ -118,7 +119,7 @@ export const PostPrivacyDropdownMenu = () => {
 				</DropdownMenuCheckboxItem>
 
 				<DropdownMenuGroup>
-					<DropdownMenuSub>
+					<DropdownMenuSub open={openFollowers} onOpenChange={setOpenFollowers}>
 						<DropdownMenuSubTrigger className="pl-2 p-[15px]">
 							<div className="flex flex-row items-center gap-2">
 								<div className="flex items-center justify-center w-10 h-10 bg-blue-500 rounded-full">
@@ -167,6 +168,7 @@ export const PostPrivacyDropdownMenu = () => {
 															return updatedFollowers;
 														});
 													}}
+													onSelect={e => e.preventDefault()}
 												>
 													<div className="flex items-center gap-4">
 														<UserAvatar
@@ -182,6 +184,17 @@ export const PostPrivacyDropdownMenu = () => {
 
 									{isFetchingNextPage && <Spinner className="flex-1" size="small" />}
 								</div>
+								<DropdownMenuSeparator />
+								<Button
+									className="w-full"
+									variant="default"
+									onClick={() => {
+										setOpenFollowers(false);
+										setOpen(false);
+									}}
+								>
+									Done
+								</Button>
 							</DropdownMenuSubContent>
 						</DropdownMenuPortal>
 					</DropdownMenuSub>
