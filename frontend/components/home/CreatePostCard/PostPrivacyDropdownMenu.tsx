@@ -189,16 +189,18 @@ export const PostPrivacyDropdownMenu = () => {
 									<DropdownMenuSeparator />
 								</div>
 
-								<Button
-									className="w-full"
-									variant="default"
-									onClick={() => {
-										setOpenFollowers(false);
-										setOpen(false);
-									}}
-								>
-									Done
-								</Button>
+								<div className="px-2">
+									<Button
+										className="w-full"
+										variant="default"
+										onClick={() => {
+											setOpenFollowers(false);
+											setOpen(false);
+										}}
+									>
+										Done
+									</Button>
+								</div>
 							</DropdownMenuSubContent>
 						</DropdownMenuPortal>
 					</DropdownMenuSub>
