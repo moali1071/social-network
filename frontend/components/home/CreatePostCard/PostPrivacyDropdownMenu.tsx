@@ -87,7 +87,10 @@ export const PostPrivacyDropdownMenu = () => {
 					checkBoxClassName="right-2"
 					checked={privacy === "Public"}
 					className="pl-2 p-[15px]"
-					onCheckedChange={() => setPrivacy("Public")}
+					onCheckedChange={() => {
+						setPrivacy("Public");
+						setSelectedFollowers([]);
+					}}
 				>
 					<div className="flex flex-row items-center gap-2">
 						<div className="flex items-center justify-center w-10 h-10 bg-blue-500 rounded-full">
@@ -101,7 +104,10 @@ export const PostPrivacyDropdownMenu = () => {
 					checkBoxClassName="right-2"
 					checked={privacy === "Semi Private"}
 					className="pl-2 p-[15px]"
-					onCheckedChange={() => setPrivacy("Semi Private")}
+					onCheckedChange={() => {
+						setPrivacy("Semi Private");
+						setSelectedFollowers([]);
+					}}
 				>
 					<div className="flex flex-row items-center gap-2">
 						<div className="flex items-center justify-center w-10 h-10 bg-blue-500 rounded-full">
