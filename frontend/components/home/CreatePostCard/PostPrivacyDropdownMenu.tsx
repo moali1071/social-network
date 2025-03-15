@@ -222,6 +222,8 @@ export const PostPrivacyDropdownMenu = () => {
 										variant="default"
 										onClick={() => {
 											setOpenFollowers(false);
+											setSearch("");
+											setSelectedFollowers([]);
 											setOpen(false);
 										}}
 									>
