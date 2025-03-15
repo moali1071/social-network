@@ -12,9 +12,11 @@ import {
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner, UserAvatar } from "@/components/common";
 import { useAuth } from "@/contexts/AuthContext";
+import { useDebouncedCallback } from "use-debounce";
 import { useEffect, useState } from "react";
 import { useFetchFollowers } from "@/api/endpoints/users/follows";
 import { useInView } from "react-intersection-observer";
@@ -26,8 +28,13 @@ export const PostPrivacyDropdownMenu = () => {
 
 	const [open, setOpen] = useState(false);
 	const [openFollowers, setOpenFollowers] = useState(false);
+	const [search, setSearch] = useState("");
 	const [privacy, setPrivacy] = useState<"Public" | "Semi Private" | "Private">("Public");
 	const [selectedFollowers, setSelectedFollowers] = useState<number[]>([]);
+
+	const debouncedSearch = useDebouncedCallback(q => {
+		setSearch(q);
+	}, 1000);
 
 	const {
 		data: followersData,
@@ -36,10 +43,12 @@ export const PostPrivacyDropdownMenu = () => {
 		hasNextPage,
 		isFetchingNextPage,
 		fetchNextPage,
+		refetch,
 	} = useFetchFollowers({
 		id: user?.id || 0,
 		limit: 10,
 		offset: 0,
+		search,
 	});
 
 	const buttonContent = (() => {
@@ -68,6 +77,10 @@ export const PostPrivacyDropdownMenu = () => {
 			fetchNextPage();
 		}
 	}, [inView, fetchNextPage, hasNextPage]);
+
+	useEffect(() => {
+		refetch();
+	}, [search]);
 
 	return (
 		<DropdownMenu open={open} onOpenChange={setOpen}>
@@ -130,6 +143,15 @@ export const PostPrivacyDropdownMenu = () => {
 						</DropdownMenuSubTrigger>
 						<DropdownMenuPortal>
 							<DropdownMenuSubContent className="w-80 py-3">
+								<div className="px-2 pb-2">
+									<Input
+										className="w-full"
+										defaultValue={search}
+										placeholder="Search followers"
+										onChange={e => debouncedSearch(e.target.value)}
+									/>
+								</div>
+
 								<div className="flex flex-col gap-4 max-h-[300px] overflow-y-auto">
 									{!followersIsLoading && followersData?.pages.flatMap(page => page.followers).length === 0 ? (
 										<span className="text-gray-500">No followers</span>

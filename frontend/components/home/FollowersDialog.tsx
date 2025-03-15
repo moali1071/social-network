@@ -1,15 +1,9 @@
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	// DialogFooter,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "../ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
+import { Input } from "../ui/input";
 import { Skeleton } from "../ui/skeleton";
 import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
+import { useDebouncedCallback } from "use-debounce";
 import { useEffect, useState } from "react";
 import { useFetchFollowers, useFetchFollowersCount } from "@/api/endpoints/users/follows";
 import { useInView } from "react-intersection-observer";
@@ -22,6 +16,11 @@ export const FollowersDialog = (props: FollowersDialogProps) => {
 	const { user } = useAuth();
 
 	const [open, setOpen] = useState(false);
+	const [search, setSearch] = useState("");
+
+	const debouncedSearch = useDebouncedCallback(q => {
+		setSearch(q);
+	}, 1000);
 
 	const { data, isLoading } = useFetchFollowersCount({ id: user?.id || 0 }, { enabled: !!user?.id });
 
@@ -34,10 +33,12 @@ export const FollowersDialog = (props: FollowersDialogProps) => {
 		hasNextPage,
 		isFetchingNextPage,
 		fetchNextPage,
+		refetch,
 	} = useFetchFollowers({
 		id: user?.id || 0,
 		limit: 10,
 		offset: 0,
+		search,
 	});
 
 	useEffect(() => {
@@ -45,6 +46,10 @@ export const FollowersDialog = (props: FollowersDialogProps) => {
 			fetchNextPage();
 		}
 	}, [inView, fetchNextPage, hasNextPage]);
+
+	useEffect(() => {
+		refetch();
+	}, [search]);
 
 	return (
 		<Dialog
@@ -63,6 +68,14 @@ export const FollowersDialog = (props: FollowersDialogProps) => {
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Followers</DialogTitle>
+					<div className="pt-5">
+						<Input
+							className="w-full"
+							defaultValue={search}
+							placeholder="Search followers"
+							onChange={e => debouncedSearch(e.target.value)}
+						/>
+					</div>
 					<DialogDescription asChild>
 						<div className="flex flex-col gap-4 max-h-[300px] overflow-y-auto py-5">
 							{!followersIsLoading && followersData?.pages.flatMap(page => page.followers).length === 0 ? (

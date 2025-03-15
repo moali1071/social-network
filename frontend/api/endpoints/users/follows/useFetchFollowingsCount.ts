@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 interface Params {
 	id: number;
+	search?: string;
 }
 
 interface Response {
@@ -15,7 +16,11 @@ export function useFetchFollowingsCount(params: Params, options?: QueryOptions<R
 	const queryKey = ["follows", "followings", "count", params.id];
 
 	const request = async (): Promise<Response> => {
-		const response = await client.get(`/users/${params.id}/followings/count`);
+		const response = await client.get(`/users/${params.id}/followings/count`, {
+			params: {
+				search: params.search,
+			},
+		});
 
 		return response.data;
 	};

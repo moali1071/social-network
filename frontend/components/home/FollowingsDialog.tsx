@@ -7,9 +7,11 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "../ui/dialog";
+import { Input } from "../ui/input";
 import { Skeleton } from "../ui/skeleton";
 import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
+import { useDebouncedCallback } from "use-debounce";
 import { useEffect, useState } from "react";
 import { useFetchFollowings, useFetchFollowingsCount } from "@/api/endpoints/users/follows";
 import { useInView } from "react-intersection-observer";
@@ -22,6 +24,11 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 	const { user } = useAuth();
 
 	const [open, setOpen] = useState(false);
+	const [search, setSearch] = useState("");
+
+	const debouncedSearch = useDebouncedCallback(q => {
+		setSearch(q);
+	}, 1000);
 
 	const { data, isLoading } = useFetchFollowingsCount({ id: user?.id || 0 }, { enabled: !!user?.id });
 
@@ -34,10 +41,12 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 		hasNextPage,
 		isFetchingNextPage,
 		fetchNextPage,
+		refetch,
 	} = useFetchFollowings({
 		id: user?.id || 0,
 		limit: 10,
 		offset: 0,
+		search,
 	});
 
 	useEffect(() => {
@@ -45,6 +54,10 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 			fetchNextPage();
 		}
 	}, [inView, fetchNextPage, hasNextPage]);
+
+	useEffect(() => {
+		refetch();
+	}, [search]);
 
 	return (
 		<Dialog
@@ -63,6 +76,14 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Following</DialogTitle>
+					<div className="pt-5">
+						<Input
+							className="w-full"
+							defaultValue={search}
+							placeholder="Search following"
+							onChange={e => debouncedSearch(e.target.value)}
+						/>
+					</div>
 					<DialogDescription asChild>
 						<div className="flex flex-col gap-4 max-h-[300px] overflow-y-auto py-5">
 							{!followingIsLoading && followingData?.pages.flatMap(page => page.followings).length === 0 ? (

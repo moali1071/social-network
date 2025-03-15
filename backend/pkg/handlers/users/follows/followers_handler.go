@@ -17,6 +17,7 @@ func FollowersHandler(w http.ResponseWriter, r *http.Request) {
 	userId := r.PathValue("id")
 	limitStr := r.URL.Query().Get("limit")
 	offsetStr := r.URL.Query().Get("offset")
+	search := r.URL.Query().Get("search")
 
 	limit, err := strconv.Atoi(limitStr)
 	if err != nil {
@@ -31,20 +32,25 @@ func FollowersHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	query := `SELECT json_group_array(json(follower)) AS followers 
-FROM (
-    SELECT json_object(
-        'id', u1.id,
-        'firstName', u1.firstName,
-        'lastName', u1.lastName,
-        'name', u1.firstName || ' ' || u1.lastName,
-        'profilePicture', u1.profilePicture
-    ) AS follower
-    FROM follows f1
-    LEFT JOIN users u1 ON f1.followerId = u1.id
-    WHERE f1.followingId = ? AND f1.status = 'Accepted'
-    ORDER BY u1.firstName, u1.lastName
-    LIMIT ? OFFSET ?
-);`
+    FROM (
+        SELECT json_object(
+            'id', u1.id,
+            'firstName', u1.firstName,
+            'lastName', u1.lastName,
+            'name', u1.firstName || ' ' || u1.lastName,
+            'profilePicture', u1.profilePicture
+        ) AS follower
+        FROM follows f1
+        LEFT JOIN users u1 ON f1.followerId = u1.id
+        WHERE f1.followingId = ? AND f1.status = 'Accepted'`
+
+	if search != "" {
+		query += ` AND (u1.firstName || ' ' || u1.lastName LIKE '%' || ? || '%')`
+	}
+
+	query += ` ORDER BY u1.firstName, u1.lastName
+        LIMIT ? OFFSET ?
+    );`
 
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
@@ -55,7 +61,12 @@ FROM (
 	defer stmt.Close()
 
 	var followersJson string
-	err = stmt.QueryRow(userId, limit, offset).Scan(&followersJson)
+	if search != "" {
+		err = stmt.QueryRow(userId, search, limit, offset).Scan(&followersJson)
+	} else {
+		err = stmt.QueryRow(userId, limit, offset).Scan(&followersJson)
+	}
+
 	if err != nil || followersJson == "" {
 		followersJson = "[]" // Ensure empty array when no data
 	}

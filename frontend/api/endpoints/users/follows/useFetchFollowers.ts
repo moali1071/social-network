@@ -6,6 +6,7 @@ interface Params {
 	id: number;
 	limit?: number;
 	offset?: number;
+	search?: string;
 }
 
 interface FollowerResponse {
@@ -23,7 +24,11 @@ export function useFetchFollowers(params: Params, options?: InfiniteQueryOptions
 	const queryKey = ["users", "followers", params.id];
 
 	const fetchTotalCount = async (): Promise<number> => {
-		const response = await client.get(`/users/${params.id}/followers/count`);
+		const response = await client.get(`/users/${params.id}/followers/count`, {
+			params: {
+				search: params.search,
+			},
+		});
 		return response.data.followersCount;
 	};
 
@@ -32,6 +37,7 @@ export function useFetchFollowers(params: Params, options?: InfiniteQueryOptions
 			params: {
 				limit: params.limit || 10,
 				offset: pageParam,
+				search: params.search,
 			},
 		});
 

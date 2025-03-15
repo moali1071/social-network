@@ -6,6 +6,7 @@ interface Params {
 	id: number;
 	limit?: number;
 	offset?: number;
+	search?: string;
 }
 
 interface FollowingResponse {
@@ -23,7 +24,11 @@ export function useFetchFollowings(params: Params, options?: InfiniteQueryOption
 	const queryKey = ["users", "followings", params.id];
 
 	const fetchTotalCount = async (): Promise<number> => {
-		const response = await client.get(`/users/${params.id}/followings/count`);
+		const response = await client.get(`/users/${params.id}/followings/count`, {
+			params: {
+				search: params.search,
+			},
+		});
 		return response.data.followingsCount;
 	};
 
@@ -32,6 +37,7 @@ export function useFetchFollowings(params: Params, options?: InfiniteQueryOption
 			params: {
 				limit: params.limit || 10,
 				offset: pageParam,
+				search: params.search,
 			},
 		});
 
