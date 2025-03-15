@@ -24,7 +24,7 @@ export function useFetchFollowers(params: Params, options?: InfiniteQueryOptions
 
 	const fetchTotalCount = async (): Promise<number> => {
 		const response = await client.get(`/users/${params.id}/followers/count`);
-		return response.data.followingsCount;
+		return response.data.followersCount;
 	};
 
 	const request = async ({ pageParam = 0 }: { pageParam?: number }): Promise<Response> => {
