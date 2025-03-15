@@ -1,0 +1,186 @@
+import { Button } from "@/components/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuCheckboxItem,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuLabel,
+	DropdownMenuPortal,
+	DropdownMenuSeparator,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner, UserAvatar } from "@/components/common";
+import { useAuth } from "@/contexts/AuthContext";
+import { useEffect, useState } from "react";
+import { useFetchFollowers } from "@/api/endpoints/users/follows";
+import { useInView } from "react-intersection-observer";
+
+export const PostPrivacyDropdownMenu = () => {
+	const { user } = useAuth();
+
+	const { ref, inView } = useInView();
+
+	const [open, setOpen] = useState(false);
+	const [privacy, setPrivacy] = useState<"Public" | "Semi Private" | "Private">("Public");
+	const [selectedFollowers, setSelectedFollowers] = useState<number[]>([]);
+
+	const {
+		data: followersData,
+		isLoading: followersIsLoading,
+		isSuccess,
+		hasNextPage,
+		isFetchingNextPage,
+		fetchNextPage,
+	} = useFetchFollowers({
+		id: user?.id || 0,
+		limit: 10,
+		offset: 0,
+	});
+
+	const buttonContent = (() => {
+		const icon = {
+			Public: "fa-earth-americas",
+			"Semi Private": "fa-user-check",
+			Private: "fa-user-friends",
+		};
+
+		const text = {
+			Public: "Everyone",
+			"Semi Private": "Accounts that follow you",
+			Private: "Only accounts you choose",
+		};
+
+		return (
+			<>
+				<i className={`fa-regular ${icon[privacy]} fa-lg`}></i>
+				<span>{text[privacy]}</span>
+			</>
+		);
+	})();
+
+	useEffect(() => {
+		if (inView && hasNextPage) {
+			fetchNextPage();
+		}
+	}, [inView, fetchNextPage, hasNextPage]);
+
+	return (
+		<DropdownMenu open={open} onOpenChange={setOpen}>
+			<DropdownMenuTrigger asChild>
+				<Button className="focus-visible:ring-0" variant="ghost">
+					{buttonContent}
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent className="w-96">
+				<DropdownMenuLabel className="flex flex-col">
+					<span>Who can reply?</span>
+					<span className="text-gray-500 text-sm">Choose who can reply to this post.</span>
+				</DropdownMenuLabel>
+
+				<DropdownMenuSeparator />
+
+				<DropdownMenuCheckboxItem
+					checkBoxClassName="right-2"
+					checked={privacy === "Public"}
+					className="pl-2 p-[15px]"
+					onCheckedChange={() => setPrivacy("Public")}
+				>
+					<div className="flex flex-row items-center gap-2">
+						<div className="flex items-center justify-center w-10 h-10 bg-blue-500 rounded-full">
+							<i className="fa-regular fa-earth-americas fa-xl"></i>
+						</div>
+						<span className="text-lg">Everyone</span>
+					</div>
+				</DropdownMenuCheckboxItem>
+
+				<DropdownMenuCheckboxItem
+					checkBoxClassName="right-2"
+					checked={privacy === "Semi Private"}
+					className="pl-2 p-[15px]"
+					onCheckedChange={() => setPrivacy("Semi Private")}
+				>
+					<div className="flex flex-row items-center gap-2">
+						<div className="flex items-center justify-center w-10 h-10 bg-blue-500 rounded-full">
+							<i className="fa-solid fa-user-check"></i>
+						</div>
+						<span className="text-lg">Accounts that follow you</span>
+					</div>
+				</DropdownMenuCheckboxItem>
+
+				<DropdownMenuGroup>
+					<DropdownMenuSub>
+						<DropdownMenuSubTrigger className="pl-2 p-[15px]">
+							<div className="flex flex-row items-center gap-2">
+								<div className="flex items-center justify-center w-10 h-10 bg-blue-500 rounded-full">
+									<i className="fa-solid fa-user-friends fa-xl"></i>
+								</div>
+								<span className="text-lg">Only followers you choose</span>
+							</div>
+						</DropdownMenuSubTrigger>
+						<DropdownMenuPortal>
+							<DropdownMenuSubContent className="w-80 py-3">
+								<div className="flex flex-col gap-4 max-h-[300px] overflow-y-auto">
+									{!followersIsLoading && followersData?.pages.flatMap(page => page.followers).length === 0 ? (
+										<span className="text-gray-500">No followers</span>
+									) : followersIsLoading ? (
+										<>
+											{[...Array(10)].map((_, index) => (
+												<div key={index} className="flex items-center gap-2">
+													<Skeleton className="w-10 h-10 rounded-full" />
+													<Skeleton className="h-5 flex-1 max-w-[200px]" />
+												</div>
+											))}
+										</>
+									) : (
+										isSuccess &&
+										followersData?.pages
+											.flatMap(page => page.followers)
+											.map((follower, index) => (
+												<DropdownMenuCheckboxItem
+													key={follower.id}
+													ref={
+														index === (followersData.pages.flatMap(page => page.followers).length || 0) - 5 ? ref : null
+													}
+													checkBoxClassName="right-2"
+													checked={selectedFollowers.includes(follower.id)}
+													className="p-0 px-2 py-2"
+													onCheckedChange={() => {
+														if (privacy !== "Private") setPrivacy("Private");
+
+														setSelectedFollowers(prev => {
+															const updatedFollowers = prev.includes(follower.id)
+																? prev.filter(id => id !== follower.id)
+																: [...prev, follower.id];
+
+															if (updatedFollowers.length === 0) setPrivacy("Public");
+
+															return updatedFollowers;
+														});
+													}}
+												>
+													<div className="flex items-center gap-4">
+														<UserAvatar
+															className="w-10 h-10 mx-0 my-0"
+															fallback={follower.name}
+															src={follower.profilePicture}
+														/>
+														<span>{follower.name}</span>
+													</div>
+												</DropdownMenuCheckboxItem>
+											))
+									)}
+
+									{isFetchingNextPage && <Spinner className="flex-1" size="small" />}
+								</div>
+							</DropdownMenuSubContent>
+						</DropdownMenuPortal>
+					</DropdownMenuSub>
+				</DropdownMenuGroup>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+};

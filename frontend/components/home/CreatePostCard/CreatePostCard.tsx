@@ -1,7 +1,8 @@
-import { Button } from "../ui/button";
-import { Card } from "../ui/card";
-import { EmojiPicker, Spinner, UserAvatar } from "../common";
-import { Input } from "../ui/input";
+import { Button } from "../../ui/button";
+import { Card } from "../../ui/card";
+import { EmojiPicker, Spinner, UserAvatar } from "../../common";
+import { Input } from "../../ui/input";
+import { PostPrivacyDropdownMenu } from "./PostPrivacyDropdownMenu";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
@@ -114,6 +115,8 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 						<input ref={fileInputRef} accept="image/*" className="hidden" type="file" onChange={handleImageUpload} />
 						<EmojiPicker onChange={handleEmojiSelect} />
 					</div>
+
+					<PostPrivacyDropdownMenu />
 
 					<Button className="rounded-full" disabled={!text.trim() || text.trim().length > 280}>
 						Post
