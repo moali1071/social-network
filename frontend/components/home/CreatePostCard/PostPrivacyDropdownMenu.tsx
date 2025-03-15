@@ -191,13 +191,13 @@ export const PostPrivacyDropdownMenu = () => {
 
 								<div className="px-2">
 									<Button
-										className="w-full"
 										variant="default"
 										onClick={() => {
 											setOpenFollowers(false);
 											setOpen(false);
 										}}
 									>
+										<i className="fa-solid fa-check"></i>
 										Done
 									</Button>
 								</div>
