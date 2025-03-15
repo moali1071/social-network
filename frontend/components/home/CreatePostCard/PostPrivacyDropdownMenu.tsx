@@ -132,7 +132,13 @@ export const PostPrivacyDropdownMenu = () => {
 				</DropdownMenuCheckboxItem>
 
 				<DropdownMenuGroup>
-					<DropdownMenuSub open={openFollowers} onOpenChange={setOpenFollowers}>
+					<DropdownMenuSub
+						open={openFollowers}
+						onOpenChange={open => {
+							if (!open) setSearch("");
+							setOpenFollowers(open);
+						}}
+					>
 						<DropdownMenuSubTrigger className="pl-2 p-[15px]">
 							<div className="flex flex-row items-center gap-2">
 								<div className="flex items-center justify-center w-10 h-10 bg-blue-500 rounded-full">
