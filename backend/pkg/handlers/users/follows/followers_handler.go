@@ -42,7 +42,7 @@ FROM (
     FROM follows f1
     LEFT JOIN users u1 ON f1.followerId = u1.id
     WHERE f1.followingId = ? AND f1.status = 'Accepted'
-    ORDER BY u1.id ASC
+    ORDER BY u1.firstName, u1.lastName
     LIMIT ? OFFSET ?
 );`
 
