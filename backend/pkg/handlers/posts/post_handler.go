@@ -18,7 +18,6 @@ func PostHandler(w http.ResponseWriter, r *http.Request) {
 
 	query := `SELECT json_object(
 		'id', p.id,
-		'title', p.title,
 		'content', p.content,
 		'createdAt', strftime('%Y-%m-%dT%H:%M:%SZ', p.createdAt),
 		'updatedAt', strftime('%Y-%m-%dT%H:%M:%SZ', p.updatedAt),

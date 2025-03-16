@@ -9,7 +9,6 @@ import (
 
 type PostCreateBody struct {
 	UserId            int    `json:"userId"`
-	Title             string `json:"title"`
 	Content           string `json:"content"`
 	Privacy           string `json:"privacy"`
 	SelectedFollowers []int  `json:"selectedFollowers,omitempty"`
@@ -26,7 +25,7 @@ func PostCreateHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	query := `INSERT INTO posts (authorId, title, content, privacy, attachments, groupId) VALUES (?, ?, ?, ?, ?, ?)`
+	query := `INSERT INTO posts (authorId, content, privacy, attachments, groupId) VALUES (?, ?, ?, ?, ?)`
 
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
@@ -36,7 +35,7 @@ func PostCreateHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
-	result, err := stmt.Exec(body.UserId, body.Title, body.Content, body.Privacy, body.Attachments, body.GroupId)
+	result, err := stmt.Exec(body.UserId, body.Content, body.Privacy, body.Attachments, body.GroupId)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		utils.LogInfo("PostCreateHandler", "Error executing query: %v", err)
