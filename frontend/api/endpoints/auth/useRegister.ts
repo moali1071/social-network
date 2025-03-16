@@ -14,7 +14,7 @@ export interface RegisterBody {
 	bio?: string;
 }
 
-export const useRegister = (options?: MutationOptions<void, RegisterBody>) => {
+export function useRegister(options?: MutationOptions<void, RegisterBody>) {
 	const client = useAxios();
 	const mutationKey = ["register"];
 
@@ -29,4 +29,4 @@ export const useRegister = (options?: MutationOptions<void, RegisterBody>) => {
 		mutationKey,
 		...options,
 	});
-};
+}

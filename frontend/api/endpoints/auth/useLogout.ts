@@ -6,7 +6,7 @@ interface LogoutBody {
 	sessionId: string;
 }
 
-export const useLogout = (options?: MutationOptions<void, LogoutBody>) => {
+export function useLogout(options?: MutationOptions<void, LogoutBody>) {
 	const client = useAxios();
 	const mutationKey = ["logout"];
 
@@ -21,4 +21,4 @@ export const useLogout = (options?: MutationOptions<void, LogoutBody>) => {
 		mutationKey,
 		...options,
 	});
-};
+}

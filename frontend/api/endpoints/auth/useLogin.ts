@@ -11,7 +11,7 @@ interface LoginResponse {
 	sessionId: string;
 }
 
-export const useLogin = (options?: MutationOptions<LoginResponse, LoginBody>) => {
+export function useLogin(options?: MutationOptions<LoginResponse, LoginBody>) {
 	const client = useAxios();
 	const mutationKey = ["login"];
 
@@ -26,4 +26,4 @@ export const useLogin = (options?: MutationOptions<LoginResponse, LoginBody>) =>
 		mutationKey,
 		...options,
 	});
-};
+}
