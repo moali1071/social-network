@@ -133,7 +133,12 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 						<EmojiPicker onChange={handleEmojiSelect} />
 					</div>
 
-					<PostPrivacyDropdownMenu onPrivacyChange={setPrivacy} onSelectedFollowersChange={setSelectedFollowers} />
+					<PostPrivacyDropdownMenu
+						privacy={privacy}
+						selectedFollowers={selectedFollowers}
+						onPrivacyChange={setPrivacy}
+						onSelectedFollowersChange={setSelectedFollowers}
+					/>
 
 					<Button
 						className="rounded-full"

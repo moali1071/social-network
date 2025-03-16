@@ -22,12 +22,14 @@ import { useFetchFollowers } from "@/api/endpoints/users/follows";
 import { useInView } from "react-intersection-observer";
 
 interface PostPrivacyDropdownMenuProps {
+	privacy: "Public" | "Semi Private" | "Private";
+	selectedFollowers: number[];
 	onPrivacyChange: (privacy: "Public" | "Semi Private" | "Private") => void;
 	onSelectedFollowersChange: (selectedFollowers: number[]) => void;
 }
 
 export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => {
-	const { onPrivacyChange, onSelectedFollowersChange } = props;
+	const { privacy, onPrivacyChange, onSelectedFollowersChange, selectedFollowers } = props;
 
 	const { user } = useAuth();
 
@@ -36,8 +38,6 @@ export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => 
 	const [open, setOpen] = useState(false);
 	const [openFollowers, setOpenFollowers] = useState(false);
 	const [search, setSearch] = useState("");
-	const [privacy, setPrivacy] = useState<"Public" | "Semi Private" | "Private">("Public");
-	const [selectedFollowers, setSelectedFollowers] = useState<number[]>([]);
 
 	const debouncedSearch = useDebouncedCallback(q => {
 		setSearch(q);
@@ -91,7 +91,6 @@ export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => 
 
 	const handleSelectedFollowersChange = useCallback(
 		(updatedFollowers: number[]) => {
-			setSelectedFollowers(updatedFollowers);
 			onSelectedFollowersChange(updatedFollowers);
 		},
 		[onSelectedFollowersChange],
@@ -99,29 +98,17 @@ export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => 
 
 	useEffect(() => {
 		if (selectedFollowers.length === 0 && privacy === "Private") {
-			setPrivacy("Public");
 			onPrivacyChange("Public");
 		}
 	}, [selectedFollowers, privacy, onPrivacyChange]);
 
-	useEffect(() => {
-		if (privacy === "Private" && selectedFollowers.length === 0) {
-			setPrivacy("Public");
-			onPrivacyChange("Public");
-		}
-	}, [privacy, selectedFollowers, onPrivacyChange]);
-
 	const handleFollowerCheckboxChange = (followerId: number) => {
-		setSelectedFollowers(prev => {
-			const updatedFollowers = prev.includes(followerId) ? prev.filter(id => id !== followerId) : [...prev, followerId];
+		const updatedFollowers = selectedFollowers.includes(followerId)
+			? selectedFollowers.filter(id => id !== followerId)
+			: [...selectedFollowers, followerId];
 
-			return updatedFollowers;
-		});
+		handleSelectedFollowersChange(updatedFollowers);
 	};
-
-	useEffect(() => {
-		onSelectedFollowersChange(selectedFollowers);
-	}, [selectedFollowers, onSelectedFollowersChange]);
 
 	return (
 		<DropdownMenu open={open} onOpenChange={setOpen}>
@@ -143,9 +130,8 @@ export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => 
 					checked={privacy === "Public"}
 					className="pl-2 p-[15px]"
 					onCheckedChange={() => {
-						setPrivacy("Public");
-						handleSelectedFollowersChange([]);
 						onPrivacyChange("Public");
+						handleSelectedFollowersChange([]);
 					}}
 				>
 					<div className="flex flex-row items-center gap-2">
@@ -161,9 +147,8 @@ export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => 
 					checked={privacy === "Semi Private"}
 					className="pl-2 p-[15px]"
 					onCheckedChange={() => {
-						setPrivacy("Semi Private");
-						handleSelectedFollowersChange([]);
 						onPrivacyChange("Semi Private");
+						handleSelectedFollowersChange([]);
 					}}
 				>
 					<div className="flex flex-row items-center gap-2">
@@ -231,7 +216,6 @@ export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => 
 													className="p-0 px-2 py-2"
 													onCheckedChange={() => {
 														if (privacy !== "Private") {
-															setPrivacy("Private");
 															onPrivacyChange("Private");
 														}
 
@@ -264,7 +248,6 @@ export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => 
 										onClick={() => {
 											setOpenFollowers(false);
 											setSearch("");
-											handleSelectedFollowersChange([]);
 											setOpen(false);
 										}}
 									>
