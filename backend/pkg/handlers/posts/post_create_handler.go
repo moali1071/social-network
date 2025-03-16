@@ -87,7 +87,7 @@ func PostCreateHandler(w http.ResponseWriter, r *http.Request) {
 		stmt, err := sqlite.GetDB().Prepare(query)
 		if err != nil {
 			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-			utils.LogInfo("PostCreateHandlerx", err.Error())
+			utils.LogInfo("PostCreateHandler", err.Error())
 			return
 		}
 		defer stmt.Close()
