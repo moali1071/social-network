@@ -8,12 +8,13 @@ import (
 )
 
 type PostCreateBody struct {
-	UserId      int    `json:"userId"`
-	Title       string `json:"title"`
-	Content     string `json:"content"`
-	Privacy     string `json:"privacy"`
-	Attachments string `json:"attachments,omitempty"`
-	GroupId     int    `json:"groupId,omitempty"`
+	UserId            int    `json:"userId"`
+	Title             string `json:"title"`
+	Content           string `json:"content"`
+	Privacy           string `json:"privacy"`
+	SelectedFollowers []int  `json:"selectedFollowers,omitempty"`
+	Attachments       string `json:"attachments,omitempty"`
+	GroupId           int    `json:"groupId,omitempty"`
 }
 
 func PostCreateHandler(w http.ResponseWriter, r *http.Request) {
@@ -49,20 +50,24 @@ func PostCreateHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	postPrivacyQuery := `INSERT INTO PostPrivacy (postId, userId) VALUES (?, ?)`
+	if body.Privacy == "Private" {
+		query = `INSERT INTO PostPrivacy (postId, userId) VALUES (?, ?)`
+		stmt, err = sqlite.GetDB().Prepare(query)
+		if err != nil {
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			utils.LogInfo("PostCreateHandler", "Error preparing query: %v", err)
+			return
+		}
+		defer stmt.Close()
 
-	stmt, err = sqlite.GetDB().Prepare(postPrivacyQuery)
-	if err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("PostCreateHandler", "Error preparing query: %v", err)
-		return
-	}
-
-	_, err = stmt.Exec(postId, body.UserId)
-	if err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("PostCreateHandler", "Error executing query: %v", err)
-		return
+		for _, followerId := range body.SelectedFollowers {
+			_, err = stmt.Exec(postId, followerId)
+			if err != nil {
+				http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+				utils.LogInfo("PostCreateHandler", "Error executing query: %v", err)
+				return
+			}
+		}
 	}
 
 	w.Header().Set("Content-Type", "application/json")
