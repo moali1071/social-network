@@ -16,8 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner, UserAvatar } from "@/components/common";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCallback, useEffect, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
-import { useEffect, useState } from "react";
 import { useFetchFollowers } from "@/api/endpoints/users/follows";
 import { useInView } from "react-intersection-observer";
 
@@ -89,6 +89,40 @@ export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => 
 		refetch();
 	}, [search]);
 
+	const handleSelectedFollowersChange = useCallback(
+		(updatedFollowers: number[]) => {
+			setSelectedFollowers(updatedFollowers);
+			onSelectedFollowersChange(updatedFollowers);
+		},
+		[onSelectedFollowersChange],
+	);
+
+	useEffect(() => {
+		if (selectedFollowers.length === 0 && privacy === "Private") {
+			setPrivacy("Public");
+			onPrivacyChange("Public");
+		}
+	}, [selectedFollowers, privacy, onPrivacyChange]);
+
+	useEffect(() => {
+		if (privacy === "Private" && selectedFollowers.length === 0) {
+			setPrivacy("Public");
+			onPrivacyChange("Public");
+		}
+	}, [privacy, selectedFollowers, onPrivacyChange]);
+
+	const handleFollowerCheckboxChange = (followerId: number) => {
+		setSelectedFollowers(prev => {
+			const updatedFollowers = prev.includes(followerId) ? prev.filter(id => id !== followerId) : [...prev, followerId];
+
+			return updatedFollowers;
+		});
+	};
+
+	useEffect(() => {
+		onSelectedFollowersChange(selectedFollowers);
+	}, [selectedFollowers, onSelectedFollowersChange]);
+
 	return (
 		<DropdownMenu open={open} onOpenChange={setOpen}>
 			<DropdownMenuTrigger asChild>
@@ -110,7 +144,7 @@ export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => 
 					className="pl-2 p-[15px]"
 					onCheckedChange={() => {
 						setPrivacy("Public");
-						setSelectedFollowers([]);
+						handleSelectedFollowersChange([]);
 						onPrivacyChange("Public");
 					}}
 				>
@@ -128,7 +162,7 @@ export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => 
 					className="pl-2 p-[15px]"
 					onCheckedChange={() => {
 						setPrivacy("Semi Private");
-						setSelectedFollowers([]);
+						handleSelectedFollowersChange([]);
 						onPrivacyChange("Semi Private");
 					}}
 				>
@@ -201,20 +235,7 @@ export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => 
 															onPrivacyChange("Private");
 														}
 
-														setSelectedFollowers(prev => {
-															const updatedFollowers = prev.includes(follower.id)
-																? prev.filter(id => id !== follower.id)
-																: [...prev, follower.id];
-
-															if (updatedFollowers.length === 0) {
-																setPrivacy("Public");
-																onPrivacyChange("Public");
-															}
-
-															onSelectedFollowersChange(updatedFollowers);
-
-															return updatedFollowers;
-														});
+														handleFollowerCheckboxChange(follower.id);
 													}}
 													onSelect={e => e.preventDefault()}
 												>
@@ -243,7 +264,7 @@ export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => 
 										onClick={() => {
 											setOpenFollowers(false);
 											setSearch("");
-											setSelectedFollowers([]);
+											handleSelectedFollowersChange([]);
 											setOpen(false);
 										}}
 									>
