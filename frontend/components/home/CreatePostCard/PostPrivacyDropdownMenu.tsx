@@ -155,12 +155,17 @@ export const PostPrivacyDropdownMenu = () => {
 										defaultValue={search}
 										placeholder="Search followers"
 										onChange={e => debouncedSearch(e.target.value)}
+										onKeyDown={e => {
+											e.stopPropagation();
+										}}
 									/>
 								</div>
 
 								<div className="flex flex-col gap-4 max-h-[300px] overflow-y-auto">
 									{!followersIsLoading && followersData?.pages.flatMap(page => page.followers).length === 0 ? (
-										<span className="text-gray-500">No followers</span>
+										<div className="flex items-center justify-center gap-2 p-2">
+											<span className="text-gray-500">No followers</span>
+										</div>
 									) : followersIsLoading ? (
 										<>
 											{[...Array(10)].map((_, index) => (
