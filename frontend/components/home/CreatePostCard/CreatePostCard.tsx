@@ -5,6 +5,7 @@ import { Input } from "../../ui/input";
 import { PostPrivacyDropdownMenu } from "./PostPrivacyDropdownMenu";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCreatePost } from "@/api/endpoints/posts";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import { useRef, useState } from "react";
 import axios from "axios";
@@ -18,6 +19,8 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 	const [cursorPosition, setCursorPosition] = useState(0);
 	const [image, setImage] = useState<string | null>(null);
 	const [isUploading, setIsUploading] = useState(false);
+	const [privacy, setPrivacy] = useState<"Public" | "Semi Private" | "Private">("Public");
+	const [selectedFollowers, setSelectedFollowers] = useState<number[]>([]);
 
 	const inputRef = useRef<HTMLInputElement>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
@@ -63,6 +66,20 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 		inputRef.current.focus();
 		setCursorPosition(cursorPosition + emoji.native.length);
 	};
+
+	const { mutate: postMutate, isPending: isPosting } = useCreatePost({
+		onSuccess: () => {
+			setText("");
+			setImage(null);
+			setPrivacy("Public");
+			setSelectedFollowers([]);
+			setCursorPosition(0);
+			toast.success("Post created successfully.");
+		},
+		onError: () => {
+			toast.error("Failed to create post.");
+		},
+	});
 
 	return (
 		<Card className="grid grid-cols-[2.75rem,1fr] gap-4 p-4">
@@ -116,9 +133,22 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 						<EmojiPicker onChange={handleEmojiSelect} />
 					</div>
 
-					<PostPrivacyDropdownMenu />
+					<PostPrivacyDropdownMenu onPrivacyChange={setPrivacy} onSelectedFollowersChange={setSelectedFollowers} />
 
-					<Button className="rounded-full" disabled={!text.trim() || text.trim().length > 280}>
+					<Button
+						className="rounded-full"
+						disabled={!text.trim() || text.trim().length > 280}
+						onClick={() => {
+							postMutate({
+								content: text,
+								attachments: image ? image : undefined,
+								userId: user?.id || 0,
+								privacy,
+								selectedFollowers,
+							});
+						}}
+					>
+						{isPosting && <Spinner className="w-6 h-6" />}
 						Post
 					</Button>
 				</div>

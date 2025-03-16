@@ -21,7 +21,14 @@ import { useEffect, useState } from "react";
 import { useFetchFollowers } from "@/api/endpoints/users/follows";
 import { useInView } from "react-intersection-observer";
 
-export const PostPrivacyDropdownMenu = () => {
+interface PostPrivacyDropdownMenuProps {
+	onPrivacyChange: (privacy: "Public" | "Semi Private" | "Private") => void;
+	onSelectedFollowersChange: (selectedFollowers: number[]) => void;
+}
+
+export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => {
+	const { onPrivacyChange, onSelectedFollowersChange } = props;
+
 	const { user } = useAuth();
 
 	const { ref, inView } = useInView();
@@ -104,6 +111,7 @@ export const PostPrivacyDropdownMenu = () => {
 					onCheckedChange={() => {
 						setPrivacy("Public");
 						setSelectedFollowers([]);
+						onPrivacyChange("Public");
 					}}
 				>
 					<div className="flex flex-row items-center gap-2">
@@ -121,6 +129,7 @@ export const PostPrivacyDropdownMenu = () => {
 					onCheckedChange={() => {
 						setPrivacy("Semi Private");
 						setSelectedFollowers([]);
+						onPrivacyChange("Semi Private");
 					}}
 				>
 					<div className="flex flex-row items-center gap-2">
@@ -187,14 +196,22 @@ export const PostPrivacyDropdownMenu = () => {
 													checked={selectedFollowers.includes(follower.id)}
 													className="p-0 px-2 py-2"
 													onCheckedChange={() => {
-														if (privacy !== "Private") setPrivacy("Private");
+														if (privacy !== "Private") {
+															setPrivacy("Private");
+															onPrivacyChange("Private");
+														}
 
 														setSelectedFollowers(prev => {
 															const updatedFollowers = prev.includes(follower.id)
 																? prev.filter(id => id !== follower.id)
 																: [...prev, follower.id];
 
-															if (updatedFollowers.length === 0) setPrivacy("Public");
+															if (updatedFollowers.length === 0) {
+																setPrivacy("Public");
+																onPrivacyChange("Public");
+															}
+
+															onSelectedFollowersChange(updatedFollowers);
 
 															return updatedFollowers;
 														});
