@@ -155,9 +155,7 @@ export const PostPrivacyDropdownMenu = () => {
 										defaultValue={search}
 										placeholder="Search followers"
 										onChange={e => debouncedSearch(e.target.value)}
-										onKeyDown={e => {
-											e.stopPropagation();
-										}}
+										onKeyDown={e => e.stopPropagation()}
 									/>
 								</div>
 
