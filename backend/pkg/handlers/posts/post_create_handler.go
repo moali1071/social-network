@@ -2,19 +2,18 @@ package posts
 
 import (
 	"encoding/json"
-	"log"
 	"net/http"
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/utils"
 )
 
 type PostCreateBody struct {
-	UserId      string `json:"userId"`
+	UserId      int    `json:"userId"`
 	Title       string `json:"title"`
 	Content     string `json:"content"`
 	Privacy     string `json:"privacy"`
 	Attachments string `json:"attachments,omitempty"`
-	GroupId     string `json:"groupId,omitempty"`
+	GroupId     int    `json:"groupId,omitempty"`
 }
 
 func PostCreateHandler(w http.ResponseWriter, r *http.Request) {
@@ -31,7 +30,7 @@ func PostCreateHandler(w http.ResponseWriter, r *http.Request) {
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		log.Println("Error preparing query:", err)
+		utils.LogInfo("PostCreateHandler", "Error preparing query: %v", err)
 		return
 	}
 	defer stmt.Close()
@@ -39,14 +38,30 @@ func PostCreateHandler(w http.ResponseWriter, r *http.Request) {
 	result, err := stmt.Exec(body.UserId, body.Title, body.Content, body.Privacy, body.Attachments, body.GroupId)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		log.Println("Error executing query:", err)
+		utils.LogInfo("PostCreateHandler", "Error executing query: %v", err)
 		return
 	}
 
 	postId, err := result.LastInsertId()
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		log.Println("Error getting last insert id:", err)
+		utils.LogInfo("PostCreateHandler", "Error getting last insert id: %v", err)
+		return
+	}
+
+	postPrivacyQuery := `INSERT INTO PostPrivacy (postId, userId) VALUES (?, ?)`
+
+	stmt, err = sqlite.GetDB().Prepare(postPrivacyQuery)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		utils.LogInfo("PostCreateHandler", "Error preparing query: %v", err)
+		return
+	}
+
+	_, err = stmt.Exec(postId, body.UserId)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		utils.LogInfo("PostCreateHandler", "Error executing query: %v", err)
 		return
 	}
 
