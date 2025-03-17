@@ -2,14 +2,17 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 
 import { Button } from "../ui/button";
 import { formatDistanceToNow } from "date-fns";
+import { IPost } from "@/api/types";
 import { UserAvatar } from "../common";
 import { useState } from "react";
 
 // Output: "3 hours ago"
 
-export const Post = () => {
-	const timestamp: string = "2025-03-12T10:50:55Z";
+interface PostProps {
+	post: IPost;
+}
 
+export const Post = ({ post }: PostProps) => {
 	const [isLiked, setLike] = useState(false);
 	const [animate, setAnimate] = useState(false);
 	const [count, setCount] = useState({
@@ -31,27 +34,21 @@ export const Post = () => {
 					<div className="flex flex-row items-center gap-2">
 						<UserAvatar className="m-0 size-11" />
 						<div className="flex flex-col ml-1">
-							<CardTitle className="text-sm">Full Name</CardTitle>
-							<CardDescription className="text-xs">username</CardDescription>
+							<CardTitle className="text-sm">{post.author.name}</CardTitle>
+							<CardDescription className="text-xs">{post.author.nickname}</CardDescription>
 						</div>
 					</div>
 
 					<CardDescription className="text-xs">
-						<span>{formatDistanceToNow(new Date(timestamp), { addSuffix: true })} </span>
+						<span>{formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })} </span>
 					</CardDescription>
 				</div>
 			</CardHeader>
 			<CardContent className="ml-0 md:ml-[3.2rem]">
-				<p>
-					Lorem, ipsum dolor sit amet consectetur adipisicing elit. Voluptatum inventore deserunt, accusamus maiores,
-					eius fugit ut a consectetur, amet id beatae fuga cum odit neque. Dolores voluptatem iste sint ullam!
-				</p>
-				{/* <div className="mt-4">
-					<img
-						className="max-h-[500px] max-w-[500px]"
-						src="https://images.rawpixel.com/image_800/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHUyMzMxNjM2LWltYWdlLWt3dnk3dzV3LmpwZw.jpg"
-					/>
-				</div> */}
+				<p>{post.content}</p>
+				<div className="mt-4">
+					<img className="max-h-[500px] max-w-[500px]" src={post.attachments || undefined} />
+				</div>
 			</CardContent>
 			<CardFooter className="gap-4 ml-0 md:ml-[3.2rem]">
 				<Button className="w-[6rem]" onClick={handleLike}>
@@ -69,5 +66,3 @@ export const Post = () => {
 		</Card>
 	);
 };
-
-// todo: handle overflow

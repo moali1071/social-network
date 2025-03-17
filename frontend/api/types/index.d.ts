@@ -18,3 +18,4 @@ export type InfiniteQueryOptions<Response> = Omit<
 >;
 
 export * from "./user";
+export * from "./post";
