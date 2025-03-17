@@ -119,8 +119,8 @@ export const PostPrivacyDropdownMenu = (props: PostPrivacyDropdownMenuProps) => 
 			</DropdownMenuTrigger>
 			<DropdownMenuContent className="w-96">
 				<DropdownMenuLabel className="flex flex-col p-[10px]">
-					<span>Who can reply?</span>
-					<span className="text-gray-500 text-sm">Choose who can reply to this post.</span>
+					<span>Who can see?</span>
+					<span className="text-gray-500 text-sm">Choose who can see this post.</span>
 				</DropdownMenuLabel>
 
 				<DropdownMenuSeparator />
