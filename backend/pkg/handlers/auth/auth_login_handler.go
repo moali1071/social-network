@@ -89,8 +89,10 @@ func AuthLoginHandler(w http.ResponseWriter, r *http.Request) {
 	sessionId := utils.GenerateSessionID()
 
 	createdAt := time.Now()
-	// expiresAt := createdAt.Add(24 * time.Hour)
-	expiresAt := createdAt.Add(1 * time.Minute)
+	expiresAt := createdAt.Add(24 * time.Hour)
+
+	//! For testing purposes, we can set the expiration time to 1 minute
+	// expiresAt := createdAt.Add(1 * time.Minute)
 
 	sessionsAddQuery := "INSERT INTO sessions (id, userId, createdAt, expiresAt) VALUES (?, ?, ?, ?)"
 
