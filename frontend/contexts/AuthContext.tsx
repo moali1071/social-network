@@ -35,15 +35,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 	const [isLoading, setIsLoading] = useState(true);
 
 	const { data } = useFetchUserBySession({ enabled: !!auth?.sessionId });
-	const { data: authStatus } = useFetchAuthStatus({ enabled: !!auth?.sessionId, refetchInterval: 60000 });
+	const { data: authStatus, isLoading: isLoadingAuthStatus } = useFetchAuthStatus({
+		enabled: !!auth?.sessionId,
+		refetchInterval: 60000,
+	});
 
 	const isAuthenticated = authStatus?.isAuthenticated;
 
 	useEffect(() => {
-		if (isAuthenticated) return;
+		if (isLoadingAuthStatus) return;
 
-		logout();
-	}, [isAuthenticated]);
+		if (isAuthenticated === false) logout();
+	}, [isAuthenticated, isLoadingAuthStatus]);
 
 	useEffect(() => {
 		if (!data || !auth?.sessionId) return;
