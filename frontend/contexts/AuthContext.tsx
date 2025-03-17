@@ -3,6 +3,7 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { deleteCookie, getCookie, setCookie } from "@/app/actions";
 import { redirect, usePathname } from "next/navigation";
+import { useFetchAuthStatus } from "@/api/endpoints/auth";
 import { useFetchUserBySession } from "@/api/endpoints/users";
 
 interface User {
@@ -34,6 +35,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 	const [isLoading, setIsLoading] = useState(true);
 
 	const { data } = useFetchUserBySession({ enabled: !!auth?.sessionId });
+	const { data: authData } = useFetchAuthStatus({ enabled: !!auth?.sessionId, refetchInterval: 60000 });
+
+	const isAuthenticated = authData?.isAuthenticated;
+
+	useEffect(() => {
+		if (isAuthenticated) return;
+		logout();
+	}, [isAuthenticated]);
 
 	useEffect(() => {
 		if (!data || !auth?.sessionId) return;
