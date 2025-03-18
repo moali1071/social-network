@@ -1,8 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { CreatePostCard } from "@/components/home";
-import { PostCard } from "@/components/home/PostCard";
+import { CreatePostCard, PostCard } from "@/components/home";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/common";
 import { toast } from "sonner";
