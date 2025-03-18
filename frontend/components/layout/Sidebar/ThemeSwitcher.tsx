@@ -16,14 +16,14 @@ export const ThemeSwitcher = (props: ThemeSwitcherProps) => {
 
 	return sidebarState === "expanded" ? (
 		<div className="flex items-center gap-4">
-			<Button size="icon" variant="default" onClick={handleSetTheme}>
+			<Button className="rounded-full" size="icon" variant="default" onClick={handleSetTheme}>
 				<i className={`fa-regular ${theme === "light" ? "fa-moon" : "fa-sun"} fa-xl`}></i>
 			</Button>
 
 			<span>{theme === "light" ? "Dark" : "Light"} Mode</span>
 		</div>
 	) : (
-		<Button className="w-full" size="icon" variant="default" onClick={handleSetTheme}>
+		<Button className="w-full rounded-full" size="icon" variant="default" onClick={handleSetTheme}>
 			<i className={`fa-regular ${theme === "light" ? "fa-moon" : "fa-sun"} fa-xl`}></i>
 		</Button>
 	);
