@@ -88,8 +88,7 @@ export default function Login() {
 										</FormItem>
 									)}
 								/>
-								<Button type="submit">
-									{isPending && <i className="fas fa-spinner fa-spin mr-2 text-blue-500" />}
+								<Button loading={isPending} type="submit">
 									Login
 								</Button>
 							</form>

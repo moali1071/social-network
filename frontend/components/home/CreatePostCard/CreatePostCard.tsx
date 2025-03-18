@@ -143,6 +143,7 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 					<Button
 						className="rounded-full"
 						disabled={!text.trim() || text.trim().length > 280}
+						loading={isPosting}
 						onClick={() => {
 							postMutate({
 								content: text,
@@ -153,7 +154,6 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 							});
 						}}
 					>
-						{isPosting && <Spinner className="w-6 h-6" />}
 						Post
 					</Button>
 				</div>

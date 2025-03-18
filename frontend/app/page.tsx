@@ -74,7 +74,7 @@ export default function Home() {
 				</div>
 			</div>
 			{isLoggedIn && (
-				<Button disabled={isPending} onClick={() => mutate({ sessionId })}>
+				<Button loading={isPending} onClick={() => mutate({ sessionId })}>
 					{isPending && <i className="fas fa-spinner fa-spin mr-2 text-blue-500" />}
 					Logout
 				</Button>

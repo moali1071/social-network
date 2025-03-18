@@ -225,8 +225,7 @@ export default function Register() {
 									)}
 								/>
 
-								<Button type="submit">
-									{isPending && <i className="fas fa-spinner fa-spin mr-2 text-blue-500" />}
+								<Button loading={isPending} type="submit">
 									Register
 								</Button>
 							</form>
