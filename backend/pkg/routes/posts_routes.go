@@ -8,6 +8,8 @@ import (
 func PostsRoutes() {
 	http.HandleFunc("GET /posts", posts.PostsHandler)
 	http.HandleFunc("GET /posts/count", posts.PostsCountHandler)
-	http.HandleFunc("GET /posts/{id}", posts.PostHandler)
+
+	// TODO: Fix conflict with GET /posts/count later
+	// http.HandleFunc("GET /posts/{id}", posts.PostHandler)
 	http.HandleFunc("POST /posts", posts.PostCreateHandler)
 }

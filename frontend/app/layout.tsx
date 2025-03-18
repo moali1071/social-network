@@ -26,7 +26,7 @@ export default function RootLayout({
 			</head>
 			<body>
 				<Providers>
-					<main className="p-5">{children}</main>
+					<main className="p-5 w-full">{children}</main>
 				</Providers>
 			</body>
 		</html>

@@ -6,8 +6,6 @@ import { IComment, IPost, IReaction, IUser } from "@/api/types";
 import { UserAvatar } from "../common";
 import { useState } from "react";
 
-// Output: "3 hours ago"
-
 interface PostProps {
 	post: IPost & {
 		likes: Array<Pick<IReaction, "authorId">>;
@@ -16,7 +14,7 @@ interface PostProps {
 	};
 }
 
-export const Post = ({ post }: PostProps) => {
+export const PostCard = ({ post }: PostProps) => {
 	const [isLiked, setLike] = useState(false);
 	const [animate, setAnimate] = useState(false);
 	const [count, setCount] = useState({
@@ -36,7 +34,7 @@ export const Post = ({ post }: PostProps) => {
 			<CardHeader>
 				<div className="flex flex-row justify-between gap-4 flex-wrap">
 					<div className="flex flex-row items-center gap-2">
-						<UserAvatar className="m-0 size-11" fallback={post.author.name} src={post.author.profilePicture} />
+						<UserAvatar containerClassname="m-0 size-11" fallback={post.author.name} src={post.author.profilePicture} />
 						<div className="flex flex-col ml-1">
 							<CardTitle className="text-sm">{post.author.name}</CardTitle>
 							<CardDescription className="text-xs">{post.author.nickname}</CardDescription>

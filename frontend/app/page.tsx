@@ -2,8 +2,9 @@
 
 import { Button } from "@/components/ui/button";
 import { CreatePostCard } from "@/components/home";
-import { Post } from "@/components/home/Post";
+import { PostCard } from "@/components/home/PostCard";
 import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/common";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect } from "react";
@@ -29,12 +30,11 @@ export default function Home() {
 
 	const {
 		data: postsData,
-		isLoading: postsIsLoading,
+		isLoading: isLoadingPosts,
 		isSuccess,
 		hasNextPage,
 		isFetchingNextPage,
 		fetchNextPage,
-		refetch,
 	} = useFetchPosts({ id: user?.id || 0, limit: 10, offset: 0 });
 
 	useEffect(() => {
@@ -43,23 +43,14 @@ export default function Home() {
 		}
 	}, [inView, fetchNextPage, hasNextPage]);
 
-	console.log(postsData);
-
 	return (
-		<div className="grid grid-cols-5 gap-5">
-			<div>
-				<UserCard />
-			</div>
-
-			<div className="col-span-3 space-y-4">
+		<div className="flex gap-5 w-full h-full">
+			<div className="flex flex-col space-y-4 h-full flex-1">
 				<CreatePostCard />
 
 				<Separator />
 
-				<div className="flex flex-col gap-5">
-					{/* {[...Array(10)].map((_, index) => (
-						<Post key={index} />
-					))} */}
+				<div className="flex flex-col gap-5 flex-grow">
 					{isSuccess &&
 						postsData?.pages
 							.flatMap(page => page.posts)
@@ -68,17 +59,24 @@ export default function Home() {
 									key={index}
 									ref={index === (postsData.pages.flatMap(page => page.posts).length || 0) - 5 ? ref : null}
 								>
-									<Post post={post} />
+									<PostCard post={post} />
 								</div>
 							))}
+
+					{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 				</div>
 			</div>
-			{isLoggedIn && (
-				<Button loading={isPending} onClick={() => mutate({ sessionId })}>
-					{isPending && <i className="fas fa-spinner fa-spin mr-2 text-blue-500" />}
-					Logout
-				</Button>
-			)}
+
+			<div className="flex flex-col space-y-4">
+				<UserCard />
+
+				{isLoggedIn && (
+					<Button loading={isPending} onClick={() => mutate({ sessionId })}>
+						{isPending && <i className="fas fa-spinner fa-spin mr-2 text-blue-500" />}
+						Logout
+					</Button>
+				)}
+			</div>
 		</div>
 	);
 }

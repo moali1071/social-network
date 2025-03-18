@@ -1,5 +1,5 @@
 export * from "./FollowersDialog";
 export * from "./FollowingsDialog";
-export * from "./Post";
+export * from "./PostCard";
 export * from "./UserCard";
 export * from "./CreatePostCard/CreatePostCard";

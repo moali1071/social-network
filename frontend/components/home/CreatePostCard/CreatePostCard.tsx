@@ -85,7 +85,7 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 		<Card className="grid grid-cols-[2.75rem,1fr] gap-4 p-4">
 			<div>
 				<UserAvatar
-					className="mx-0 my-0 size-11"
+					containerClassname="mx-0 my-0 size-11"
 					fallback={data?.user.name}
 					loading={isLoading}
 					src={data?.user.profilePicture}

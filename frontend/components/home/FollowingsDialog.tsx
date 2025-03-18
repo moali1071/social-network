@@ -110,7 +110,7 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 											className="flex items-center gap-4"
 										>
 											<UserAvatar
-												className="w-10 h-10 mx-0 my-0"
+												containerClassname="w-10 h-10 mx-0 my-0"
 												fallback={following.name}
 												src={following.profilePicture}
 											/>

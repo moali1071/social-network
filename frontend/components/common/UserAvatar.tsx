@@ -6,11 +6,13 @@ interface UserAvatarProps {
 	src?: string;
 	loading?: boolean;
 	fallback?: string;
-	className?: string;
+	containerClassname?: string;
+	avatarClassname?: string;
+	skeletonClassname?: string;
 }
 
 export const UserAvatar = (props: UserAvatarProps) => {
-	const { src, fallback, loading, className } = props;
+	const { src, fallback, loading, containerClassname, avatarClassname, skeletonClassname } = props;
 
 	const initials = (() => {
 		if (!fallback) return null;
@@ -21,12 +23,12 @@ export const UserAvatar = (props: UserAvatarProps) => {
 	})();
 
 	return (
-		<div className={cn("relative mx-auto w-20 h-20 my-5", className)}>
-			<Avatar className="w-full h-full">
+		<div className={cn("relative mx-auto w-20 h-20 my-5", containerClassname)}>
+			<Avatar className={cn("w-full h-full", avatarClassname)}>
 				{src ? (
 					<AvatarImage src={src} />
 				) : !src && loading ? (
-					<Skeleton className="w-full h-full" />
+					<Skeleton className={cn("w-full h-full", skeletonClassname)} />
 				) : (
 					<AvatarFallback>{fallback ? initials : <i className="fas fa-user fa-xl"></i>}</AvatarFallback>
 				)}
