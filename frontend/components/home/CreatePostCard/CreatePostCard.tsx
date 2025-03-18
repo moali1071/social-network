@@ -8,7 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useCreatePost } from "@/api/endpoints/posts";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import { useRef, useState } from "react";
-import axios from "axios";
+import { useUpload } from "@/api/endpoints/uploads";
 
 interface CreatePostCardProps {}
 
@@ -18,7 +18,6 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 	const [text, setText] = useState("");
 	const [cursorPosition, setCursorPosition] = useState(0);
 	const [image, setImage] = useState<string | null>(null);
-	const [isUploading, setIsUploading] = useState(false);
 	const [privacy, setPrivacy] = useState<"Public" | "Semi Private" | "Private">("Public");
 	const [selectedFollowers, setSelectedFollowers] = useState<number[]>([]);
 
@@ -28,6 +27,14 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 	const { user } = useAuth();
 
 	const { data, isLoading } = useFetchUserBasicInfo({ id: user?.id || 0 }, { enabled: !!user?.id });
+	const { mutate: uploadMutate, isPending: isUploading } = useUpload({
+		onSuccess: response => {
+			setImage(response?.image.url);
+		},
+		onError: () => {
+			toast.error("Failed to upload image.");
+		},
+	});
 
 	const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
 		if (image) setImage(null);
@@ -36,22 +43,7 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 
 		if (!file) return;
 
-		setIsUploading(true);
-
-		const formData = new FormData();
-		formData.append("image", file);
-
-		try {
-			const response = await axios.post("http://localhost:8080/upload", formData);
-
-			setIsUploading(false);
-			setImage(response.data.image.url);
-		} catch (error) {
-			console.log(error);
-			toast.error("Failed to upload image.");
-		}
-
-		setIsUploading(false);
+		uploadMutate({ file });
 	};
 
 	const handleIconClick = () => {

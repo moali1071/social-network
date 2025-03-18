@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Skeleton } from "../ui/skeleton";
 import { toast } from "sonner";
 import { useRef, useState } from "react";
-import axios from "axios";
+import { useUpload } from "@/api/endpoints/uploads";
 
 interface AvatarUploadProps {
 	onChange?: (image: string) => void;
@@ -13,7 +13,16 @@ export const AvatarUpload = (props: AvatarUploadProps) => {
 	const { onChange, fallback } = props;
 
 	const [image, setImage] = useState<string | null>(null);
-	const [isUploading, setIsUploading] = useState(false);
+
+	const { mutate: uploadMutate, isPending: isUploading } = useUpload({
+		onSuccess: response => {
+			setImage(response?.image.url);
+			onChange?.(response?.image.url);
+		},
+		onError: () => {
+			toast.error("Failed to upload image.");
+		},
+	});
 
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -24,23 +33,7 @@ export const AvatarUpload = (props: AvatarUploadProps) => {
 
 		if (!file) return;
 
-		setIsUploading(true);
-
-		const formData = new FormData();
-		formData.append("image", file);
-
-		try {
-			const response = await axios.post("http://localhost:8080/upload", formData);
-
-			setIsUploading(false);
-			setImage(response.data.image.url);
-			onChange?.(response.data.image.url);
-		} catch (error) {
-			console.log(error);
-			toast.error("Failed to upload image.");
-		}
-
-		setIsUploading(false);
+		uploadMutate({ file });
 	};
 
 	const handleIconClick = () => {
