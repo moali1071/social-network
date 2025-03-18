@@ -19,3 +19,5 @@ export type InfiniteQueryOptions<Response> = Omit<
 
 export * from "./user";
 export * from "./post";
+export * from "./comment";
+export * from "./reaction";

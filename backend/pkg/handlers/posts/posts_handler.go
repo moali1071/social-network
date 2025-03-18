@@ -33,45 +33,47 @@ func PostsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	query := `SELECT
-	JSON_OBJECT(
-		'id', p.id,
-		'content', p.content,
-		'createdAt', p.createdAt,
-		'attachments', p.attachments,
-		'likes',
-		(
-		SELECT json_group_array(r.authorId)
-		FROM Reactions r
-		WHERE r.postId = p.id
-		),
-		'comments',
-		(
-		SELECT json_group_array(
-			json_object(
-				'id', c.id,
-				'authorId', c.authorId,
-				'content', c.content,
-				'createdAt', c.createdAt,
-				'attachments', c.attachments
-			))
-		FROM Comments c
-		WHERE c.postId = p.id
-		),
-		'author', JSON_OBJECT(
-			'id', u.id,
-			'name', u.firstName || ' '|| u.lastName,
-			'nickname', u.nickname,
-			'profilePicture', u.profilePicture
-		)
-	) AS posts
-	FROM Posts p
-	LEFT JOIN Users u ON p.authorId = u.id
-	LEFT JOIN PostPrivacy pp ON p.id = pp.postId
-	WHERE u.id != ?
-	AND p.privacy = 'Public' OR pp.userId = ?
-	GROUP BY p.id
-	ORDER BY p.createdAt DESC
-	LIMIT ? OFFSET ?;`
+    JSON_OBJECT(
+        'id', p.id,
+        'content', p.content,
+        'createdAt', p.createdAt,
+        'attachments', p.attachments,
+        'likes', COALESCE(
+        (
+        SELECT json_group_array(r.authorId)
+        FROM Reactions r
+        WHERE r.postId = p.id
+        ), '[]'),
+        'comments', COALESCE(
+        (
+        SELECT json_group_array(
+            json_object(
+                'id', c.id,
+								'postId', c.postId,
+                'authorId', c.authorId,
+                'content', c.content,
+                'createdAt', c.createdAt,
+								'updatedAt', c.updatedAt,
+                'attachments', c.attachments
+            ))
+        FROM Comments c
+        WHERE c.postId = p.id
+        ), '[]'),
+        'author', JSON_OBJECT(
+            'id', u.id,
+            'name', u.firstName || ' '|| u.lastName,
+            'nickname', u.nickname,
+            'profilePicture', u.profilePicture
+        )
+    ) AS posts
+    FROM Posts p
+    LEFT JOIN Users u ON p.authorId = u.id
+    LEFT JOIN PostPrivacy pp ON p.id = pp.postId
+    WHERE u.id != ?
+    AND p.privacy = 'Public' OR pp.userId = ?
+    GROUP BY p.id
+    ORDER BY p.createdAt DESC
+    LIMIT ? OFFSET ?;`
 
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
@@ -88,7 +90,7 @@ func PostsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer rows.Close()
-	
+
 	var posts []json.RawMessage
 	for rows.Next() {
 		var postJson string
@@ -97,6 +99,10 @@ func PostsHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		posts = append(posts, json.RawMessage(postJson))
+	}
+
+	if len(posts) == 0 {
+		posts = []json.RawMessage{}
 	}
 
 	w.Header().Set("Content-Type", "application/json")

@@ -2,14 +2,18 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 
 import { Button } from "../ui/button";
 import { formatDistanceToNow } from "date-fns";
-import { IPost } from "@/api/types";
+import { IComment, IPost, IReaction, IUser } from "@/api/types";
 import { UserAvatar } from "../common";
 import { useState } from "react";
 
 // Output: "3 hours ago"
 
 interface PostProps {
-	post: IPost;
+	post: IPost & {
+		likes: Array<Pick<IReaction, "authorId">>;
+		comments: IComment[];
+		author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
+	};
 }
 
 export const Post = ({ post }: PostProps) => {
@@ -32,7 +36,7 @@ export const Post = ({ post }: PostProps) => {
 			<CardHeader>
 				<div className="flex flex-row justify-between gap-4 flex-wrap">
 					<div className="flex flex-row items-center gap-2">
-						<UserAvatar className="m-0 size-11" />
+						<UserAvatar className="m-0 size-11" fallback={post.author.name} src={post.author.profilePicture} />
 						<div className="flex flex-col ml-1">
 							<CardTitle className="text-sm">{post.author.name}</CardTitle>
 							<CardDescription className="text-xs">{post.author.nickname}</CardDescription>
