@@ -1,8 +1,8 @@
 import { Button } from "../../ui/button";
 import { Card } from "../../ui/card";
 import { EmojiPicker, Spinner, UserAvatar } from "../../common";
-import { Input } from "../../ui/input";
 import { PostPrivacyDropdownMenu } from "./PostPrivacyDropdownMenu";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCreatePost } from "@/api/endpoints/posts";
@@ -22,7 +22,7 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 	const [privacy, setPrivacy] = useState<"Public" | "Semi Private" | "Private">("Public");
 	const [selectedFollowers, setSelectedFollowers] = useState<number[]>([]);
 
-	const inputRef = useRef<HTMLInputElement>(null);
+	const inputRef = useRef<HTMLTextAreaElement>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const { user } = useAuth();
@@ -93,10 +93,11 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 			</div>
 
 			<div className="flex flex-col gap-2 w-full">
-				<Input
+				<Textarea
 					ref={inputRef}
-					className="w-full h-12 text-lg bg-gray-200 rounded-lg placeholder:text-lg dark:bg-gray-600"
+					className="w-full h-12 text-lg resize-none bg-gray-200 rounded-lg placeholder:text-lg dark:bg-gray-600"
 					placeholder="What's on your mind?"
+					style={{ fontSize: "1.125rem", lineHeight: "1.75rem" }}
 					value={text}
 					onChange={e => setText(e.target.value)}
 					onSelect={e => setCursorPosition((e.target as HTMLInputElement).selectionStart as number)}
