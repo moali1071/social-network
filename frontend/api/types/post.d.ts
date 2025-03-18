@@ -3,6 +3,8 @@ export interface IPost {
 	content: string;
 	createdAt: string;
 	attachments?: string | null;
+	likes: number[];
+	comments: IComment[];
 	author: IPostAuthor;
 }
 
@@ -11,4 +13,12 @@ interface IPostAuthor {
 	name: string;
 	nickname?: string;
 	profilePicture?: string | null;
+}
+
+interface IComment {
+	id: number;
+	authorId: number;
+	content: string;
+	createdAt: string;
+	attachments?: string | null;
 }

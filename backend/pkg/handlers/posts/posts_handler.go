@@ -33,24 +33,44 @@ func PostsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	query := `SELECT
-		JSON_OBJECT(
-			'id', p.id,
-			'content', p.content,
-			'createdAt', p.createdAt,
-			'attachments', p.attachments,
-			'author', JSON_OBJECT(
-				'id', u.id,
-				'name', u.firstName || ' '|| u.lastName,
-				'nickname', u.nickname,
-				'profilePicture', u.profilePicture
-			)
+	JSON_OBJECT(
+		'id', p.id,
+		'content', p.content,
+		'createdAt', p.createdAt,
+		'attachments', p.attachments,
+		'likes',
+		(
+		SELECT json_group_array(r.authorId)
+		FROM Reactions r
+		WHERE r.postId = p.id
+		),
+		'comments',
+		(
+		SELECT json_group_array(
+			json_object(
+				'id', c.id,
+				'authorId', c.authorId,
+				'content', c.content,
+				'createdAt', c.createdAt,
+				'attachments', c.attachments
+			))
+		FROM Comments c
+		WHERE c.postId = p.id
+		),
+		'author', JSON_OBJECT(
+			'id', u.id,
+			'name', u.firstName || ' '|| u.lastName,
+			'nickname', u.nickname,
+			'profilePicture', u.profilePicture
 		)
-	AS posts
+	) AS posts
 	FROM Posts p
 	LEFT JOIN Users u ON p.authorId = u.id
 	LEFT JOIN PostPrivacy pp ON p.id = pp.postId
-	WHERE p.privacy = 'Public' OR pp.userId = ?
-	ORDER BY p.updatedAt DESC
+	WHERE u.id != ?
+	AND p.privacy = 'Public' OR pp.userId = ?
+	GROUP BY p.id
+	ORDER BY p.createdAt DESC
 	LIMIT ? OFFSET ?;`
 
 	stmt, err := sqlite.GetDB().Prepare(query)
@@ -61,7 +81,7 @@ func PostsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
-	rows, err := stmt.Query(userId, limit, offset)
+	rows, err := stmt.Query(userId, userId, limit, offset)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		utils.LogInfo("PostsHandler", err.Error())

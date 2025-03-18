@@ -16,8 +16,8 @@ export const Post = ({ post }: PostProps) => {
 	const [isLiked, setLike] = useState(false);
 	const [animate, setAnimate] = useState(false);
 	const [count, setCount] = useState({
-		likes: 420,
-		comments: 69,
+		likes: post.likes.length,
+		comments: post.comments.length,
 	});
 
 	const handleLike = () => {
