@@ -14,7 +14,7 @@ interface UploadResponse {
 
 export function useUpload(options?: MutationOptions<UploadResponse, UploadBody>) {
 	const client = useAxios();
-	const mutationKey = ["login"];
+	const mutationKey = ["upload"];
 
 	const mutationFn = async (body: UploadBody) => {
 		const formData = new FormData();
