@@ -43,7 +43,7 @@ const items = [
 
 const icons = {
 	Home: <i className="fa-solid fa-home text-2xl"></i>,
-	Notifications: <i className="fa-solid fa-inbox text-2xl"></i>,
+	Notifications: <i className="fa-solid fa-bell text-2xl"></i>,
 	Search: <i className="fa-solid fa-search text-2xl"></i>,
 	Messages: <i className="fa-solid fa-envelope text-2xl"></i>,
 	Groups: <i className="fa-solid fa-users text-2xl"></i>,
