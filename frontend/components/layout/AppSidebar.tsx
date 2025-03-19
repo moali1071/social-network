@@ -9,7 +9,7 @@ import {
 	useSidebar,
 } from "@/components/ui/sidebar";
 import { ThemeSwitcher } from "./ThemeSwitcher";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../../ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useAuth } from "@/contexts/AuthContext";
 import { UserDropdownMenu } from "./UserDropdownMenu";
 import { useRouter } from "next/navigation";
