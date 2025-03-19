@@ -72,7 +72,7 @@ export const AppSidebar = () => {
 				{isLoggedIn && (
 					<SidebarMenu className={`flex flex-col gap-6 pb-5 ${state === "collapsed" ? "pt-5" : ""}`}>
 						{items.map(item => (
-							<SidebarMenuItem key={item.title} className="flex flex-col items-center">
+							<SidebarMenuItem key={item.title} className="flex flex-col items-center cursor-pointer">
 								<Tooltip>
 									<TooltipTrigger asChild>
 										<SidebarMenuButton className="p-5" size="lg" asChild onClick={() => router.push(item.url)}>

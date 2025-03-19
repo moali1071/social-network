@@ -72,13 +72,14 @@ export const UserDropdownMenu = (props: UserDropdownMenuProps) => {
 				<DropdownMenuSeparator />
 
 				<DropdownMenuItem
+					className="cursor-pointer"
 					onClick={() => router.push(user?.nickname ? `/${user.nickname}` : `/profile/${currentUser?.id}`)}
 				>
 					<i className="fa-regular fa-user-circle"></i>
 					<span>Profile</span>
 				</DropdownMenuItem>
 
-				<DropdownMenuItem onClick={logout}>
+				<DropdownMenuItem className="cursor-pointer" onClick={logout}>
 					<i className="fa-regular fa-sign-out"></i>
 					<span>Logout</span>
 				</DropdownMenuItem>
