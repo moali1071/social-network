@@ -73,7 +73,7 @@ export const UserDropdownMenu = (props: UserDropdownMenuProps) => {
 
 				<DropdownMenuItem
 					className="cursor-pointer"
-					onClick={() => router.push(user?.nickname ? `/${user.nickname}` : `/profile/${currentUser?.id}`)}
+					onClick={() => router.push(user?.nickname ? `/${user.nickname}` : `/profile/${user?.id}`)}
 				>
 					<i className="fa-regular fa-user-circle"></i>
 					<span>Profile</span>
