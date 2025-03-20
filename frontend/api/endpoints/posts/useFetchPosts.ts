@@ -9,7 +9,7 @@ interface Params {
 }
 
 interface Post extends IPost {
-	likes: Array<Pick<IReaction, "authorId">>;
+	likes: number[];
 	comments: IComment[];
 	author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 }

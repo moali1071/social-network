@@ -3,30 +3,60 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "../ui/button";
 import { formatDistanceToNow } from "date-fns";
 import { IComment, IPost, IReaction, IUser } from "@/api/types";
+import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
+import { usePostLikeReaction } from "@/api/endpoints/reactions/usePostLikeReaction";
 import { UserAvatar } from "../common";
 import { useState } from "react";
-
 interface PostProps {
 	post: IPost & {
-		likes: Array<Pick<IReaction, "authorId">>;
+		likes: number[];
 		comments: IComment[];
 		author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
 }
 
 export const PostCard = ({ post }: PostProps) => {
-	const [isLiked, setLike] = useState(false);
+	const { user } = useAuth();
+
+	// check if initally liked
+	const isInitiallyLiked = post.likes.some(like => like === user?.id);
+
+	const [isLiked, setIsLiked] = useState(isInitiallyLiked);
+	// const [isLiked, setIsLiked] = useState(false);
 	const [animate, setAnimate] = useState(false);
 	const [count, setCount] = useState({
 		likes: post.likes.length,
 		comments: post.comments.length,
 	});
 
+	const { mutate, isPending } = usePostLikeReaction({
+		onMutate: async ({ postId, userId }) => {
+			setIsLiked(prev => !prev);
+			setCount(prev => ({
+				...prev,
+				likes: isLiked ? prev.likes - 1 : prev.likes + 1,
+			}));
+			setAnimate(true);
+			setTimeout(() => setAnimate(false), 300);
+		},
+		onError: () => {
+			setIsLiked(prev => !prev);
+			setCount(prev => ({
+				...prev,
+				likes: isLiked ? prev.likes + 1 : prev.likes - 1,
+			}));
+			toast.error("Failed to update like");
+		},
+	});
+
 	const handleLike = () => {
-		setAnimate(true);
-		setTimeout(() => setAnimate(false), 300); // Reset animation after 300ms
-		setCount(prev => ({ ...prev, likes: isLiked ? prev.likes - 1 : prev.likes + 1 }));
-		setLike(!isLiked);
+		if (!user) {
+			toast.error("You must be logged in to like a post");
+			return;
+		}
+
+		mutate({ postId: post.id, userId: user.id });
 	};
 
 	return (
