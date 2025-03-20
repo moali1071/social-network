@@ -1,9 +1,17 @@
+import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
 import { FollowButton } from "./FollowButton";
 import { FollowersDialog, FollowingsDialog } from "../home";
 import { IUser } from "@/api/types";
 import { Skeleton } from "../ui/skeleton";
+import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import {
+	useFetchIsPendingFollowRequest,
+	useFollowRequestAccept,
+	useFollowRequestReject,
+} from "@/api/endpoints/users/follows";
+import { useQueryClient } from "@tanstack/react-query";
 import { UserAvatar } from "../common";
 
 interface ProfileHeaderProps {
@@ -14,6 +22,49 @@ interface ProfileHeaderProps {
 export const ProfileHeader = (props: ProfileHeaderProps) => {
 	const { user, isLoading } = props;
 	const { user: currentUser } = useAuth();
+
+	const isCurrentUser = currentUser?.id === user?.id;
+
+	const queryClient = useQueryClient();
+
+	const { data: isPendingData, isLoading: isLoadingIsPending } = useFetchIsPendingFollowRequest(
+		{ id: user?.id || 0, userId: currentUser?.id || 0 },
+		{ enabled: !!user?.id && !!currentUser?.id && !isCurrentUser },
+	);
+
+	const { mutate: followRequestAcceptMutate, isPending: isLoadingFollowRequestAccept } = useFollowRequestAccept(
+		{ id: user?.id || 0 },
+		{
+			onError: () => {
+				toast.error("Failed to accept follow request");
+			},
+			onSuccess: () => {
+				queryClient.invalidateQueries({
+					queryKey: ["follows", "followings"],
+				});
+				queryClient.invalidateQueries({
+					queryKey: ["follows", "followings", "count"],
+				});
+				queryClient.invalidateQueries({
+					queryKey: ["follows", "is-pending-follow-request"],
+				});
+			},
+		},
+	);
+
+	const { mutate: followRequestRejectMutate, isPending: isLoadingFollowRequestReject } = useFollowRequestReject(
+		{ id: user?.id || 0 },
+		{
+			onError: () => {
+				toast.error("Failed to reject follow request");
+			},
+			onSuccess: () => {
+				queryClient.invalidateQueries({
+					queryKey: ["follows", "is-pending-follow-request"],
+				});
+			},
+		},
+	);
 
 	return (
 		<div>
@@ -68,6 +119,34 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 					userId={user?.id}
 				/>
 			</div>
+
+			{isPendingData?.isPendingRequest && !isLoadingIsPending && (
+				<div className="mt-6">
+					<Alert variant="info">
+						<div className="flex gap-2 justify-between items-center">
+							<AlertDescription>{user?.name} wants to follow you</AlertDescription>
+
+							<div className="flex gap-2">
+								<Button
+									loading={isLoadingFollowRequestAccept}
+									size="sm"
+									onClick={() => followRequestAcceptMutate({ userId: currentUser?.id || 0 })}
+								>
+									Accept
+								</Button>
+								<Button
+									loading={isLoadingFollowRequestReject}
+									size="sm"
+									variant="destructive"
+									onClick={() => followRequestRejectMutate({ userId: currentUser?.id || 0 })}
+								>
+									Decline
+								</Button>
+							</div>
+						</div>
+					</Alert>
+				</div>
+			)}
 		</div>
 	);
 };

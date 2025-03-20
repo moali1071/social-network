@@ -3,7 +3,7 @@ import { useAxios } from "@/api/hooks/useAxios";
 import { useMutation } from "@tanstack/react-query";
 
 interface Params {
-	currentUserId: number;
+	id: number;
 }
 
 interface UnfollowBody {
@@ -12,10 +12,10 @@ interface UnfollowBody {
 
 export function useFollow(params: Params, options?: MutationOptions<void, UnfollowBody>) {
 	const client = useAxios();
-	const mutationKey = ["follows", "follow", params.currentUserId];
+	const mutationKey = ["follows", "follow", params.id];
 
 	const mutationFn = async (body: UnfollowBody) => {
-		const response = await client.post(`/users/${params.currentUserId}/follow-request`, body);
+		const response = await client.post(`/users/${params.id}/follow-request`, body);
 
 		return response?.data;
 	};

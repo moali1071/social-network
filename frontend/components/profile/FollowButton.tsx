@@ -34,7 +34,7 @@ export const FollowButton = (props: FollowButtonProps) => {
 	);
 
 	const { mutate: unfollowMutate, isPending: isLoadingUnfollow } = useUnfollow(
-		{ currentUserId: currentUser?.id || 0 },
+		{ id: currentUser?.id || 0 },
 		{
 			onError: () => {
 				toast.error("Failed to unfollow");
@@ -54,7 +54,7 @@ export const FollowButton = (props: FollowButtonProps) => {
 	);
 
 	const { mutate: followMutate, isPending: isLoadingFollow } = useFollow(
-		{ currentUserId: currentUser?.id || 0 },
+		{ id: currentUser?.id || 0 },
 		{
 			onError: () => {
 				toast.error("Failed to follow");
