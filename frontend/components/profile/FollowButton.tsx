@@ -3,7 +3,12 @@ import { IUser } from "@/api/types";
 import { Skeleton } from "../ui/skeleton";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { useFetchIsFollowing, useFetchIsPendingFollowRequest, useUnfollow } from "@/api/endpoints/users/follows";
+import {
+	useFetchIsFollowing,
+	useFetchIsPendingFollowRequest,
+	useFollow,
+	useUnfollow,
+} from "@/api/endpoints/users/follows";
 import { useQueryClient } from "@tanstack/react-query";
 
 interface FollowButtonProps {
@@ -19,12 +24,12 @@ export const FollowButton = (props: FollowButtonProps) => {
 	const queryClient = useQueryClient();
 
 	const { data: isFollowingData, isLoading: isLoadingIsFollowing } = useFetchIsFollowing(
-		{ id: user?.id || 0, userId: currentUser?.id || 0 },
+		{ id: currentUser?.id || 0, userId: user?.id || 0 },
 		{ enabled: !!user?.id && !!currentUser?.id && !isCurrentUser },
 	);
 
 	const { data: isPendingData, isLoading: isLoadingIsPending } = useFetchIsPendingFollowRequest(
-		{ id: user?.id || 0, userId: currentUser?.id || 0 },
+		{ id: currentUser?.id || 0, userId: user?.id || 0 },
 		{ enabled: !!user?.id && !!currentUser?.id && !isCurrentUser },
 	);
 
@@ -39,7 +44,30 @@ export const FollowButton = (props: FollowButtonProps) => {
 					queryKey: ["follows", "is-following"],
 				});
 				queryClient.invalidateQueries({
-					queryKey: ["follows", "followings"],
+					queryKey: ["follows", "followers"],
+				});
+				queryClient.invalidateQueries({
+					queryKey: ["follows", "followers", "count"],
+				});
+			},
+		},
+	);
+
+	const { mutate: followMutate, isPending: isLoadingFollow } = useFollow(
+		{ currentUserId: currentUser?.id || 0 },
+		{
+			onError: () => {
+				toast.error("Failed to follow");
+			},
+			onSuccess: () => {
+				queryClient.invalidateQueries({
+					queryKey: ["follows", "is-following"],
+				});
+				queryClient.invalidateQueries({
+					queryKey: ["follows", "followers"],
+				});
+				queryClient.invalidateQueries({
+					queryKey: ["follows", "followers", "count"],
 				});
 			},
 		},
@@ -65,7 +93,7 @@ export const FollowButton = (props: FollowButtonProps) => {
 					Requested
 				</Button>
 			) : (
-				<Button variant="blue">
+				<Button loading={isLoadingFollow} variant="blue" onClick={() => followMutate({ userId: user?.id || 0 })}>
 					<i className="fas fa-user-plus"></i>
 					Follow
 				</Button>

@@ -25,7 +25,7 @@ func UnfollowHandler(w http.ResponseWriter, r *http.Request) {
 
 	query := `
 		DELETE FROM follows
-		WHERE followingId = ? AND followerId = ?;
+		WHERE followerId = ? AND followingId = ?
 	`
 	err = sqlite.PrepareAndExecute(query, currentUserId, body.UserId)
 	if err != nil {

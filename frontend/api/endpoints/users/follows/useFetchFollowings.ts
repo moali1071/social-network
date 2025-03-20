@@ -21,7 +21,7 @@ interface Response {
 
 export function useFetchFollowings(params: Params, options?: InfiniteQueryOptions<Response>) {
 	const client = useAxios();
-	const queryKey = ["users", "followings", params.id];
+	const queryKey = ["follows", "followings", params.id];
 
 	const fetchTotalCount = async (): Promise<number> => {
 		const response = await client.get(`/users/${params.id}/followings/count`, {
