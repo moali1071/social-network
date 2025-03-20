@@ -6,6 +6,7 @@ import (
 )
 
 func FollowsRoutes() {
+	http.HandleFunc("GET /users/{id}/is-following", follows.FollowIsFollowingHandler)
 	http.HandleFunc("GET /users/{id}/followers", follows.FollowersHandler)
 	http.HandleFunc("GET /users/{id}/followings", follows.FollowingsHandler)
 	http.HandleFunc("GET /users/{id}/followers/count", follows.FollowersCountHandler)

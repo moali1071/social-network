@@ -1,4 +1,5 @@
 import { Button } from "../ui/button";
+import { FollowButton } from "./FollowButton";
 import { FollowersDialog, FollowingsDialog } from "../home";
 import { IUser } from "@/api/types";
 import { Skeleton } from "../ui/skeleton";
@@ -35,9 +36,12 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 					<Button>Edit Profile</Button>
 				) : (
 					<div className="flex gap-2">
-						<Button variant="blue">Follow</Button>
+						<FollowButton user={user} />
 
-						<Button>Message</Button>
+						<Button>
+							<i className="fas fa-envelope"></i>
+							Message
+						</Button>
 					</div>
 				)}
 			</div>
