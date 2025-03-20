@@ -62,7 +62,7 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 					customTrigger={({ followingsCount, loading }) => (
 						<div className="flex gap-2">
 							{!loading ? <span className="font-bold">{followingsCount || 0}</span> : <Skeleton className="w-10 h-6" />}
-							<span className="text-gray-500">Followers</span>
+							<span className="text-gray-500">Following</span>
 						</div>
 					)}
 					userId={user?.id}
