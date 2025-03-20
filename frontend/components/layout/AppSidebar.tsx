@@ -11,8 +11,8 @@ import {
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePathname, useRouter } from "next/navigation";
 import { UserDropdownMenu } from "./UserDropdownMenu";
-import { useRouter } from "next/navigation";
 
 const items = [
 	{
@@ -41,20 +41,25 @@ const items = [
 	},
 ];
 
-const icons = {
-	Home: <i className="fa-solid fa-home text-2xl"></i>,
-	Notifications: <i className="fa-solid fa-bell text-2xl"></i>,
-	Search: <i className="fa-solid fa-search text-2xl"></i>,
-	Messages: <i className="fa-solid fa-envelope text-2xl"></i>,
-	Groups: <i className="fa-solid fa-users text-2xl"></i>,
-	Settings: <i className="fa-solid fa-cog text-2xl"></i>,
-};
-
 export const AppSidebar = () => {
 	const { isLoggedIn } = useAuth();
 	const { state } = useSidebar();
 
 	const router = useRouter();
+
+	const pathname = usePathname();
+
+	const icon = (active: boolean) => {
+		const iconType = active ? "solid" : "regular";
+		return {
+			Home: <i className={`fa-${iconType} fa-home text-2xl`}></i>,
+			Notifications: <i className={`fa-${iconType} fa-bell text-2xl`}></i>,
+			Search: <i className={`fa-${iconType} fa-magnifying-glass text-2xl`}></i>,
+			Messages: <i className={`fa-${iconType} fa-envelope text-2xl`}></i>,
+			Groups: <i className={`fa-${iconType} fa-users text-2xl`}></i>,
+			Settings: <i className={`fa-${iconType} fa-gear text-2xl`}></i>,
+		};
+	};
 
 	return (
 		<Sidebar className="border-r-gray-200 box-border dark:border-r-gray-900" collapsible="icon">
@@ -75,9 +80,15 @@ export const AppSidebar = () => {
 							<SidebarMenuItem key={item.title} className="flex flex-col items-center cursor-pointer">
 								<Tooltip>
 									<TooltipTrigger asChild>
-										<SidebarMenuButton className="p-5" size="lg" asChild onClick={() => router.push(item.url)}>
+										<SidebarMenuButton
+											className="p-5 data-[active=true]:bg-transparent data-[active=true]:font-bold"
+											isActive={pathname === item.url}
+											size="lg"
+											asChild
+											onClick={() => router.push(item.url)}
+										>
 											<div className={state === "collapsed" ? "flex-col items-center" : "flex items-center gap-4"}>
-												{icons[item.title as keyof typeof icons]}
+												{icon(pathname === item.url)[item.title as keyof typeof icon]}
 												<span className="text-lg">{item.title}</span>
 											</div>
 										</SidebarMenuButton>
