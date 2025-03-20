@@ -8,13 +8,14 @@ import (
 )
 
 type UnfollowBody struct {
-	UserId int `json:"user_id"`
+	UserId int `json:"userId"`
 }
 
 func UnfollowHandler(w http.ResponseWriter, r *http.Request) {
 	currentUserId := r.PathValue("id")
 
 	var body UnfollowBody
+
 	err := json.NewDecoder(r.Body).Decode(&body)
 	if err != nil {
 		utils.LogInfo("UnfollowHandler", "Error decoding request body: %v", err)
@@ -24,7 +25,7 @@ func UnfollowHandler(w http.ResponseWriter, r *http.Request) {
 
 	query := `
 		DELETE FROM follows
-		WHERE followerId = ? AND followingId = ?
+		WHERE followingId = ? AND followerId = ?;
 	`
 	err = sqlite.PrepareAndExecute(query, currentUserId, body.UserId)
 	if err != nil {

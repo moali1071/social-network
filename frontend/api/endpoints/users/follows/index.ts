@@ -4,3 +4,4 @@ export * from "./useFetchFollowings";
 export * from "./useFetchFollowers";
 export * from "./useFetchIsFollowing";
 export * from "./useFetchIsPendingFollowRequest";
+export * from "./useUnfollow";
