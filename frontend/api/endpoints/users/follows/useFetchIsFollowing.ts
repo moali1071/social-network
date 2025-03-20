@@ -13,7 +13,7 @@ interface Response {
 
 export function useFetchIsFollowing(params: Params, options?: QueryOptions<Response>) {
 	const client = useAxios();
-	const queryKey = ["follows", "is-following", params.id];
+	const queryKey = ["follows", "is-following", params.id, params.userId];
 
 	const request = async (): Promise<Response> => {
 		const response = await client.get(`/users/${params.id}/is-following`, {
