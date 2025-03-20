@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 interface Params {
 	id: number;
+	extraQueryKey?: string;
 }
 
 interface Response {
@@ -12,7 +13,7 @@ interface Response {
 
 export function useFetchUserBasicInfo(params: Params, options?: QueryOptions<Response>) {
 	const client = useAxios();
-	const queryKey = ["user", "basic-info"];
+	const queryKey = ["user", "basic-info", params.id, params.extraQueryKey];
 
 	const request = async (): Promise<Response> => {
 		const response = await client.get(`/users/${params.id}/basic-info`);
