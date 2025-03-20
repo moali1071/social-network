@@ -8,10 +8,13 @@ import { useEffect, useState } from "react";
 import { useFetchFollowers, useFetchFollowersCount } from "@/api/endpoints/users/follows";
 import { useInView } from "react-intersection-observer";
 
-interface FollowersDialogProps {}
+interface FollowersDialogProps {
+	userId?: number;
+	customTrigger?: ({ followersCount, loading }: { followersCount: number; loading: boolean }) => React.ReactNode;
+}
 
 export const FollowersDialog = (props: FollowersDialogProps) => {
-	const {} = props;
+	const { customTrigger, userId } = props;
 
 	const { user } = useAuth();
 
@@ -22,7 +25,10 @@ export const FollowersDialog = (props: FollowersDialogProps) => {
 		setSearch(q);
 	}, 1000);
 
-	const { data, isLoading } = useFetchFollowersCount({ id: user?.id || 0 }, { enabled: !!user?.id });
+	const { data, isLoading } = useFetchFollowersCount(
+		{ id: userId ? userId : user?.id || 0 },
+		{ enabled: userId ? true : !!user?.id },
+	);
 
 	const { ref, inView } = useInView();
 
@@ -35,7 +41,7 @@ export const FollowersDialog = (props: FollowersDialogProps) => {
 		fetchNextPage,
 		refetch,
 	} = useFetchFollowers({
-		id: user?.id || 0,
+		id: userId ? userId : user?.id || 0,
 		limit: 10,
 		offset: 0,
 		search,
@@ -60,17 +66,19 @@ export const FollowersDialog = (props: FollowersDialogProps) => {
 			}}
 		>
 			<DialogTrigger className={data?.followersCount === 0 ? "cursor-default" : "cursor-pointer"}>
-				<div className="flex flex-col gap-2">
-					{!isLoading ? <span className="font-bold">{data?.followersCount || 0}</span> : <Skeleton className="h-6" />}
-					<span>Followers</span>
-				</div>
+				{customTrigger?.({ followersCount: data?.followersCount || 0, loading: isLoading }) || (
+					<div className="flex flex-col gap-2">
+						{!isLoading ? <span className="font-bold">{data?.followersCount || 0}</span> : <Skeleton className="h-6" />}
+						<span>Followers</span>
+					</div>
+				)}
 			</DialogTrigger>
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Followers</DialogTitle>
 					<div className="pt-5">
 						<Input
-							className="w-full"
+							className="w-full bg-gray-200 dark:bg-gray-600 focus-visible:ring-0"
 							defaultValue={search}
 							placeholder="Search followers"
 							onChange={e => debouncedSearch(e.target.value)}

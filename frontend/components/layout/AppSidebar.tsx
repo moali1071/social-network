@@ -1,4 +1,12 @@
 import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import { Input } from "../ui/input";
+import {
 	Sidebar,
 	SidebarContent,
 	SidebarFooter,
@@ -43,7 +51,7 @@ const items = [
 
 export const AppSidebar = () => {
 	const { isLoggedIn } = useAuth();
-	const { state } = useSidebar();
+	const { state, setOpen } = useSidebar();
 
 	const router = useRouter();
 
@@ -80,18 +88,39 @@ export const AppSidebar = () => {
 							<SidebarMenuItem key={item.title} className="flex flex-col items-center cursor-pointer">
 								<Tooltip>
 									<TooltipTrigger asChild>
-										<SidebarMenuButton
-											className="p-5 data-[active=true]:bg-transparent data-[active=true]:font-bold"
-											isActive={pathname === item.url}
-											size="lg"
-											asChild
-											onClick={() => router.push(item.url)}
-										>
-											<div className={state === "collapsed" ? "flex-col items-center" : "flex items-center gap-4"}>
-												{icon(pathname === item.url)[item.title as keyof typeof icon]}
-												<span className="text-lg">{item.title}</span>
-											</div>
-										</SidebarMenuButton>
+										<DropdownMenu>
+											<DropdownMenuTrigger asChild>
+												<SidebarMenuButton
+													className="p-5 data-[active=true]:bg-transparent data-[active=true]:font-bold"
+													isActive={pathname === item.url}
+													size="lg"
+													asChild
+													onClick={() => {
+														if (item.title === "Search") setOpen(false);
+														router.push(item.url);
+													}}
+												>
+													<div className={state === "collapsed" ? "flex-col items-center" : "flex items-center gap-4"}>
+														{icon(pathname === item.url)[item.title as keyof typeof icon]}
+														<span className="text-lg">{item.title}</span>
+													</div>
+												</SidebarMenuButton>
+											</DropdownMenuTrigger>
+
+											{item.title === "Search" && state === "collapsed" && (
+												<DropdownMenuContent className="h-screen w-96" side="right" sideOffset={16}>
+													<div className="flex flex-col gap-4 p-3 py-5">
+														<DropdownMenuLabel className="text-2xl">Search</DropdownMenuLabel>
+														<Input
+															className="w-full bg-gray-200 dark:bg-gray-600 focus-visible:ring-0"
+															placeholder="Search"
+														/>
+													</div>
+
+													<DropdownMenuSeparator />
+												</DropdownMenuContent>
+											)}
+										</DropdownMenu>
 									</TooltipTrigger>
 									<TooltipContent className={state === "expanded" ? "hidden" : ""} side="right" sideOffset={10}>
 										<p>{item.title}</p>

@@ -1,12 +1,4 @@
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	// DialogFooter,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "../ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Skeleton } from "../ui/skeleton";
 import { Spinner, UserAvatar } from "../common";
@@ -16,10 +8,13 @@ import { useEffect, useState } from "react";
 import { useFetchFollowings, useFetchFollowingsCount } from "@/api/endpoints/users/follows";
 import { useInView } from "react-intersection-observer";
 
-interface FollowingsDialogProps {}
+interface FollowingsDialogProps {
+	userId?: number;
+	customTrigger?: ({ followingsCount, loading }: { followingsCount: number; loading: boolean }) => React.ReactNode;
+}
 
 export const FollowingsDialog = (props: FollowingsDialogProps) => {
-	const {} = props;
+	const { customTrigger, userId } = props;
 
 	const { user } = useAuth();
 
@@ -30,7 +25,10 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 		setSearch(q);
 	}, 1000);
 
-	const { data, isLoading } = useFetchFollowingsCount({ id: user?.id || 0 }, { enabled: !!user?.id });
+	const { data, isLoading } = useFetchFollowingsCount(
+		{ id: userId ? userId : user?.id || 0 },
+		{ enabled: userId ? true : !!user?.id },
+	);
 
 	const { ref, inView } = useInView();
 
@@ -43,7 +41,7 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 		fetchNextPage,
 		refetch,
 	} = useFetchFollowings({
-		id: user?.id || 0,
+		id: userId ? userId : user?.id || 0,
 		limit: 10,
 		offset: 0,
 		search,
@@ -68,17 +66,23 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 			}}
 		>
 			<DialogTrigger className={data?.followingsCount === 0 ? "cursor-default" : "cursor-pointer"}>
-				<div className="flex flex-col gap-2">
-					{!isLoading ? <span className="font-bold">{data?.followingsCount || 0}</span> : <Skeleton className="h-6" />}
-					<span>Following</span>
-				</div>
+				{customTrigger?.({ followingsCount: data?.followingsCount || 0, loading: isLoading }) || (
+					<div className="flex flex-col gap-2">
+						{!isLoading ? (
+							<span className="font-bold">{data?.followingsCount || 0}</span>
+						) : (
+							<Skeleton className="h-6" />
+						)}
+						<span>Following</span>
+					</div>
+				)}
 			</DialogTrigger>
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Following</DialogTitle>
 					<div className="pt-5">
 						<Input
-							className="w-full"
+							className="w-full bg-gray-200 dark:bg-gray-600 focus-visible:ring-0"
 							defaultValue={search}
 							placeholder="Search following"
 							onChange={e => debouncedSearch(e.target.value)}
