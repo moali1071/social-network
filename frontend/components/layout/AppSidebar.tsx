@@ -22,7 +22,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePathname, useRouter } from "next/navigation";
 import { UserDropdownMenu } from "./UserDropdownMenu";
 
-const items = [
+export const menuItems = [
 	{
 		title: "Home",
 		url: "/",
@@ -49,6 +49,26 @@ const items = [
 	},
 ];
 
+export const MenuIcon = ({ active, name }: { active: boolean; name: string }) => {
+	const iconType = active ? "solid" : "regular";
+	switch (name) {
+		case "Home":
+			return <i className={`fa-${iconType} fa-home text-2xl`}></i>;
+		case "Notifications":
+			return <i className={`fa-${iconType} fa-bell text-2xl`}></i>;
+		case "Messages":
+			return <i className={`fa-${iconType} fa-envelope text-2xl`}></i>;
+		case "Groups":
+			return <i className={`fa-${iconType} fa-users text-2xl`}></i>;
+		case "Search":
+			return <i className={`fa-${iconType} fa-magnifying-glass text-2xl`}></i>;
+		case "Settings":
+			return <i className={`fa-${iconType} fa-gear text-2xl`}></i>;
+		default:
+			return null;
+	}
+};
+
 export const AppSidebar = () => {
 	const { isLoggedIn } = useAuth();
 	const { state, setOpen } = useSidebar();
@@ -56,18 +76,6 @@ export const AppSidebar = () => {
 	const router = useRouter();
 
 	const pathname = usePathname();
-
-	const icon = (active: boolean) => {
-		const iconType = active ? "solid" : "regular";
-		return {
-			Home: <i className={`fa-${iconType} fa-home text-2xl`}></i>,
-			Notifications: <i className={`fa-${iconType} fa-bell text-2xl`}></i>,
-			Search: <i className={`fa-${iconType} fa-magnifying-glass text-2xl`}></i>,
-			Messages: <i className={`fa-${iconType} fa-envelope text-2xl`}></i>,
-			Groups: <i className={`fa-${iconType} fa-users text-2xl`}></i>,
-			Settings: <i className={`fa-${iconType} fa-gear text-2xl`}></i>,
-		};
-	};
 
 	return (
 		<Sidebar className="border-r-gray-200 box-border dark:border-r-gray-900" collapsible="icon">
@@ -84,7 +92,7 @@ export const AppSidebar = () => {
 			<SidebarContent>
 				{isLoggedIn && (
 					<SidebarMenu className={`flex flex-col gap-6 pb-5 ${state === "collapsed" ? "pt-5" : ""}`}>
-						{items.map(item => (
+						{menuItems.map(item => (
 							<SidebarMenuItem key={item.title} className="flex flex-col items-center cursor-pointer">
 								<Tooltip>
 									<TooltipTrigger asChild>
@@ -101,7 +109,7 @@ export const AppSidebar = () => {
 													}}
 												>
 													<div className={state === "collapsed" ? "flex-col items-center" : "flex items-center gap-4"}>
-														{icon(pathname === item.url)[item.title as keyof typeof icon]}
+														<MenuIcon active={pathname === item.url} name={item.title} />
 														<span className="text-lg">{item.title}</span>
 													</div>
 												</SidebarMenuButton>
