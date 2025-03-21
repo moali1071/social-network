@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { UserUpdateBody, useUserUpdate } from "@/api/endpoints/users";
 import { useState } from "react";
+import { X } from "lucide-react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import dayjs from "dayjs";
@@ -83,7 +84,6 @@ export const EditProfileSheet = (props: EditProfileSheetProps) => {
 				toast.success("Profile updated successfully.");
 				queryClient.invalidateQueries({ queryKey: ["user", "nickname"] });
 				queryClient.invalidateQueries({ queryKey: ["user", "basic-info"] });
-				form.reset();
 				setOpen(false);
 			},
 			onError: () => {
@@ -104,7 +104,19 @@ export const EditProfileSheet = (props: EditProfileSheetProps) => {
 			<SheetTrigger asChild>
 				<Button variant="outline">Edit Profile</Button>
 			</SheetTrigger>
-			<SheetContent className="border-l-0 overflow-y-auto dark:border-l dark:border-gray-700">
+			<SheetContent className="border-l-0 overflow-y-auto dark:border-l dark:border-gray-700" defaultCloseBtn={false}>
+				<Button
+					className="absolute right-4 top-4"
+					size="icon"
+					variant="ghost"
+					onClick={() => {
+						form.reset();
+						setOpen(false);
+					}}
+				>
+					<X className="h-4 w-4" />
+					<span className="sr-only">Close</span>
+				</Button>
 				<SheetHeader>
 					<SheetTitle>Edit profile</SheetTitle>
 					<SheetDescription>Make changes to your profile here. Click save when you're done.</SheetDescription>
