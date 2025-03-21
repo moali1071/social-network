@@ -1,9 +1,8 @@
 "use client";
 
-import { AppSidebar } from "@/components/layout";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { TabProvider } from "./TabProvider";
 import { ThemeProvider } from "./ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -18,15 +17,11 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
 	});
 
 	return (
-		<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+		<ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
 			<QueryClientProvider client={queryClient}>
 				<AuthProvider>
 					<TooltipProvider>
-						<SidebarProvider>
-							<AppSidebar />
-							<SidebarTrigger />
-							{children}
-						</SidebarProvider>
+						<TabProvider>{children}</TabProvider>
 						<Toaster />
 					</TooltipProvider>
 				</AuthProvider>
