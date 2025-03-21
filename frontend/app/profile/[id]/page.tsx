@@ -1,6 +1,6 @@
 "use client";
 
-import { ProfileHeader, ProfilePosts } from "@/components/profile";
+import { ProfileHeader, ProfilePosts, ProfilePrivate } from "@/components/profile";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/common";
 import { use } from "react";
@@ -23,6 +23,8 @@ export default function Profile({ params }: { params: Promise<{ id: number }> })
 
 	const user = data?.user;
 
+	const isPrivate = user?.isPublic === "true" ? false : true;
+
 	return (
 		<div className="p-6 flex flex-col gap-6 sm:px-10 md:px-20 lg:px-32 xl:px-40">
 			<ProfileHeader isLoading={isLoading} user={user} />
@@ -30,6 +32,8 @@ export default function Profile({ params }: { params: Promise<{ id: number }> })
 			<Separator />
 
 			<ProfilePosts user={user} />
+
+			{!isPrivate ? <ProfilePosts user={user} /> : <ProfilePrivate />}
 		</div>
 	);
 }
