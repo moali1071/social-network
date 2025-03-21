@@ -1,4 +1,4 @@
-import { IComment, InfiniteQueryOptions, IPost, IReaction, IUser } from "@/api/types";
+import { IComment, InfiniteQueryOptions, IPost, IUser } from "@/api/types";
 import { useAxios } from "@/api/hooks/useAxios";
 import { useInfiniteQuery } from "@tanstack/react-query";
 

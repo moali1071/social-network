@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 
 import { Button } from "../ui/button";
 import { formatDistanceToNow } from "date-fns";
-import { IComment, IPost, IReaction, IUser } from "@/api/types";
+import { IComment, IPost, IUser } from "@/api/types";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePostLikeReaction } from "@/api/endpoints/reactions/usePostLikeReaction";
@@ -23,15 +23,14 @@ export const PostCard = ({ post }: PostProps) => {
 	const isInitiallyLiked = post.likes.some(like => like === user?.id);
 
 	const [isLiked, setIsLiked] = useState(isInitiallyLiked);
-	// const [isLiked, setIsLiked] = useState(false);
 	const [animate, setAnimate] = useState(false);
 	const [count, setCount] = useState({
 		likes: post.likes.length,
 		comments: post.comments.length,
 	});
 
-	const { mutate, isPending } = usePostLikeReaction({
-		onMutate: async ({ postId, userId }) => {
+	const { mutate } = usePostLikeReaction({
+		onMutate: () => {
 			setIsLiked(prev => !prev);
 			setCount(prev => ({
 				...prev,

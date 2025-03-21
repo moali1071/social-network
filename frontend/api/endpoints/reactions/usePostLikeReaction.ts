@@ -1,21 +1,22 @@
+import { MutationOptions } from "@/api/types";
 import { useAxios } from "@/api/hooks/useAxios";
-import { useMutation, UseMutationOptions } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 
-interface Params {
+interface PostLikeBody {
 	postId: number;
 	userId: number;
 }
 
-export function usePostLikeReaction(options?: UseMutationOptions<unknown, Error, Params>) {
+export function usePostLikeReaction(options?: MutationOptions<void, PostLikeBody>) {
 	const client = useAxios();
 	const mutationKey = ["reaction", "post", "like"];
 
-	const mutationFn = async ({ postId, userId }: Params) => {
+	const mutationFn = async ({ postId, userId }: PostLikeBody) => {
 		const response = await client.post(`/reactions/by-post/${postId}/like`, { userId });
 		return response?.data;
 	};
 
-	return useMutation<unknown, Error, Params>({
+	return useMutation({
 		mutationFn,
 		mutationKey,
 		...options,
