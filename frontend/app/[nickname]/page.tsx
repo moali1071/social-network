@@ -19,7 +19,7 @@ export default function Profile({ params }: { params: Promise<{ nickname: string
 		);
 	}
 
-	if (!data && !isLoading) return <div>User not found</div>;
+	if (!data) return <div>User not found</div>;
 
 	const user = data?.user;
 
