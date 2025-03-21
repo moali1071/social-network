@@ -1,5 +1,6 @@
 import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
+import { EditProfileSheet } from "./EditProfileSheet";
 import { FollowButton } from "./FollowButton";
 import { FollowersDialog, FollowingsDialog } from "../home";
 import { IUser } from "@/api/types";
@@ -83,8 +84,8 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 					</div>
 				</div>
 
-				{currentUser?.id === user.id ? (
-					<Button>Edit Profile</Button>
+				{isCurrentUser ? (
+					<EditProfileSheet user={user} />
 				) : (
 					<div className="flex gap-2">
 						<FollowButton user={user} />

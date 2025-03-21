@@ -7,12 +7,13 @@ import { useUpload } from "@/api/endpoints/uploads";
 interface AvatarUploadProps {
 	onChange?: (image: string) => void;
 	fallback?: string;
+	defaultValue?: string;
 }
 
 export const AvatarUpload = (props: AvatarUploadProps) => {
-	const { onChange, fallback } = props;
+	const { onChange, fallback, defaultValue } = props;
 
-	const [image, setImage] = useState<string | null>(null);
+	const [image, setImage] = useState<string | null>(defaultValue || null);
 
 	const { mutate: uploadMutate, isPending: isUploading } = useUpload({
 		onSuccess: response => {
