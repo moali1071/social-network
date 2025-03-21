@@ -12,7 +12,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 
 interface FollowButtonProps {
-	user?: IUser;
+	user: IUser;
 }
 
 export const FollowButton = (props: FollowButtonProps) => {
@@ -24,13 +24,13 @@ export const FollowButton = (props: FollowButtonProps) => {
 	const queryClient = useQueryClient();
 
 	const { data: isFollowingData, isLoading: isLoadingIsFollowing } = useFetchIsFollowing(
-		{ id: currentUser?.id || 0, userId: user?.id || 0 },
-		{ enabled: !!user?.id && !!currentUser?.id && !isCurrentUser },
+		{ id: currentUser?.id || 0, userId: user.id || 0 },
+		{ enabled: !!currentUser?.id && !isCurrentUser },
 	);
 
 	const { data: isPendingData, isLoading: isLoadingIsPending } = useFetchIsPendingFollowRequest(
 		{ id: currentUser?.id || 0, userId: user?.id || 0 },
-		{ enabled: !!user?.id && !!currentUser?.id && !isCurrentUser },
+		{ enabled: !!currentUser?.id && !isCurrentUser },
 	);
 
 	const { mutate: unfollowMutate, isPending: isLoadingUnfollow } = useUnfollow(

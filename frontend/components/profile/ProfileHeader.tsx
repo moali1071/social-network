@@ -15,7 +15,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { UserAvatar } from "../common";
 
 interface ProfileHeaderProps {
-	user?: IUser;
+	user: IUser;
 	isLoading: boolean;
 }
 
@@ -23,17 +23,17 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 	const { user, isLoading } = props;
 	const { user: currentUser } = useAuth();
 
-	const isCurrentUser = currentUser?.id === user?.id;
+	const isCurrentUser = currentUser?.id === user.id;
 
 	const queryClient = useQueryClient();
 
 	const { data: isPendingData, isLoading: isLoadingIsPending } = useFetchIsPendingFollowRequest(
-		{ id: user?.id || 0, userId: currentUser?.id || 0 },
-		{ enabled: !!user?.id && !!currentUser?.id && !isCurrentUser },
+		{ id: user.id || 0, userId: currentUser?.id || 0 },
+		{ enabled: !!currentUser?.id && !isCurrentUser },
 	);
 
 	const { mutate: followRequestAcceptMutate, isPending: isLoadingFollowRequestAccept } = useFollowRequestAccept(
-		{ id: user?.id || 0 },
+		{ id: user.id || 0 },
 		{
 			onError: () => {
 				toast.error("Failed to accept follow request");
@@ -53,7 +53,7 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 	);
 
 	const { mutate: followRequestRejectMutate, isPending: isLoadingFollowRequestReject } = useFollowRequestReject(
-		{ id: user?.id || 0 },
+		{ id: user.id || 0 },
 		{
 			onError: () => {
 				toast.error("Failed to reject follow request");
@@ -72,18 +72,18 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 				<div className="flex items-center gap-6">
 					<UserAvatar
 						containerClassname="mx-0 my-0"
-						fallback={user?.name}
+						fallback={user.name}
 						loading={isLoading}
-						src={user?.profilePicture}
+						src={user.profilePicture}
 					/>
 
 					<div className="flex flex-col">
-						<span className="font-bold">{user?.name}</span>
-						<span className="text-gray-500">@{user?.nickname}</span>
+						<span className="font-bold">{user.name}</span>
+						<span className="text-gray-500">@{user.nickname}</span>
 					</div>
 				</div>
 
-				{currentUser?.id === user?.id ? (
+				{currentUser?.id === user.id ? (
 					<Button>Edit Profile</Button>
 				) : (
 					<div className="flex gap-2">
@@ -97,7 +97,7 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 				)}
 			</div>
 
-			{user?.bio && <div className="my-6 text-sm">{user.bio}</div>}
+			{user.bio && <div className="my-6 text-sm">{user.bio}</div>}
 
 			<div className="flex gap-6 mt-6">
 				<FollowersDialog
@@ -107,7 +107,7 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 							<span className="text-gray-500">Followers</span>
 						</div>
 					)}
-					userId={user?.id}
+					userId={user.id}
 				/>
 				<FollowingsDialog
 					customTrigger={({ followingsCount, loading }) => (
@@ -116,7 +116,7 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 							<span className="text-gray-500">Following</span>
 						</div>
 					)}
-					userId={user?.id}
+					userId={user.id}
 				/>
 			</div>
 
@@ -124,7 +124,7 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 				<div className="mt-6">
 					<Alert variant="info">
 						<div className="flex gap-2 justify-between items-center">
-							<AlertDescription>{user?.name} wants to follow you</AlertDescription>
+							<AlertDescription>{user.name} wants to follow you</AlertDescription>
 
 							<div className="flex gap-2">
 								<Button
