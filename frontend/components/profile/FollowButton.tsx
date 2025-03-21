@@ -69,6 +69,9 @@ export const FollowButton = (props: FollowButtonProps) => {
 				queryClient.invalidateQueries({
 					queryKey: ["follows", "followers", "count"],
 				});
+				queryClient.invalidateQueries({
+					queryKey: ["follows", "is-pending-follow-request"],
+				});
 			},
 		},
 	);
