@@ -8,7 +8,7 @@ interface TabsProps {}
 
 export const MobileTab = (props: TabsProps) => {
 	const {} = props;
-	const { user: currentUser } = useAuth();
+	const { user: currentUser, isLoggedIn } = useAuth();
 
 	const pathname = usePathname();
 	const router = useRouter();
@@ -37,6 +37,8 @@ export const MobileTab = (props: TabsProps) => {
 	const user = data?.user;
 
 	const profileUrl = user?.nickname ? `/${user?.nickname}` : `/profile/${user?.id}`;
+
+	if (!isLoggedIn) return null;
 
 	return (
 		<div className="bottom-0 fixed py-5 flex justify-around items-center bg-white w-full shadow-lg z-50 border-t-2 border-gray-200 dark:bg-gray-800 dark:text-white dark:border-gray-700">
