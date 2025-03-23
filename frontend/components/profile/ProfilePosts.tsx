@@ -46,7 +46,7 @@ export const ProfilePosts = (props: ProfilePostsProps) => {
 					.flatMap(page => page.posts)
 					.map((post, index) => (
 						<div key={index} ref={index === (postsData.pages.flatMap(page => page.posts).length || 0) - 5 ? ref : null}>
-							<PostCard post={post} />
+							<PostCard post={{ ...post, likes: post.likes.map(like => like.authorId) }} />
 						</div>
 					))
 			)}
