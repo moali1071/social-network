@@ -68,6 +68,7 @@ export const PostReply = ({ post }: ReplyProps) => {
 					type="Reply"
 					onSubmit={() => {
 						setOpen(false);
+						setCommentCount(prev => prev + 1);
 					}}
 				/>
 			</DialogContent>
