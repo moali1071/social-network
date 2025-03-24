@@ -1,13 +1,15 @@
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
-import { Button } from "../ui/button";
+import { Button } from "../../ui/button";
 import { formatDistanceToNow } from "date-fns";
 import { IComment, IPost, IUser } from "@/api/types";
+import { PostReply } from "./PostReply";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePostLikeReaction } from "@/api/endpoints/reactions/usePostLikeReaction";
-import { UserAvatar } from "../common";
+import { UserAvatar } from "../../common";
 import { useState } from "react";
+
 interface PostProps {
 	post: IPost & {
 		likes: number[];
@@ -19,32 +21,23 @@ interface PostProps {
 export const PostCard = ({ post }: PostProps) => {
 	const { user } = useAuth();
 
-	// check if initally liked
 	const isInitiallyLiked = post.likes.some(like => like === user?.id);
 
 	const [isLiked, setIsLiked] = useState(isInitiallyLiked);
 	const [animate, setAnimate] = useState(false);
-	const [count, setCount] = useState({
-		likes: post.likes.length,
-		comments: post.comments.length,
-	});
+	const [likeCount, setLikeCount] = useState(post.likes.length);
 
 	const { mutate } = usePostLikeReaction({
 		onMutate: () => {
 			setIsLiked(prev => !prev);
-			setCount(prev => ({
-				...prev,
-				likes: isLiked ? prev.likes - 1 : prev.likes + 1,
-			}));
+			setLikeCount(prev => (isLiked ? prev - 1 : prev + 1));
 			setAnimate(true);
 			setTimeout(() => setAnimate(false), 300);
 		},
 		onError: () => {
+			//? check if this works as expected
 			setIsLiked(prev => !prev);
-			setCount(prev => ({
-				...prev,
-				likes: isLiked ? prev.likes + 1 : prev.likes - 1,
-			}));
+			setLikeCount(prev => (isLiked ? prev + 1 : prev - 1));
 			toast.error("Failed to update like");
 		},
 	});
@@ -77,8 +70,8 @@ export const PostCard = ({ post }: PostProps) => {
 			</CardHeader>
 			<CardContent className="ml-0 md:ml-[3.2rem]">
 				<p>{post.content}</p>
-				<div className="mt-4">
-					<img className="max-h-[500px] max-w-[500px]" src={post.attachments || undefined} />
+				<div className="mt-4 pr-4">
+					<img className="object-contain" src={post.attachments || undefined} />
 				</div>
 			</CardContent>
 			<CardFooter className="gap-4 ml-0 md:ml-[3.2rem]">
@@ -87,12 +80,9 @@ export const PostCard = ({ post }: PostProps) => {
 						className={`${isLiked ? "fa-solid text-red-500" : "fa-regular"} fa-lg fa-heart 
 							${animate ? "animate-pop" : ""}`}
 					></i>
-					{count.likes}
+					{likeCount}
 				</Button>
-				<Button className="w-[6rem] items-center">
-					<i className="fa-regular fa-lg fa-comment"></i>
-					{count.comments}
-				</Button>
+				<PostReply post={post} />
 			</CardFooter>
 		</Card>
 	);
