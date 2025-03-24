@@ -56,7 +56,7 @@ export const PostReply = ({ post }: ReplyProps) => {
 				</CardHeader>
 				<div className="flex flex-row gap-2">
 					<Separator className="h-100 relative left-10 bottom-2" orientation="vertical" />
-					<CardContent className="ml-0 md:ml-[3.2rem]">
+					<CardContent className="ml-[2rem] md:ml-[3.2rem]">
 						<p>{post.content}</p>
 						<div className="mt-4">
 							<img className="object-contain" src={post.attachments || undefined} />
