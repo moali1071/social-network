@@ -26,9 +26,10 @@ interface ReplyProps {
 
 export const PostReply = ({ post }: ReplyProps) => {
 	const [commentCount, setCommentCount] = useState(post.comments.length);
+	const [open, setOpen] = useState(false);
 
 	return (
-		<Dialog>
+		<Dialog open={open} onOpenChange={() => setOpen(!open)}>
 			<DialogTrigger asChild>
 				<Button className="w-[6rem] items-center">
 					<i className="fa-regular fa-lg fa-comment"></i>
@@ -62,7 +63,13 @@ export const PostReply = ({ post }: ReplyProps) => {
 						</div>
 					</CardContent>
 				</div>
-				<CreatePostCard postId={post?.id} type="Reply" />
+				<CreatePostCard
+					postId={post?.id}
+					type="Reply"
+					onSubmit={() => {
+						setOpen(false);
+					}}
+				/>
 			</DialogContent>
 		</Dialog>
 	);

@@ -14,9 +14,10 @@ import { useUpload } from "@/api/endpoints/uploads";
 interface CreatePostCardProps {
 	type?: "Post" | "Reply";
 	postId?: number;
+	onSubmit?: () => void;
 }
 
-export const CreatePostCard = ({ type = "Post", postId }: CreatePostCardProps) => {
+export const CreatePostCard = ({ type = "Post", postId, onSubmit }: CreatePostCardProps) => {
 	const [text, setText] = useState("");
 	const [cursorPosition, setCursorPosition] = useState(0);
 	const [image, setImage] = useState<string | null>(null);
@@ -80,6 +81,7 @@ export const CreatePostCard = ({ type = "Post", postId }: CreatePostCardProps) =
 			setText("");
 			setImage(null);
 			setCursorPosition(0);
+			onSubmit?.();
 			toast.success("Reply successful.");
 		},
 		onError: () => {
