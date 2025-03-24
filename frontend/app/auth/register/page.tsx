@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { SubmitHandler, useForm } from "react-hook-form";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -40,6 +42,8 @@ const formSchema = z.object({
 });
 
 export default function Register() {
+	const { isLoggedIn } = useAuth();
+
 	const router = useRouter();
 
 	const form = useForm<RegisterBody>({
@@ -73,6 +77,12 @@ export default function Register() {
 
 	const fallBackFirstName = form.getValues("firstName")[0]?.toUpperCase() ?? "";
 	const fallBackLastName = form.getValues("lastName")[0]?.toUpperCase() ?? "";
+
+	useEffect(() => {
+		if (isLoggedIn) {
+			router.push("/");
+		}
+	}, [isLoggedIn]);
 
 	return (
 		<>

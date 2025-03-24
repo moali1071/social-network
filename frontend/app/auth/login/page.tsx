@@ -8,6 +8,7 @@ import { LoginBody, useLogin } from "@/api/endpoints/auth";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,7 +23,7 @@ const formSchema = z.object({
 });
 
 export default function Login() {
-	const { login } = useAuth();
+	const { login, isLoggedIn } = useAuth();
 
 	const router = useRouter();
 
@@ -48,6 +49,12 @@ export default function Login() {
 	const onSubmit: SubmitHandler<LoginBody> = async data => {
 		mutate(data);
 	};
+
+	useEffect(() => {
+		if (isLoggedIn) {
+			router.push("/");
+		}
+	}, [isLoggedIn]);
 
 	return (
 		<>
