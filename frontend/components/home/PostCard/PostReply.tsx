@@ -11,14 +11,14 @@ import {
 	DialogTrigger,
 } from "@/components/ui/dialog";
 import { formatDistanceToNow } from "date-fns";
-import { IComment, IPost, IUser } from "@/api/types";
+import { IComment, IPost, IReaction, IUser } from "@/api/types";
 import { Separator } from "@/components/ui/separator";
 import { UserAvatar } from "../../common";
 import { useState } from "react";
 
 interface ReplyProps {
 	post: IPost & {
-		likes: number[];
+		likes: Array<Pick<IReaction, "authorId">>;
 		comments: IComment[];
 		author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
