@@ -12,6 +12,7 @@ import { useState } from "react";
 
 interface PostProps {
 	post: IPost & {
+		isLiked: boolean;
 		likes: Array<Pick<IReaction, "authorId">>;
 		comments: IComment[];
 		author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
@@ -21,9 +22,7 @@ interface PostProps {
 export const PostCard = ({ post }: PostProps) => {
 	const { user } = useAuth();
 
-	const isInitiallyLiked = post.likes.some(like => like.authorId === user?.id);
-
-	const [isLiked, setIsLiked] = useState(isInitiallyLiked);
+	const [isLiked, setIsLiked] = useState(post.isLiked);
 	const [animate, setAnimate] = useState(false);
 	const [likeCount, setLikeCount] = useState(post.likes.length);
 
@@ -35,9 +34,6 @@ export const PostCard = ({ post }: PostProps) => {
 			setTimeout(() => setAnimate(false), 300);
 		},
 		onError: () => {
-			//? check if this works as expected
-			setIsLiked(prev => !prev);
-			setLikeCount(prev => (isLiked ? prev + 1 : prev - 1));
 			toast.error("Failed to update like");
 		},
 	});
@@ -71,7 +67,7 @@ export const PostCard = ({ post }: PostProps) => {
 			<CardContent className="ml-0 md:ml-[3.2rem]">
 				<p>{post.content}</p>
 				<div className="mt-4 pr-4">
-					<img className="object-contain" src={post.attachments || undefined} />
+					<img className="object-contain max-h-[400px] w-auto" src={post.attachments || undefined} />
 				</div>
 			</CardContent>
 			<CardFooter className="gap-4 ml-0 md:ml-[3.2rem]">

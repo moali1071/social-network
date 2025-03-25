@@ -36,7 +36,7 @@ export const PostReply = ({ post }: ReplyProps) => {
 					{commentCount}
 				</Button>
 			</DialogTrigger>
-			<DialogContent className="flex flex-col">
+			<DialogContent className="flex flex-col gap-0">
 				<DialogTitle className="sr-only">Reply</DialogTitle>
 				<DialogDescription className="hidden"></DialogDescription>
 				<CardHeader className="flex flex-row justify-between gap-4 flex-wrap">
@@ -54,12 +54,12 @@ export const PostReply = ({ post }: ReplyProps) => {
 					</CardDescription>
 					{/* </div> */}
 				</CardHeader>
-				<div className="flex flex-row gap-2">
+				<div className="flex flex-row">
 					<Separator className="h-100 relative left-10 bottom-2" orientation="vertical" />
 					<CardContent className="ml-[2rem] md:ml-[3.2rem]">
 						<p>{post.content}</p>
 						<div className="mt-4">
-							<img className="object-contain" src={post.attachments || undefined} />
+							<img className="object-contain max-h-[200px] w-auto" src={post.attachments || undefined} />
 						</div>
 					</CardContent>
 				</div>
@@ -75,5 +75,3 @@ export const PostReply = ({ post }: ReplyProps) => {
 		</Dialog>
 	);
 };
-
-// todo: hide separator on small screen

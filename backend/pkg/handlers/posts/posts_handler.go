@@ -38,6 +38,12 @@ func PostsHandler(w http.ResponseWriter, r *http.Request) {
         'content', p.content,
         'createdAt', p.createdAt,
         'attachments', p.attachments,
+        'isLiked', EXISTS (
+            SELECT 1
+            FROM Reactions r
+            WHERE r.postId = p.id
+            AND r.authorId = ?
+        ),
         'likes', COALESCE(
         (
         SELECT json_group_array(r.authorId)
@@ -69,8 +75,7 @@ func PostsHandler(w http.ResponseWriter, r *http.Request) {
     FROM Posts p
     LEFT JOIN Users u ON p.authorId = u.id
     LEFT JOIN PostPrivacy pp ON p.id = pp.postId
-    WHERE u.id != ?
-    AND p.privacy = 'Public' OR pp.userId = ?
+    WHERE p.privacy = 'Public' OR pp.userId = ?
     GROUP BY p.id
     ORDER BY p.createdAt DESC
     LIMIT ? OFFSET ?;`
