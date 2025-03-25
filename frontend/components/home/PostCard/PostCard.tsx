@@ -66,7 +66,7 @@ export const PostCard = ({ post }: PostProps) => {
 			</CardHeader>
 			<CardContent className="ml-0 md:ml-[3.2rem]">
 				<p>{post.content}</p>
-				<div className="mt-4 pr-4">
+				<div className="pt-2 pr-4">
 					<img className="object-contain max-h-[400px] w-auto" src={post.attachments || undefined} />
 				</div>
 			</CardContent>
