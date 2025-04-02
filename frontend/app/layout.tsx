@@ -22,7 +22,7 @@ export default function RootLayout({
 					referrerPolicy="no-referrer"
 					rel="stylesheet"
 				/>
-				<link href="https://atugatran.github.io/FontAwesome6Pro/css/all.min.css" rel="stylesheet" />
+				<link href="https://cdn.jsdelivr.net/gh/aquawolf04/font-awesome-pro@5cd1511/css/all.css" rel="stylesheet" />
 			</head>
 			<body>
 				<Providers>
