@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 
 import { Button } from "../../ui/button";
 import { formatDistanceToNow } from "date-fns";
-import { IComment, IPost, IReaction, IUser } from "@/api/types";
+import { IPost, IUser } from "@/api/types";
 import { PostReply } from "./PostReply";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -13,8 +13,8 @@ import { useState } from "react";
 interface PostProps {
 	post: IPost & {
 		isLiked: boolean;
-		likes: Array<Pick<IReaction, "authorId">>;
-		comments: IComment[];
+		likeCount: number;
+		commentCount: number;
 		author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
 }
@@ -24,7 +24,7 @@ export const PostCard = ({ post }: PostProps) => {
 
 	const [isLiked, setIsLiked] = useState(post.isLiked);
 	const [animate, setAnimate] = useState(false);
-	const [likeCount, setLikeCount] = useState(post.likes.length);
+	const [likeCount, setLikeCount] = useState(post.likeCount);
 
 	const { mutate } = usePostLikeReaction({
 		onMutate: () => {

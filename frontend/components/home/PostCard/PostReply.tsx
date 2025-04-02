@@ -3,21 +3,22 @@ import { CardContent, CardDescription, CardHeader, CardTitle } from "@/component
 import { CreatePostCard } from "../CreatePostCard/CreatePostCard";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { formatDistanceToNow } from "date-fns";
-import { IComment, IPost, IReaction, IUser } from "@/api/types";
+import { IPost, IUser } from "@/api/types";
 import { Separator } from "@/components/ui/separator";
 import { UserAvatar } from "../../common";
 import { useState } from "react";
 
 interface ReplyProps {
 	post: IPost & {
-		likes: Array<Pick<IReaction, "authorId">>;
-		comments: IComment[];
+		isLiked: boolean;
+		likeCount: number;
+		commentCount: number;
 		author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
 }
 
 export const PostReply = ({ post }: ReplyProps) => {
-	const [commentCount, setCommentCount] = useState(post.comments.length);
+	const [commentCount, setCommentCount] = useState(post.commentCount);
 	const [open, setOpen] = useState(false);
 
 	return (
