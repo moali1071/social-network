@@ -38,33 +38,24 @@ func PostsHandler(w http.ResponseWriter, r *http.Request) {
         'content', p.content,
         'createdAt', p.createdAt,
         'attachments', p.attachments,
-        'isLiked', EXISTS (
-            SELECT 1
-            FROM Reactions r
-            WHERE r.postId = p.id
-            AND r.authorId = ?
-        ),
-        'likes', COALESCE(
-        (
-        SELECT json_group_array(r.authorId)
-        FROM Reactions r
-        WHERE r.postId = p.id
-        ), '[]'),
-        'comments', COALESCE(
-        (
-        SELECT json_group_array(
-            json_object(
-                'id', c.id,
-								'postId', c.postId,
-                'authorId', c.authorId,
-                'content', c.content,
-                'createdAt', c.createdAt,
-								'updatedAt', c.updatedAt,
-                'attachments', c.attachments
-            ))
-        FROM Comments c
-        WHERE c.postId = p.id
-        ), '[]'),
+		'likeCount', (
+			SELECT COUNT(*)
+			FROM Reactions r
+			WHERE r.postId = p.id
+			AND r.reaction = 'Like'
+		),
+		'commentCount', (
+			SELECT COUNT(*)
+			FROM Comments c
+			WHERE c.postId = p.id
+		),
+		'isLiked', EXISTS (
+			SELECT 1
+			FROM Reactions r
+			WHERE r.postId = p.id
+			AND r.reaction = 'Like'
+			AND r.authorId = ?
+		),
         'author', JSON_OBJECT(
             'id', u.id,
             'name', u.firstName || ' '|| u.lastName,
