@@ -12,9 +12,9 @@ interface Params {
 export default function Comment({ comment }: Params) {
 	return (
 		<div>
-			<CardHeader className="">
+			<CardHeader>
 				<div className="flex flex-row justify-between gap-4 flex-wrap">
-					<div className="flex flex-row items-center gap-2">
+					<div className="flex flex-row items-center gap-2.5">
 						<UserAvatar
 							containerClassname="m-0 size-10 relative top-2"
 							fallback={comment.author.name}
@@ -29,7 +29,7 @@ export default function Comment({ comment }: Params) {
 					</CardDescription>
 				</div>
 			</CardHeader>
-			<CardContent className="ml-0 md:ml-[3.2rem] inline-flex relative bottom-[15px] pb-2">
+			<CardContent className="relative p-0 ml-[4.7rem] bottom-[20px]">
 				<p>{comment.content}</p>
 				<div className="pt-2 pr-4">
 					<img className="object-contain max-h-[400px] w-auto" src={comment.attachments || undefined} />

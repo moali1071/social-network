@@ -1,3 +1,5 @@
+"use client";
+
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 import { Button } from "../../ui/button";
@@ -8,6 +10,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePostLikeReaction } from "@/api/endpoints/reactions/usePostLikeReaction";
 import { UserAvatar } from "../../common";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 interface PostProps {
@@ -17,10 +20,13 @@ interface PostProps {
 		commentCount: number;
 		author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
+	clickable?: boolean;
+	containerClassName?: string;
 }
 
-export const PostCard = ({ post }: PostProps) => {
+export const PostCard = ({ post, containerClassName, clickable = true }: PostProps) => {
 	const { user } = useAuth();
+	const router = useRouter();
 
 	const [isLiked, setIsLiked] = useState(post.isLiked);
 	const [animate, setAnimate] = useState(false);
@@ -47,8 +53,19 @@ export const PostCard = ({ post }: PostProps) => {
 		mutate({ postId: post.id, userId: user.id });
 	};
 
+	const handleClick = () => {
+		router.push(`/posts/${post.id}`);
+	};
+
 	return (
-		<Card>
+		<Card
+			className={
+				clickable
+					? `hover:cursor-pointer hover:bg-gray-50 hover:dark:bg-[rgb(11,11,13)] ${containerClassName}`
+					: containerClassName
+			}
+			onClick={clickable ? handleClick : () => {}}
+		>
 			<CardHeader>
 				<div className="flex flex-row justify-between gap-4 flex-wrap">
 					<div className="flex flex-row items-center gap-2">
