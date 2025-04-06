@@ -44,7 +44,9 @@ export const PostCard = ({ post, containerClassName, clickable = true }: PostPro
 		},
 	});
 
-	const handleLike = () => {
+	const handleLike = (e: React.MouseEvent) => {
+		e.stopPropagation();
+
 		if (!user) {
 			toast.error("You must be logged in to like a post");
 			return;
@@ -53,7 +55,14 @@ export const PostCard = ({ post, containerClassName, clickable = true }: PostPro
 		mutate({ postId: post.id, userId: user.id });
 	};
 
-	const handleClick = () => {
+	const handleClick = (e: React.MouseEvent) => {
+		// Prevent navigating if the original click came from a button or inside Dialog
+		const target = e.target as HTMLElement;
+
+		if (target.closest("button") || target.closest("[data-no-propagation]")) {
+			return;
+		}
+
 		router.push(`/posts/${post.id}`);
 	};
 
@@ -88,7 +97,7 @@ export const PostCard = ({ post, containerClassName, clickable = true }: PostPro
 				</div>
 			</CardContent>
 			<CardFooter className="gap-4 ml-0 md:ml-[3.2rem]">
-				<Button className="w-[6rem]" onClick={handleLike}>
+				<Button className="w-[6rem] data-no-propagation" onClick={e => handleLike(e)}>
 					<i
 						className={`${isLiked ? "fa-solid text-red-500" : "fa-regular"} fa-lg fa-heart 
 							${animate ? "animate-pop" : ""}`}

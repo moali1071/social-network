@@ -24,7 +24,7 @@ export const PostReply = ({ post }: ReplyProps) => {
 	return (
 		<Dialog open={open} onOpenChange={() => setOpen(!open)}>
 			<DialogTrigger asChild>
-				<Button className="w-[6rem] items-center">
+				<Button className="w-[6rem] items-center data-no-propagation" onClick={e => e.stopPropagation()}>
 					<i className="fa-regular fa-lg fa-comment"></i>
 					{commentCount}
 				</Button>
