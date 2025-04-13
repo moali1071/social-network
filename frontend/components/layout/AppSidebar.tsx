@@ -1,11 +1,12 @@
 import {
 	DropdownMenu,
 	DropdownMenuContent,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
+	// DropdownMenuLabel,
+	// DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { Input } from "../ui/input";
+// import { Input } from "../ui/input";
+import { SearchUserDropdown } from "@/components/SearchDropdown";
 import {
 	Sidebar,
 	SidebarContent,
@@ -109,15 +110,7 @@ export const AppSidebar = () => {
 
 											{item.title === "Search" && state === "collapsed" && (
 												<DropdownMenuContent className="h-screen w-96" side="right" sideOffset={16}>
-													<div className="flex flex-col gap-4 p-3 py-5">
-														<DropdownMenuLabel className="text-2xl">Search</DropdownMenuLabel>
-														<Input
-															className="w-full bg-gray-200 dark:bg-gray-600 focus-visible:ring-0"
-															placeholder="Search"
-														/>
-													</div>
-
-													<DropdownMenuSeparator />
+													<SearchUserDropdown />
 												</DropdownMenuContent>
 											)}
 										</DropdownMenu>

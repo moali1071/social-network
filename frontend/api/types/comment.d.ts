@@ -1,11 +1,11 @@
 export interface IComment {
-	id: number;
-	createdAt: string;
-	updatedAt: string;
+  id: number;
+  createdAt: string;
+  updatedAt: string;
 
-	postId: number;
-	authorId: number;
+  postId: number;
+  authorId: number;
 
-	content: string;
-	attachments?: string;
+  content: string;
+  attachments?: string;
 }
