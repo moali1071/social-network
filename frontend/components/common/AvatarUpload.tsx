@@ -1,3 +1,5 @@
+"use client";
+
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Skeleton } from "../ui/skeleton";
 import { toast } from "sonner";
@@ -5,14 +7,15 @@ import { useRef, useState } from "react";
 import { useUpload } from "@/api/endpoints/uploads";
 
 interface AvatarUploadProps {
-  onChange?: (image: string) => void;
-  fallback?: string;
+	onChange?: (image: string) => void;
+	fallback?: string;
+	defaultValue?: string;
 }
 
 export const AvatarUpload = (props: AvatarUploadProps) => {
-  const { onChange, fallback } = props;
+	const { onChange, fallback, defaultValue } = props;
 
-  const [image, setImage] = useState<string | null>(null);
+	const [image, setImage] = useState<string | null>(defaultValue || null);
 
   const { mutate: uploadMutate, isPending: isUploading } = useUpload({
     onSuccess: (response) => {

@@ -9,7 +9,7 @@ import (
 
 type CommentBody struct {
 	Content     string `json:"content"`
-	UserID      string `json:"userId"`
+	UserID      int `json:"userId"`
 	Attachments string `json:"attachments,omitempty"`
 }
 
@@ -39,6 +39,5 @@ func CommentCreateHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 }

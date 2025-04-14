@@ -12,6 +12,6 @@ func PostsRoutes() {
 	http.HandleFunc("GET /posts/by-user/{userId}/count", posts.PostsByUserCountHandler)
 
 	// TODO: Fix conflict with GET /posts/count later
-	// http.HandleFunc("GET /posts/{id}", posts.PostHandler)
+	http.HandleFunc("GET /posts/{id}", posts.PostByIdHandler)
 	http.HandleFunc("POST /posts", posts.PostCreateHandler)
 }

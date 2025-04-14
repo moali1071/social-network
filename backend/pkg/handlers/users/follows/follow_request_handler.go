@@ -8,7 +8,7 @@ import (
 )
 
 type FollowRequestBody struct {
-	UserId int `json:"user_id"`
+	UserId int `json:"userId"`
 }
 
 func FollowRequestHandler(w http.ResponseWriter, r *http.Request) {

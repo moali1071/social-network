@@ -1,0 +1,111 @@
+"use client";
+
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { Button } from "../../ui/button";
+import { formatDistanceToNow } from "date-fns";
+import { IPost, IUser } from "@/api/types";
+import { PostReply } from "./PostReply";
+import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
+import { usePostLikeReaction } from "@/api/endpoints/reactions/usePostLikeReaction";
+import { UserAvatar } from "../../common";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+interface PostProps {
+	post: IPost & {
+		isLiked: boolean;
+		likeCount: number;
+		commentCount: number;
+		author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
+	};
+	clickable?: boolean;
+	containerClassName?: string;
+}
+
+export const PostCard = ({ post, containerClassName, clickable = true }: PostProps) => {
+	const { user } = useAuth();
+	const router = useRouter();
+
+	const [isLiked, setIsLiked] = useState(post.isLiked);
+	const [animate, setAnimate] = useState(false);
+	const [likeCount, setLikeCount] = useState(post.likeCount);
+
+	const { mutate } = usePostLikeReaction({
+		onMutate: () => {
+			setIsLiked(prev => !prev);
+			setLikeCount(prev => (isLiked ? prev - 1 : prev + 1));
+			setAnimate(true);
+			setTimeout(() => setAnimate(false), 300);
+		},
+		onError: () => {
+			toast.error("Failed to update like");
+		},
+	});
+
+	const handleLike = (e: React.MouseEvent) => {
+		e.stopPropagation();
+
+		if (!user) {
+			toast.error("You must be logged in to like a post");
+			return;
+		}
+
+		mutate({ postId: post.id, userId: user.id });
+	};
+
+	const handleClick = (e: React.MouseEvent) => {
+		// Prevent navigating if the original click came from a button or inside Dialog
+		const target = e.target as HTMLElement;
+
+		if (target.closest("button") || target.closest("[data-no-propagation]")) {
+			return;
+		}
+
+		router.push(`/posts/${post.id}`);
+	};
+
+	return (
+		<Card
+			className={
+				clickable
+					? `hover:cursor-pointer hover:bg-gray-50 hover:dark:bg-[rgb(11,11,13)] ${containerClassName}`
+					: containerClassName
+			}
+			onClick={clickable ? handleClick : () => {}}
+		>
+			<CardHeader>
+				<div className="flex flex-row justify-between gap-4 flex-wrap">
+					<div className="flex flex-row items-center gap-2">
+						<UserAvatar containerClassname="m-0 size-11" fallback={post.author.name} src={post.author.profilePicture} />
+						<div className="flex flex-col ml-1">
+							<CardTitle className="text-sm">{post.author.name}</CardTitle>
+							<CardDescription className="text-xs">{post.author.nickname}</CardDescription>
+						</div>
+					</div>
+
+					<CardDescription className="text-xs">
+						<span>{formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })} </span>
+					</CardDescription>
+				</div>
+			</CardHeader>
+			<CardContent className="ml-0 md:ml-[3.2rem]">
+				<p>{post.content}</p>
+				<div className="pt-2 pr-4">
+					<img className="object-contain max-h-[400px] w-auto" src={post.attachments || undefined} />
+				</div>
+			</CardContent>
+			<CardFooter className="gap-4 ml-0 md:ml-[3.2rem]">
+				<Button className="w-[6rem] data-no-propagation" onClick={e => handleLike(e)}>
+					<i
+						className={`${isLiked ? "fa-solid text-red-500" : "fa-regular"} fa-lg fa-heart 
+							${animate ? "animate-pop" : ""}`}
+					></i>
+					{likeCount}
+				</Button>
+				<PostReply post={post} />
+			</CardFooter>
+		</Card>
+	);
+};

@@ -14,15 +14,16 @@ import { useMemo, useState } from "react";
 import dayjs from "dayjs";
 
 interface DatePickerProps extends Omit<DayPickerSingleProps, "mode"> {
-  onChange?: (date: Date) => void;
-  placeholder?: string;
+	onChange?: (date: Date) => void;
+	placeholder?: string;
+	defaultValue?: Date;
 }
 
 export const DatePicker = (props: DatePickerProps) => {
-  const { selected, onChange, placeholder } = props;
+	const { selected, onChange, placeholder, defaultValue } = props;
 
-  const [open, setOpen] = useState(false);
-  const [date, setDate] = useState<Date | undefined>(selected);
+	const [open, setOpen] = useState(false);
+	const [date, setDate] = useState<Date | undefined>(selected || defaultValue);
 
   const formattedDate = useMemo(() => {
     if (!date) return;

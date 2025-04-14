@@ -24,6 +24,8 @@ import {
 import { SubmitHandler, useForm } from "react-hook-form";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -54,7 +56,9 @@ const formSchema = z.object({
 });
 
 export default function Register() {
-  const router = useRouter();
+	const { isLoggedIn } = useAuth();
+
+	const router = useRouter();
 
   const form = useForm<RegisterBody>({
     resolver: zodResolver(formSchema),
@@ -85,8 +89,14 @@ export default function Register() {
     mutate(data);
   };
 
-  const fallBackFirstName = form.getValues("firstName")[0]?.toUpperCase() ?? "";
-  const fallBackLastName = form.getValues("lastName")[0]?.toUpperCase() ?? "";
+	const fallBackFirstName = form.getValues("firstName")[0]?.toUpperCase() ?? "";
+	const fallBackLastName = form.getValues("lastName")[0]?.toUpperCase() ?? "";
+
+	useEffect(() => {
+		if (isLoggedIn) {
+			router.push("/");
+		}
+	}, [isLoggedIn]);
 
   return (
     <>
