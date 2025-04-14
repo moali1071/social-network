@@ -3,27 +3,27 @@ import { useAxios } from "@/api/hooks/useAxios";
 import { useMutation } from "@tanstack/react-query";
 
 export interface LoginBody {
-  identifier: string;
-  password: string;
+	identifier: string;
+	password: string;
 }
 
 interface LoginResponse {
-  sessionId: string;
+	sessionId: string;
 }
 
 export function useLogin(options?: MutationOptions<LoginResponse, LoginBody>) {
-  const client = useAxios();
-  const mutationKey = ["login"];
+	const client = useAxios();
+	const mutationKey = ["login"];
 
-  const mutationFn = async (body: LoginBody) => {
-    const response = await client.post("/auth/login", body);
+	const mutationFn = async (body: LoginBody) => {
+		const response = await client.post("/auth/login", body);
 
-    return response?.data;
-  };
+		return response?.data;
+	};
 
-  return useMutation({
-    mutationFn,
-    mutationKey,
-    ...options,
-  });
+	return useMutation({
+		mutationFn,
+		mutationKey,
+		...options,
+	});
 }
