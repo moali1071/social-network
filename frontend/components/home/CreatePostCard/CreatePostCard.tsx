@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useCreateComment } from "@/api/endpoints/comments/useCreateComment";
 import { useCreatePost } from "@/api/endpoints/posts";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useUpload } from "@/api/endpoints/uploads";
 
@@ -28,6 +29,8 @@ export const CreatePostCard = ({ type = "Post", postId, onSubmit }: CreatePostCa
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const { user } = useAuth();
+
+	const queryClient = useQueryClient();
 
 	const { data, isLoading } = useFetchUserBasicInfo({ id: user?.id || 0 }, { enabled: !!user?.id });
 	const { mutate: uploadMutate, isPending: isUploading } = useUpload({
@@ -70,6 +73,9 @@ export const CreatePostCard = ({ type = "Post", postId, onSubmit }: CreatePostCa
 			setSelectedFollowers([]);
 			setCursorPosition(0);
 			toast.success("Post created successfully.");
+			queryClient.invalidateQueries({
+				queryKey: ["user", "posts"],
+			});
 		},
 		onError: () => {
 			toast.error("Failed to create post.");
