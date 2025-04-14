@@ -88,6 +88,12 @@ export const CreatePostCard = ({ type = "Post", postId, onSubmit }: CreatePostCa
 			setImage(null);
 			setCursorPosition(0);
 			onSubmit?.();
+			queryClient.invalidateQueries({
+				queryKey: ["post"],
+			});
+			queryClient.invalidateQueries({
+				queryKey: ["comments"],
+			});
 		},
 		onError: () => {
 			toast.error("Failed to reply.");
