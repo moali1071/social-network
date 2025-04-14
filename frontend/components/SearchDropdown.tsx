@@ -82,7 +82,7 @@ export const SearchUserDropdown = () => {
 										className="flex items-center gap-2 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md cursor-pointer"
 									>
 										<UserAvatar
-											containerClassname="w-8 h-8"
+											containerClassname="w-8 h-8 mx-0 my-0"
 											fallback={`${user.firstName} ${user.lastName}`}
 											src={user.profilePicture}
 										/>
