@@ -28,6 +28,7 @@ func main() {
 	routes.PostsRoutes()
 	routes.CommentsRoutes()
 	routes.ReactionsRoutes()
+	routes.MiscRoutes()
 
 	http.HandleFunc("POST /upload", func(w http.ResponseWriter, r *http.Request) {
 		uploadedImage := uploads.UploadImageHandler(w, r)

@@ -11,7 +11,10 @@ export default function Profile({ params }: { params: Promise<{ id: number }> })
 	const { id } = use(params);
 	const { user: currentUser } = useAuth();
 
-	const { data, isLoading } = useFetchUserBasicInfo({ id, extraQueryKey: "profile" });
+	const { data, isLoading } = useFetchUserBasicInfo({
+		id,
+		extraQueryKey: "profile",
+	});
 
 	if (isLoading) {
 		return (

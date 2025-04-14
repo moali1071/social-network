@@ -66,7 +66,10 @@ export const FollowersDialog = (props: FollowersDialogProps) => {
 			}}
 		>
 			<DialogTrigger className={data?.followersCount === 0 ? "cursor-default" : "cursor-pointer"}>
-				{customTrigger?.({ followersCount: data?.followersCount || 0, loading: isLoading }) || (
+				{customTrigger?.({
+					followersCount: data?.followersCount || 0,
+					loading: isLoading,
+				}) || (
 					<div className="flex flex-col gap-2">
 						{!isLoading ? <span className="font-bold">{data?.followersCount || 0}</span> : <Skeleton className="h-6" />}
 						<span>Followers</span>
