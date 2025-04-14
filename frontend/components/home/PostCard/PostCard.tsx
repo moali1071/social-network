@@ -1,30 +1,36 @@
+"use client";
+
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 import { Button } from "../../ui/button";
 import { formatDistanceToNow } from "date-fns";
-import { IComment, IPost, IReaction, IUser } from "@/api/types";
+import { IPost, IUser } from "@/api/types";
 import { PostReply } from "./PostReply";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePostLikeReaction } from "@/api/endpoints/reactions/usePostLikeReaction";
 import { UserAvatar } from "../../common";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 interface PostProps {
 	post: IPost & {
 		isLiked: boolean;
-		likes: Array<Pick<IReaction, "authorId">>;
-		comments: IComment[];
+		likeCount: number;
+		commentCount: number;
 		author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
+	clickable?: boolean;
+	containerClassName?: string;
 }
 
-export const PostCard = ({ post }: PostProps) => {
+export const PostCard = ({ post, containerClassName, clickable = true }: PostProps) => {
 	const { user } = useAuth();
+	const router = useRouter();
 
 	const [isLiked, setIsLiked] = useState(post.isLiked);
 	const [animate, setAnimate] = useState(false);
-	const [likeCount, setLikeCount] = useState(post.likes.length);
+	const [likeCount, setLikeCount] = useState(post.likeCount);
 
 	const { mutate } = usePostLikeReaction({
 		onMutate: () => {
@@ -38,7 +44,9 @@ export const PostCard = ({ post }: PostProps) => {
 		},
 	});
 
-	const handleLike = () => {
+	const handleLike = (e: React.MouseEvent) => {
+		e.stopPropagation();
+
 		if (!user) {
 			toast.error("You must be logged in to like a post");
 			return;
@@ -47,8 +55,26 @@ export const PostCard = ({ post }: PostProps) => {
 		mutate({ postId: post.id, userId: user.id });
 	};
 
+	const handleClick = (e: React.MouseEvent) => {
+		// Prevent navigating if the original click came from a button or inside Dialog
+		const target = e.target as HTMLElement;
+
+		if (target.closest("button") || target.closest("[data-no-propagation]")) {
+			return;
+		}
+
+		router.push(`/posts/${post.id}`);
+	};
+
 	return (
-		<Card>
+		<Card
+			className={
+				clickable
+					? `hover:cursor-pointer hover:bg-gray-50 hover:dark:bg-[rgb(11,11,13)] ${containerClassName}`
+					: containerClassName
+			}
+			onClick={clickable ? handleClick : () => {}}
+		>
 			<CardHeader>
 				<div className="flex flex-row justify-between gap-4 flex-wrap">
 					<div className="flex flex-row items-center gap-2">
@@ -71,7 +97,7 @@ export const PostCard = ({ post }: PostProps) => {
 				</div>
 			</CardContent>
 			<CardFooter className="gap-4 ml-0 md:ml-[3.2rem]">
-				<Button className="w-[6rem]" onClick={handleLike}>
+				<Button className="w-[6rem] data-no-propagation" onClick={e => handleLike(e)}>
 					<i
 						className={`${isLiked ? "fa-solid text-red-500" : "fa-regular"} fa-lg fa-heart 
 							${animate ? "animate-pop" : ""}`}
