@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { CreatePostCard, PostCard } from "@/components/home";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/common";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -50,7 +51,16 @@ export default function Home() {
 				<Separator />
 
 				<div className="flex flex-col gap-5 flex-grow">
-					{isSuccess &&
+					{!isLoadingPosts && postsData?.pages.flatMap(page => page.posts).length === 0 ? (
+						<span className="text-gray-500">No Posts</span>
+					) : isLoadingPosts ? (
+						<>
+							{[...Array(5)].map((_, index) => (
+								<Skeleton key={index} className="h-48" />
+							))}
+						</>
+					) : (
+						isSuccess &&
 						postsData?.pages
 							.flatMap(page => page.posts)
 							.map((post, index) => (
@@ -60,7 +70,8 @@ export default function Home() {
 								>
 									<PostCard post={post} />
 								</div>
-							))}
+							))
+					)}
 
 					{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 				</div>

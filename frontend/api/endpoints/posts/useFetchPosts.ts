@@ -1,4 +1,4 @@
-import { IComment, InfiniteQueryOptions, IPost, IReaction, IUser } from "@/api/types";
+import { InfiniteQueryOptions, IPost, IUser } from "@/api/types";
 import { useAxios } from "@/api/hooks/useAxios";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
@@ -9,8 +9,9 @@ interface Params {
 }
 
 interface Post extends IPost {
-	likes: Array<Pick<IReaction, "authorId">>;
-	comments: IComment[];
+	isLiked: boolean;
+	likeCount: number;
+	commentCount: number;
 	author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 }
 

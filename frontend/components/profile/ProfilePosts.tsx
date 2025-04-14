@@ -7,7 +7,7 @@ import { useFetchPostsByUser } from "@/api/endpoints/posts/useFetchPostsByUser";
 import { useInView } from "react-intersection-observer";
 
 interface ProfilePostsProps {
-	user?: IUser;
+	user: IUser;
 }
 
 export const ProfilePosts = (props: ProfilePostsProps) => {
@@ -22,7 +22,7 @@ export const ProfilePosts = (props: ProfilePostsProps) => {
 		hasNextPage,
 		isFetchingNextPage,
 		fetchNextPage,
-	} = useFetchPostsByUser({ userId: user?.id || 0, limit: 10, offset: 0 });
+	} = useFetchPostsByUser({ userId: user.id || 0, limit: 10, offset: 0 });
 
 	useEffect(() => {
 		if (inView && hasNextPage) {

@@ -5,16 +5,19 @@ import { PostPrivacyDropdownMenu } from "./PostPrivacyDropdownMenu";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCreateComment } from "@/api/endpoints/comments/useCreateComment";
 import { useCreatePost } from "@/api/endpoints/posts";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import { useRef, useState } from "react";
 import { useUpload } from "@/api/endpoints/uploads";
 
-interface CreatePostCardProps {}
+interface CreatePostCardProps {
+	type?: "Post" | "Reply";
+	postId?: number;
+	onSubmit?: () => void;
+}
 
-export const CreatePostCard = (props: CreatePostCardProps) => {
-	const {} = props;
-
+export const CreatePostCard = ({ type = "Post", postId, onSubmit }: CreatePostCardProps) => {
 	const [text, setText] = useState("");
 	const [cursorPosition, setCursorPosition] = useState(0);
 	const [image, setImage] = useState<string | null>(null);
@@ -73,8 +76,39 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 		},
 	});
 
-	return (
-		<Card className="grid grid-cols-[2.75rem,1fr] gap-4 p-4">
+	const { mutate: commentMutate, isPending: isCommenting } = useCreateComment({
+		onSuccess: () => {
+			setText("");
+			setImage(null);
+			setCursorPosition(0);
+			onSubmit?.();
+		},
+		onError: () => {
+			toast.error("Failed to reply.");
+		},
+	});
+
+	const handleSubmit = () => {
+		if (type === "Post" && !postId) {
+			postMutate({
+				content: text,
+				attachments: image ? image : undefined,
+				userId: user?.id || 0,
+				privacy,
+				selectedFollowers,
+			});
+		} else if (postId) {
+			commentMutate({
+				postId: postId,
+				content: text,
+				userId: user?.id || 0,
+				attachments: image ? image : undefined,
+			});
+		}
+	};
+
+	const content = (
+		<div className="grid grid-cols-[2.75rem,1fr] gap-4 p-4">
 			<div>
 				<UserAvatar
 					containerClassname="mx-0 my-0 size-11"
@@ -126,31 +160,27 @@ export const CreatePostCard = (props: CreatePostCardProps) => {
 						<EmojiPicker onChange={handleEmojiSelect} />
 					</div>
 
-					<PostPrivacyDropdownMenu
-						privacy={privacy}
-						selectedFollowers={selectedFollowers}
-						onPrivacyChange={setPrivacy}
-						onSelectedFollowersChange={setSelectedFollowers}
-					/>
+					{type === "Post" && (
+						<PostPrivacyDropdownMenu
+							privacy={privacy}
+							selectedFollowers={selectedFollowers}
+							onPrivacyChange={setPrivacy}
+							onSelectedFollowersChange={setSelectedFollowers}
+						/>
+					)}
 
 					<Button
 						className="rounded-full"
 						disabled={!text.trim() || text.trim().length > 280}
-						loading={isPosting}
-						onClick={() => {
-							postMutate({
-								content: text,
-								attachments: image ? image : undefined,
-								userId: user?.id || 0,
-								privacy,
-								selectedFollowers,
-							});
-						}}
+						loading={type === "Post" ? isPosting : isCommenting}
+						onClick={handleSubmit}
 					>
-						Post
+						{type}
 					</Button>
 				</div>
 			</div>
-		</Card>
+		</div>
 	);
+
+	return type === "Post" ? <Card>{content}</Card> : content;
 };

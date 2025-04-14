@@ -7,5 +7,7 @@ import (
 
 func CommentsRoutes() {
 	http.HandleFunc("GET /comments/{postId}", comments.CommentsHandler)
+	http.HandleFunc("GET /comments/{postId}/count", comments.CommentsCountHandler)
+
 	http.HandleFunc("POST /comments/{postId}", comments.CommentCreateHandler)
 }
