@@ -11,11 +11,39 @@ export default function GroupCard({ group }: Props) {
 	const { user } = useAuth();
 	return (
 		<Card>
-			<CardContent className="pb-0 px-0 bg-blue-500 w-auto h-[9rem] flex justify-center items-center rounded-t-lg">
+			<CardContent className="relative pb-0 px-0 bg-blue-500 w-auto h-[9rem] flex justify-center items-center rounded-t-lg">
 				<p className="text-gray-300">Group image</p>
+				<div className="flex items-center justify-center gap-1 absolute right-2 bottom-1 rounded-full p-1">
+					<i className="fa-solid fa-users fa-xs" />
+					<p className="inline-block text-black text-sm dark:text-white">{group.memberCount}</p>
+				</div>
 			</CardContent>
+			<CardHeader className="pb-0 pr-3">
+				<div className="flex flex-row justify-between">
+					<div className="flex flex-col gap-1">
+						<CardTitle>{group.title}</CardTitle>
+						<CardDescription>Created by {group.authorName}</CardDescription>
+					</div>
+					<div className="pb-5">
+						{group.isMember ? (
+							<div className="bg-slate-500 text-sm px-2 h-7 content-center rounded-md text-white">
+								{group.authorId === user?.id ? "Owner" : "Member"}
+							</div>
+						) : (
+							<Button className="text-md tracking-wider h-7" variant="outline">
+								Join
+							</Button>
+						)}
+					</div>
+				</div>
+			</CardHeader>
+			<CardContent className="pt-1 pb-3 text-sm">{group.description}</CardContent>
+		</Card>
+	);
+}
 
-			{/* <CardHeader className="gap-1">
+{
+	/* <CardHeader className="gap-1">
 				<CardTitle className="flex flex-row justify-between items-center">
 					<p>Group Title</p>
 					<Button className="text-md tracking-wide" variant="outline">
@@ -29,36 +57,5 @@ export default function GroupCard({ group }: Props) {
 						<p className="inline-block">69</p>
 					</div>
 				</CardDescription>
-			</CardHeader> */}
-
-			<CardHeader>
-				<div className="flex flex-row justify-between gap-3">
-					<div className="flex flex-col justify-between pt-1 gap-3">
-						<div className="flex flex-col gap-1">
-							<CardTitle>{group.title}</CardTitle>
-							<CardDescription>Created by {group.authorName}</CardDescription>
-						</div>
-						<CardDescription>{group.description}</CardDescription>
-					</div>
-					<div className="flex flex-col gap-3">
-						<div className="pb-5">
-							{group.isMember ? (
-								<div className="bg-slate-500 text-sm px-2 tracking-wide h-7 content-center rounded-md text-white">
-									{group.authorId === user?.id ? "Owner" : "Member"}
-								</div>
-							) : (
-								<Button className="text-md tracking-wider h-7" variant="outline">
-									Join
-								</Button>
-							)}
-						</div>
-						<CardDescription className="flex items-center justify-center gap-2">
-							<i className="fa-solid fa-users" />
-							<p className="inline-block">{group.memberCount}</p>
-						</CardDescription>
-					</div>
-				</div>
-			</CardHeader>
-		</Card>
-	);
+			</CardHeader> */
 }
