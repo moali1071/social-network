@@ -5,7 +5,6 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 interface Params {
 	userId: number;
 	limit: number;
-	offset: number;
 }
 
 interface GroupsResponse {
@@ -18,19 +17,21 @@ interface Response {
 	totalCount: number;
 }
 
-export function useFetchGroups({ userId, limit, offset }: Params, options?: InfiniteQueryOptions<Response>) {
+export function useFetchGroups({ userId, limit }: Params, options?: InfiniteQueryOptions<Response>) {
 	const client = useAxios();
 	const queryKey = ["groups", userId];
 
 	const fetchTotalCount = async (): Promise<number> => {
 		const response = await client.get("/groups/count");
-		return response.data.groupCount;
+		return response.data.groupsCount;
 	};
 
 	const request = async ({ pageParam = 0 }: { pageParam?: number }): Promise<Response> => {
 		const response = await client.get("/groups", {
 			params: {
 				user: userId,
+				limit: limit || 15,
+				offset: pageParam,
 			},
 		});
 		return response?.data;
@@ -46,7 +47,7 @@ export function useFetchGroups({ userId, limit, offset }: Params, options?: Infi
 		initialPageParam: 0,
 		getNextPageParam: (lastPage, allPages) => {
 			const { totalCount } = lastPage;
-			const nextOffset = allPages.length * (limit || 10);
+			const nextOffset = allPages.length * (limit || 15);
 			return totalCount && nextOffset < totalCount ? nextOffset : undefined;
 		},
 		...options,

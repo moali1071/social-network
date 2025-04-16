@@ -9,7 +9,9 @@ import (
 
 func GroupsHandler(w http.ResponseWriter, r *http.Request) {
 	userId := r.URL.Query().Get("user")
-
+	limit := r.URL.Query().Get("limit")
+	offset := r.URL.Query().Get("offset")
+	
 	query := `SELECT json_object(
 	'id', g.id,
 	'title', g.title,
@@ -22,7 +24,8 @@ func GroupsHandler(w http.ResponseWriter, r *http.Request) {
 	FROM Groups g
 	LEFT JOIN Users u ON u.id = g.authorId
 	LEFT JOIN GroupMembers gm ON gm.groupId = g.id
-	GROUP BY g.id, g.title, g.description, g.authorId, u.firstName, u.lastName`
+	GROUP BY g.id, g.title, g.description, g.authorId, u.firstName, u.lastName
+	LIMIT ? OFFSET ?`
 	
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
@@ -32,7 +35,7 @@ func GroupsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
-	rows, err := stmt.Query(userId)
+	rows, err := stmt.Query(userId, limit, offset)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		utils.LogInfo("GroupsHandler", err.Error())
