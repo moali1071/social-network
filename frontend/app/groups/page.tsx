@@ -6,7 +6,7 @@ import { useFetchGroups } from "@/api/endpoints/groups/useFetchGroups";
 import GroupCard from "@/components/groups/GroupCard";
 import GroupSkeleton from "@/components/groups/GroupSkeleton";
 
-export default function page() {
+export default function Groups() {
 	const { user } = useAuth();
 
 	const { data, isLoading, isSuccess, hasNextPage, isFetchingNextPage, fetchNextPage } = useFetchGroups({
