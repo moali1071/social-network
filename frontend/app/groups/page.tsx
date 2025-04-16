@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetchGroups } from "@/api/endpoints/groups/useFetchGroups";
 import GroupCard from "@/components/groups/GroupCard";
+import GroupSkeleton from "@/components/groups/GroupSkeleton";
 
 export default function page() {
 	const { user } = useAuth();
@@ -29,7 +30,15 @@ export default function page() {
 				</TabsList>
 				<TabsContent value="all">
 					<div className="grid grid-cols-3 gap-2 md:grid-cols-4 md:gap-4 3xl:grid-cols-5">
-						{allGroups?.map(group => <GroupCard key={group.id} group={group} />)}
+						{isLoading ? (
+							<>
+								{[...Array(8)].map((_, index) => (
+									<GroupSkeleton key={index} />
+								))}
+							</>
+						) : (
+							isSuccess && allGroups?.map(group => <GroupCard key={group.id} group={group} />)
+						)}
 					</div>
 				</TabsContent>
 				<TabsContent value="joined">
