@@ -18,7 +18,7 @@ export default function GroupCard({ group }: Props) {
 
 			<CardContent className="text-sm">{group.description}</CardContent>
 
-			<CardFooter className="flex flex-row justify-between">
+			<CardFooter className="flex flex-row justify-between pb-4">
 				<div className="flex items-center gap-1">
 					<i className="fa-solid fa-users fa-xs" />
 					<p className="inline-block text-black text-sm dark:text-white">{group.memberCount}</p>
@@ -39,7 +39,8 @@ export default function GroupCard({ group }: Props) {
 
 {
 	/* <Card>
-			<CardContent className="relative pb-0 px-0 bg-blue-500 w-auto h-[9rem] flex justify-center items-center rounded-t-lg">
+			<CardContent
+			className="relative pb-0 px-0 bg-blue-500 w-auto h-[9rem] flex justify-center items-center rounded-t-lg">
 				<p className="text-gray-300">Group image</p>
 				<div className="flex items-center justify-center gap-1 absolute right-2 bottom-1 rounded-full p-1">
 					<i className="fa-solid fa-users fa-xs" />
