@@ -34,7 +34,7 @@ const items = [
 	},
 	{
 		title: "Messages",
-		url: "#",
+		url: "/messages",
 	},
 	{
 		title: "Groups",
