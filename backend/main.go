@@ -32,6 +32,7 @@ func main() {
 	routes.GroupsRoutes()
 	routes.EventsRoutes()
 	routes.InvitationsRoutes()
+	routes.MessageRoutes()
 
 	http.HandleFunc("POST /upload", func(w http.ResponseWriter, r *http.Request) {
 		uploadedImage := uploads.UploadImageHandler(w, r)
