@@ -11,7 +11,7 @@ interface Props {
 
 export default function Chat({ chat }: Props) {
 	return (
-		<>
+		<div className="hover:cursor-pointer hover:bg-gray-50 hover:dark:bg-[rgb(11,11,13)]">
 			<CardHeader className="flex flex-row items-center p-1 pb-2 pr-5">
 				<UserAvatar
 					containerClassname="m-1 size-10 relative top-2"
@@ -29,6 +29,6 @@ export default function Chat({ chat }: Props) {
 			</CardHeader>
 			<CardDescription className="relative bottom-[18px] p-0 ml-[3.6rem] max-w-full">{chat.message}</CardDescription>
 			<Separator />
-		</>
+		</div>
 	);
 }
