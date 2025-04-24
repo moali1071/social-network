@@ -1,0 +1,155 @@
+package ws
+
+import (
+	"encoding/json"
+	"net/http"
+	"social-network/pkg/db/sqlite"
+	"social-network/pkg/utils"
+	"sync"
+
+	"github.com/gorilla/websocket"
+)
+
+var upgrader = websocket.Upgrader{
+	ReadBufferSize:  1024,
+	WriteBufferSize: 1024,
+	CheckOrigin:     func(r *http.Request) bool { return true },
+}
+
+type Message struct {
+	Type string      `json:"type"`
+	Data interface{} `json:"data"`
+}
+
+var (
+	onlineUsersMap = make(map[int]*websocket.Conn)
+	msgChan        = make(chan Message)
+	mu             sync.Mutex
+)
+
+func SessionHandler(sessionId string) (int, error) {
+	sessionsQuery := "SELECT userId FROM sessions WHERE id = ?"
+
+	sessionStmt, sessionErr := sqlite.GetDB().Prepare(sessionsQuery)
+	if sessionErr != nil {
+		return 0, sessionErr
+	}
+
+	var userId int
+
+	sessionRowErr := sessionStmt.QueryRow(sessionId).Scan(&userId)
+
+	if sessionRowErr != nil {
+		return 0, sessionRowErr
+	}
+
+	return userId, nil
+}
+
+func WsHandler(w http.ResponseWriter, r *http.Request) {
+	sessionId := r.URL.Query().Get("sessionId")
+
+	if sessionId == "" {
+		utils.LogInfo("WS", "Session ID is empty")
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	userId, err := SessionHandler(sessionId)
+	if err != nil {
+		utils.LogInfo("WS", "Failed to authenticate session: %v", err)
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	conn, err := upgrader.Upgrade(w, r, nil)
+	if err != nil {
+		utils.LogInfo("WS", "Failed to upgrade connection: %v", err)
+		return
+	}
+	defer func() {
+		UpdateUserStatus(userId, false)
+		conn.Close()
+		mu.Lock()
+		delete(onlineUsersMap, userId)
+		utils.LogInfo("WS", "Client disconnected. Updated map: %v", onlineUsersMap)
+		mu.Unlock()
+	}()
+
+	utils.LogInfo("WS", "Client successfully connected.")
+
+	mu.Lock()
+	onlineUsersMap[userId] = conn
+	utils.LogInfo("WS", "Client connected. Updated map: %v", onlineUsersMap)
+	mu.Unlock()
+
+	Reader(conn)
+}
+
+func Reader(conn *websocket.Conn) {
+	for {
+		_, p, err := conn.ReadMessage()
+		if err != nil {
+			utils.LogInfo("WS", "Read error: %v", err)
+			return
+		}
+
+		var msg Message
+		err = json.Unmarshal(p, &msg)
+		if err != nil {
+			utils.LogInfo("WS", "Error unmarshalling JSON: %v", err)
+			return
+		}
+
+		switch msg.Type {
+		case "USER_STATUS":
+			utils.LogInfo("WS", "Received user status: %v", msg.Data)
+		default:
+			utils.LogInfo("WS", "Unknown message type: %s", msg.Type)
+		}
+	}
+
+}
+
+func UpdateUserStatus(userId int, online bool) {
+	data := make(map[string]interface{})
+	data["userId"] = userId
+	data["online"] = online
+	if err := SendMessageToAll("USER_STATUS", data); err != nil {
+		utils.LogInfo("WS", "Error sending message: %v", err)
+	}
+}
+
+func SendMessage(msgType string, msgData interface{}, conn *websocket.Conn) error {
+	message := Message{
+		Type: msgType,
+		Data: msgData,
+	}
+
+	msg, err := json.Marshal(message)
+	if err != nil {
+		return err
+	}
+	return conn.WriteMessage(websocket.TextMessage, msg)
+}
+
+func SendMessageToAll(msgType string, msgData any) error {
+	message := Message{
+		Type: msgType,
+		Data: msgData,
+	}
+
+	msg, err := json.Marshal(message)
+	if err != nil {
+		return err
+	}
+
+	mu.Lock()
+	for _, conn := range onlineUsersMap {
+		if err := conn.WriteMessage(websocket.TextMessage, msg); err != nil {
+			utils.LogInfo("WS", "Error sending message: %v", err)
+		}
+	}
+	mu.Unlock()
+	return nil
+}
