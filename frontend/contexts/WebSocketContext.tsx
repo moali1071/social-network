@@ -25,7 +25,7 @@ export function useWebSocketContext() {
 	return useContext(WebSocketContext);
 }
 
-export default function WebSocketProvider({ children }: WebSocketProviderProps) {
+export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 	const { sessionId, isLoggedIn } = useAuth();
 
 	const webSocketURL = `ws://localhost:8080/ws?sessionId=${sessionId}`;
@@ -116,4 +116,4 @@ export default function WebSocketProvider({ children }: WebSocketProviderProps) 
 			{children}
 		</WebSocketContext.Provider>
 	);
-}
+};
