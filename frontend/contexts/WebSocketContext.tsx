@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthContext";
 
 export interface WebSocketData {
@@ -33,10 +33,17 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 	const [webSocket, setWebSocket] = useState<WebSocket>();
 	const [connected, setConnected] = useState(false);
 
+	const isLoggedInRef = useRef(isLoggedIn);
+
+	useEffect(() => {
+		isLoggedInRef.current = isLoggedIn;
+	}, [isLoggedIn]);
+
 	const reconnect = () => {
-		if (!isLoggedIn) return;
+		if (!isLoggedInRef.current) return;
 
 		setTimeout(() => {
+			if (!isLoggedInRef.current) return;
 			try {
 				console.log("Reconnecting to WebSocket...");
 				setWebSocket(new WebSocket(webSocketURL));
