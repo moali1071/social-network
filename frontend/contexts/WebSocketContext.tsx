@@ -31,7 +31,6 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 	const webSocketURL = `ws://localhost:8080/ws?sessionId=${sessionId}`;
 
 	const [webSocket, setWebSocket] = useState<WebSocket>();
-	const [connected, setConnected] = useState(false);
 
 	const isLoggedInRef = useRef(isLoggedIn);
 
@@ -47,7 +46,6 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 			try {
 				console.log("Reconnecting to WebSocket...");
 				setWebSocket(new WebSocket(webSocketURL));
-				setConnected(true);
 			} catch (error) {
 				console.error("Error reconnecting to WebSocket:", error);
 			}
@@ -71,18 +69,15 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 
 		webSocket.onopen = () => {
 			console.log("WebSocket connected");
-			setConnected(true);
 		};
 
 		webSocket.onclose = event => {
 			console.log("WebSocket closed", event);
-			setConnected(false);
 			reconnect();
 		};
 
 		webSocket.onerror = error => {
 			console.error("WebSocket error", error);
-			setConnected(false);
 			reconnect();
 		};
 
@@ -100,7 +95,7 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 	}
 
 	function sendWSMessage(data: WebSocketData) {
-		if (webSocket && connected) {
+		if (webSocket && webSocket.readyState === WebSocket.OPEN) {
 			webSocket.send(JSON.stringify(data));
 		} else {
 			console.error("WebSocket is not connected");
