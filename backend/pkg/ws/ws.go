@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/utils"
+	chat_utils "social-network/pkg/utils/chats"
 	"sync"
 
 	"github.com/gorilla/websocket"
@@ -104,9 +105,12 @@ func Reader(conn *websocket.Conn) {
 		switch msg.Type {
 		case "USER_STATUS":
 			UpdateUserStatus(int(msg.Data.(map[string]interface{})["userId"].(float64)), msg.Data.(map[string]interface{})["online"].(bool))
-			utils.LogInfo("WS", "Received user status: %v", msg.Data)
+			utils.LogInfo("WS", "Received user status: %v", msg)
+		case "CHAT_MESSAGE_READ":
+			chat_utils.MarkChatMessageRead(msg.Data)
+			utils.LogInfo("WS", "Received chat message read: %v", msg)
 		default:
-			utils.LogInfo("WS", "Unknown message type: %s", msg.Type)
+			utils.LogInfo("WS", "Unknown message type: %v", msg)
 		}
 	}
 
