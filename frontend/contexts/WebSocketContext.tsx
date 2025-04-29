@@ -26,7 +26,7 @@ export function useWebSocketContext() {
 }
 
 export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
-	const { sessionId, isLoggedIn } = useAuth();
+	const { sessionId, isLoggedIn, user } = useAuth();
 
 	const webSocketURL = `ws://localhost:8080/ws?sessionId=${sessionId}`;
 
@@ -69,6 +69,8 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 
 		webSocket.onopen = () => {
 			console.log("WebSocket connected");
+			if (!user?.id) return;
+			sendWSMessage({ type: "USER_STATUS", data: { userId: user?.id, online: true } });
 		};
 
 		webSocket.onclose = event => {
@@ -81,11 +83,15 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 			reconnect();
 		};
 
+		webSocket.onmessage = event => {
+			const data = JSON.parse(event.data);
+			console.log("WebSocket message", data);
+		};
+
 		return () => {
 			webSocket?.close();
-			setWebSocket(undefined);
 		};
-	}, [webSocket]);
+	}, [webSocket, user?.id]);
 
 	function onWSMessage(callback: (data: WebSocketData) => void) {
 		webSocket?.addEventListener("message", event => {

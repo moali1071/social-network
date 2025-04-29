@@ -103,6 +103,7 @@ func Reader(conn *websocket.Conn) {
 
 		switch msg.Type {
 		case "USER_STATUS":
+			UpdateUserStatus(int(msg.Data.(map[string]interface{})["userId"].(float64)), msg.Data.(map[string]interface{})["online"].(bool))
 			utils.LogInfo("WS", "Received user status: %v", msg.Data)
 		default:
 			utils.LogInfo("WS", "Unknown message type: %s", msg.Type)
