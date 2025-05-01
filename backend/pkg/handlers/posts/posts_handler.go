@@ -66,7 +66,8 @@ func PostsHandler(w http.ResponseWriter, r *http.Request) {
     FROM Posts p
     LEFT JOIN Users u ON p.authorId = u.id
     LEFT JOIN PostPrivacy pp ON p.id = pp.postId
-    WHERE p.privacy = 'Public' OR pp.userId = ?
+    WHERE p.groupId IS NULL
+    AND p.privacy = 'Public' OR pp.userId = ?
     GROUP BY p.id
     ORDER BY p.createdAt DESC
     LIMIT ? OFFSET ?;`

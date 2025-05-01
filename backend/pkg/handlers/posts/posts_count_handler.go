@@ -22,7 +22,8 @@ func PostsCountHandler(w http.ResponseWriter, r *http.Request) {
 	FROM Posts p
 	LEFT JOIN Users u ON p.authorId = u.id
 	LEFT JOIN PostPrivacy pp ON p.id = pp.postId
-	WHERE p.privacy = 'Public' OR pp.userId = ?`
+	WHERE p.groupId IS NULL
+    AND p.privacy = 'Public' OR pp.userId = ?`
 
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {

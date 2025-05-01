@@ -11,10 +11,10 @@ func PostsByUserCountHandler(w http.ResponseWriter, r *http.Request) {
 	userId := r.PathValue("userId")
 
 	query := `SELECT COUNT(*) AS postCount
-						FROM Posts p
-						LEFT JOIN Users u ON p.authorId = u.id
-						WHERE p.authorId = ?
-	`
+	FROM Posts p
+	LEFT JOIN Users u ON p.authorId = u.id
+	WHERE p.authorId = ?
+	AND p.groupId IS NULL`
 
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
