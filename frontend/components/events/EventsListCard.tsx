@@ -75,7 +75,7 @@ export const EventsListCard = ({ groupId }: { groupId: number }) => {
 			</CardHeader>
 			<CardContent className="w-full max-h-[455px] overflow-y-auto">
 				{eventsData?.pages.map(page =>
-					page.events.map((event, index) => {
+					page.events?.map((event, index) => {
 						const isLastEvent = index === page.events.length - 3;
 
 						return (
