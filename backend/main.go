@@ -10,6 +10,7 @@ import (
 	"social-network/pkg/middlewares"
 	"social-network/pkg/routes"
 	"social-network/pkg/utils"
+	"social-network/pkg/ws"
 )
 
 func main() {
@@ -30,8 +31,9 @@ func main() {
 	routes.ReactionsRoutes()
 	routes.MiscRoutes()
 	routes.GroupsRoutes()
-	routes.EventsRoutes()
-	routes.InvitationsRoutes()
+	routes.ChatsRoutes()
+
+	http.HandleFunc("GET /ws", ws.WsHandler)
 
 	http.HandleFunc("POST /upload", func(w http.ResponseWriter, r *http.Request) {
 		uploadedImage := uploads.UploadImageHandler(w, r)

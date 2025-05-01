@@ -6,6 +6,7 @@ import { TabProvider } from "./TabProvider";
 import { ThemeProvider } from "./ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { WebSocketProvider } from "@/contexts/WebSocketContext";
 
 export const Providers = ({ children }: { children: React.ReactNode }) => {
 	const queryClient = new QueryClient();
@@ -20,10 +21,12 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
 		<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
 			<QueryClientProvider client={queryClient}>
 				<AuthProvider>
-					<TooltipProvider>
-						<TabProvider>{children}</TabProvider>
-						<Toaster />
-					</TooltipProvider>
+					<WebSocketProvider>
+						<TooltipProvider>
+							<TabProvider>{children}</TabProvider>
+							<Toaster />
+						</TooltipProvider>
+					</WebSocketProvider>
 				</AuthProvider>
 			</QueryClientProvider>
 		</ThemeProvider>
