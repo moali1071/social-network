@@ -65,3 +65,6 @@ export const PostReply = ({ post }: ReplyProps) => {
 		</Dialog>
 	);
 };
+
+// TODO
+// click bubbles when dialog box is open

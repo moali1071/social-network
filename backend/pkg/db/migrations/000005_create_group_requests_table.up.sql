@@ -10,4 +10,5 @@ CREATE TABLE GroupRequests(
     FOREIGN KEY (senderId) REFERENCES Users (id) ON DELETE CASCADE,
     FOREIGN KEY (receiverId) REFERENCES Users (id) ON DELETE CASCADE,
     FOREIGN KEY (groupId) REFERENCES Groups (id) ON DELETE CASCADE
+    UNIQUE(receiverId, groupId)
 );
