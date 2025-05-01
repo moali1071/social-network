@@ -16,9 +16,10 @@ interface CreatePostCardProps {
 	type?: "Post" | "Reply";
 	postId?: number;
 	onSubmit?: () => void;
+	groupId?: number;
 }
 
-export const CreatePostCard = ({ type = "Post", postId, onSubmit }: CreatePostCardProps) => {
+export const CreatePostCard = ({ type = "Post", postId, onSubmit, groupId }: CreatePostCardProps) => {
 	const [text, setText] = useState("");
 	const [cursorPosition, setCursorPosition] = useState(0);
 	const [image, setImage] = useState<string | null>(null);
@@ -106,6 +107,7 @@ export const CreatePostCard = ({ type = "Post", postId, onSubmit }: CreatePostCa
 				content: text,
 				attachments: image ? image : undefined,
 				userId: user?.id || 0,
+				groupId: Number(groupId) || undefined,
 				privacy,
 				selectedFollowers,
 			});
@@ -172,7 +174,7 @@ export const CreatePostCard = ({ type = "Post", postId, onSubmit }: CreatePostCa
 						<EmojiPicker onChange={handleEmojiSelect} />
 					</div>
 
-					{type === "Post" && (
+					{type === "Post" && (!groupId || groupId === 0) && (
 						<PostPrivacyDropdownMenu
 							privacy={privacy}
 							selectedFollowers={selectedFollowers}

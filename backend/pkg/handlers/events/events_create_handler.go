@@ -1,0 +1,57 @@
+package events
+
+import (
+	"encoding/json"
+	"net/http"
+	"social-network/pkg/db/sqlite"
+	"social-network/pkg/utils"
+	"time"
+)
+
+type EventCreateBody struct {
+	GroupId     int       `json:"groupId"`
+	Title       string    `json:"title"`
+	Description string    `json:"description"`
+	StartAt     time.Time `json:"startAt"`
+	EndAt       time.Time `json:"endAt"`
+}
+
+func EventsCreateHandler(w http.ResponseWriter, r *http.Request) {
+	var body EventCreateBody
+	err := json.NewDecoder(r.Body).Decode(&body)
+	if err != nil {
+		utils.LogInfo("EventsCreateHandler", "Error decoding request body: %v", err)
+		http.Error(w, "Bad Request", http.StatusBadRequest)
+		return
+	}
+
+	query := `INSERT INTO GroupEvents (groupId, title, description, startAt, endAt) VALUES (?, ?, ?, ?, ?)`
+
+	stmt, err := sqlite.GetDB().Prepare(query)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		utils.LogInfo("EventCreateHandler", "Error preparing query: %v", err)
+		return
+	}
+	defer stmt.Close()
+
+	result, err := stmt.Exec(body.GroupId, body.Title, body.Description, body.StartAt, body.EndAt)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		utils.LogInfo("EventCreateHandler", "Error executing query: %v", err)
+		return
+	}
+
+	eventId, err := result.LastInsertId()
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		utils.LogInfo("EventCreateHandler", "Error getting last insert id: %v", err)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"eventId": eventId,
+	})
+
+}

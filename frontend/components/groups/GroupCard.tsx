@@ -2,6 +2,7 @@ import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { IGroup } from "@/api/types";
 import { useAuth } from "@/contexts/AuthContext";
+import { useRouter } from "next/navigation";
 
 interface Props {
 	group: IGroup;
@@ -9,8 +10,9 @@ interface Props {
 
 export default function GroupCard({ group }: Props) {
 	const { user } = useAuth();
+	const router = useRouter();
 	return (
-		<Card>
+		<Card onClick={() => router.push(`/groups/${group.id}`)}>
 			<CardHeader className="flex flex-col pb-3">
 				<CardTitle>{group.title}</CardTitle>
 				<CardDescription>Created by {group.authorName}</CardDescription>
