@@ -1,66 +1,82 @@
-// "use client";
+"use client";
 
-// import { Button } from "@/components/ui/button";
-// import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-// import { Separator } from "@/components/ui/separator";
-// import { Skeleton } from "@/components/ui/skeleton";
-// import { Spinner } from "@/components/common";
-// import { useEffect } from "react";
-// // import { useFetchGroupDetails } from "@/api/endpoints/groups/useFetchGroupDetails";
-// import { useRouter } from "next/router";
+import { CreatePostCard, PostCard } from "@/components/home";
+import { EventsAndInvitationsTab } from "@/components/groups/EventsAndInvitationsTab";
+import { EventsListCard } from "@/components/events/EventsListCard";
+import { Separator } from "@radix-ui/react-dropdown-menu";
+import { Spinner } from "@/components/common";
+import { use, useEffect } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useFetchGroupPosts } from "@/api/endpoints/groups/useFetchGroupPosts";
+import { useInView } from "react-intersection-observer";
 
-// export default function GroupDetailsPage() {
-// 	const router = useRouter();
-// 	const { id } = router.query; // Get group ID from URL
+export default function GroupPage({ params }: { params: Promise<{ id: number }> }) {
+	const { id } = use(params);
+	const groupId = id;
 
-// 	const { data: groupData, isLoading, isSuccess } = useFetchGroupDetails({ id });
+	const { user } = useAuth();
+	const senderId = user?.id ?? 0;
 
-// 	useEffect(() => {
-// 		// Example effect if additional actions are required
-// 	}, [id]);
+	const authorId = id;
 
-// 	return (
-// 		<div className="flex gap-5 w-full h-full">
-// 			{/* Main Content */}
-// 			<div className="flex flex-col space-y-4 h-full flex-1">
-// 				{isLoading ? (
-// 					<Skeleton className="h-48" />
-// 				) : (
-// 					isSuccess && (
-// 						<Card>
-// 							<CardHeader>
-// 								<CardTitle>{groupData.title}</CardTitle>
-// 							</CardHeader>
-// 							<CardContent>
-// 								<p>{groupData.description}</p>
-// 							</CardContent>
-// 						</Card>
-// 					)
-// 				)}
+	const { ref, inView } = useInView();
 
-// 				{/* Replace below with posts or group discussions */}
-// 				<Separator />
-// 				{isLoading ? (
-// 					[...Array(3)].map((_, index) => <Skeleton key={index} className="h-48" />)
-// 				) : (
-// 					<span>Group posts or content go here...</span>
-// 				)}
-// 			</div>
+	const {
+		data: postsData,
+		isLoading,
+		isSuccess,
+		hasNextPage,
+		isFetchingNextPage,
+		fetchNextPage,
+	} = useFetchGroupPosts({ groupId, authorId, limit: 10, offset: 0 });
 
-// 			{/* Sidebar */}
-// 			<div className="flex flex-col space-y-4">
-// 				{/* Group Stats Example */}
-// 				{isSuccess && (
-// 					<div>
-// 						<h3>Group Stats</h3>
-// 						<p>Members: {groupData.memberCount}</p>
-// 					</div>
-// 				)}
+	useEffect(() => {
+		if (inView && hasNextPage) {
+			fetchNextPage();
+		}
+	}, [inView, hasNextPage, fetchNextPage]);
 
-// 				{/* Action Buttons */}
-// 				<Button variant="outline">Join Group</Button>
-// 				<Button variant="solid">Leave Group</Button>
-// 			</div>
-// 		</div>
-// 	);
-// }
+	if (isLoading) {
+		return (
+			<div className="flex justify-center items-center h-screen">
+				<Spinner />
+			</div>
+		);
+	}
+
+	const posts = postsData?.pages.flatMap(page => (page.posts ? page.posts : []));
+
+	return (
+		<div className="flex gap-5 w-full h-full">
+			<div className="flex flex-col space-y-4 h-full flex-1">
+				<CreatePostCard groupId={groupId} />
+				<Separator />
+				{!posts || posts.length === 0 ? (
+					<div className="flex justify-center items-center h-40 text-lg font-semibold text-gray-600">
+						No posts found for this group
+					</div>
+				) : (
+					<div className="flex flex-col gap-5 flex-grow">
+						{postsData?.pages
+							.flatMap(page => page.posts)
+							.filter(post => post !== null && post !== undefined)
+							.map((post, index) => (
+								<div
+									key={index}
+									ref={index === (postsData.pages.flatMap(page => page.posts).length || 0) - 5 ? ref : null}
+								>
+									<PostCard post={post} />
+								</div>
+							))}
+
+						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
+					</div>
+				)}
+			</div>
+			<div className="w-[25%] flex flex-col gap-6 items-start">
+				<EventsAndInvitationsTab groupId={groupId} senderId={senderId} />
+				<EventsListCard groupId={groupId} />
+			</div>
+		</div>
+	);
+}

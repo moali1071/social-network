@@ -90,13 +90,13 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 					<div className="flex gap-2">
 						<FollowButton user={user} />
 
-            <Button>
-              <i className="fas fa-envelope"></i>
-              Message
-            </Button>
-          </div>
-        )}
-      </div>
+						<Button>
+							<i className="fas fa-envelope"></i>
+							Message
+						</Button>
+					</div>
+				)}
+			</div>
 
 			{user.bio && <div className="my-6 text-sm">{user.bio}</div>}
 

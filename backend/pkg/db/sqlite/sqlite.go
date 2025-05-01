@@ -214,7 +214,7 @@ func seedDB() {
  (38, 2, 'Accepted'),
  (39, 2, 'Accepted')`,
 
- `INSERT INTO Groups (title, description, authorId) VALUES
+		`INSERT INTO Groups (title, description, authorId) VALUES
 ('Hiking Enthusiasts', 'A group for people who love hiking and exploring nature.', 3),
 ('Bookworms United', 'Join us for weekly book discussions and reviews.', 7),
 ('Tech Innovators', 'Discuss the latest in tech, gadgets, and software.', 12),
@@ -247,7 +247,7 @@ func seedDB() {
 ('Parenting 101', 'Tips and support for parents of all kinds.', 41);
 `,
 
-`INSERT INTO Posts (authorId, content, attachments, privacy, groupId) VALUES
+		`INSERT INTO Posts (authorId, content, attachments, privacy, groupId) VALUES
 (5, 'Check out this amazing view from my hike yesterday!', NULL, 'Public', NULL),
 (12, 'Has anyone read the latest book club pick?', NULL, 'Public', 2),
 (7, 'New tech drop today. Thoughts on the new processor?', NULL, 'Public', NULL),
@@ -279,7 +279,7 @@ func seedDB() {
 (41, 'My toddler took their first steps today. A big moment.', NULL, 'Private', NULL),
 (3, 'Nature has a way of calming the mind. Spent the morning outdoors.', NULL, 'Public', NULL);
 `,
-`INSERT INTO GroupMembers (userId, groupId) VALUES
+		`INSERT INTO GroupMembers (userId, groupId) VALUES
 (1, 3),
 (2, 9),
 (3, 1),
@@ -330,6 +330,62 @@ func seedDB() {
 (30, 17),
 (33, 20),
 (41, 29);
+`,
+
+		`INSERT INTO GroupEvents (groupId, title, description, startAt, endAt) VALUES
+(1, 'Sunset Mountain Hike', 'Join us for a scenic sunset hike.', '2025-05-12 17:00:00', '2025-05-12 20:00:00'),
+(2, 'Book Club: Crime Thrillers', 'Discuss gripping thriller novels.', '2025-04-30 18:00:00', '2025-04-30 20:00:00'),
+(3, 'AI & Tech Innovations Panel', 'Explore the latest advancements in AI.', '2025-06-10 13:00:00', '2025-06-10 16:00:00'),
+(4, 'Movie Night: Classic Sci-Fi', 'Watch and discuss legendary sci-fi films.', '2025-05-20 20:00:00', '2025-05-20 23:00:00'),
+(5, 'Multiplayer Gaming Marathon', 'Compete in various multiplayer games.', '2025-05-05 15:00:00', '2025-05-05 19:00:00'),
+(6, 'Beachside Fitness Challenge', 'High-intensity training at the beach.', '2025-05-02 07:30:00', '2025-05-02 09:30:00'),
+(7, 'Open Mic Music Night', 'Sing, play instruments, and share music.', '2025-06-07 19:00:00', '2025-06-07 22:00:00'),
+(8, 'Creative Digital Art Meetup', 'Share digital artwork and design tips.', '2025-06-22 14:00:00', '2025-06-22 17:00:00'),
+(9, 'Hackathon Challenge', 'Compete in coding challenges and app building.', '2025-05-28 08:00:00', '2025-05-29 08:00:00'),
+(10, 'Global Travel Meetup', 'Exchange travel stories and bucket lists.', '2025-06-15 11:00:00', '2025-06-15 14:00:00');
+`,
+
+		`INSERT INTO GroupEventUsers (userId, groupEventId, status) VALUES
+(2, 1, 'Going'), (5, 1, 'Going'), (8, 1, 'Not Going'), (11, 1, 'Going'),
+(3, 2, 'Going'), (6, 2, 'Going'), (9, 2, 'Not Going'), (12, 2, 'Going'),
+(7, 3, 'Not Going'), (10, 3, 'Going'), (13, 3, 'Going'), (15, 3, 'Going'),
+(1, 4, 'Going'), (4, 4, 'Going'), (14, 4, 'Not Going'), (16, 4, 'Going'),
+(17, 5, 'Going'), (19, 5, 'Going'), (21, 5, 'Not Going'), (23, 5, 'Going'),
+(24, 6, 'Going'), (26, 6, 'Going'), (28, 6, 'Not Going'), (30, 6, 'Going'),
+(32, 7, 'Going'), (34, 7, 'Going'), (36, 7, 'Not Going'), (38, 7, 'Going'),
+(40, 8, 'Going'), (39, 8, 'Going'), (35, 8, 'Not Going'), (31, 8, 'Going'),
+(29, 9, 'Going'), (27, 9, 'Going'), (25, 9, 'Not Going'), (22, 9, 'Going'),
+(20, 10, 'Going'), (18, 10, 'Going'), (16, 10, 'Not Going'), (14, 10, 'Going');
+`,
+
+		`INSERT INTO GroupRequests (senderId, receiverId, groupId, type, status) VALUES
+-- Invitations sent by group owners
+(3, 18, 1, 'Invite', 'Pending'),
+(7, 25, 2, 'Invite', 'Pending'),
+(12, 9, 3, 'Invite', 'Pending'),
+(5, 14, 4, 'Invite', 'Pending'),
+(14, 21, 5, 'Invite', 'Pending'),
+
+-- Invitations sent by group members
+(1, 19, 1, 'Invite', 'Pending'),
+(2, 29, 9, 'Invite', 'Pending'),
+(6, 15, 13, 'Invite', 'Pending'),
+(10, 31, 7, 'Invite', 'Pending'),
+(17, 33, 3, 'Invite', 'Pending'),
+
+-- Self-initiated join requests by outsiders
+(40, 40, 4, 'Request', 'Pending'),
+(37, 37, 5, 'Request', 'Pending'),
+(22, 22, 6, 'Request', 'Pending'),
+(35, 35, 7, 'Request', 'Pending'),
+(30, 30, 8, 'Request', 'Pending'),
+
+-- Accepted invitations turned into requests for the group owner to approve
+(10, 20, 7, 'Invite', 'Accepted'),
+(17, 30, 3, 'Invite', 'Accepted'),
+(5, 35, 1, 'Invite', 'Accepted'),
+(14, 33, 5, 'Invite', 'Accepted'),
+(6, 22, 13, 'Invite', 'Accepted');
 `,
 	}
 

@@ -16,8 +16,8 @@ interface FollowButtonProps {
 }
 
 export const FollowButton = (props: FollowButtonProps) => {
-  const { user } = props;
-  const { user: currentUser } = useAuth();
+	const { user } = props;
+	const { user: currentUser } = useAuth();
 
 	const isCurrentUser = user?.id === currentUser?.id;
 
@@ -76,10 +76,10 @@ export const FollowButton = (props: FollowButtonProps) => {
 		},
 	);
 
-  const isLoading = isLoadingIsFollowing || isLoadingIsPending;
+	const isLoading = isLoadingIsFollowing || isLoadingIsPending;
 
-  const isFollowing = isFollowingData?.isFollowing;
-  const isPending = isPendingData?.isPendingRequest;
+	const isFollowing = isFollowingData?.isFollowing;
+	const isPending = isPendingData?.isPendingRequest;
 
 	return (
 		<>
