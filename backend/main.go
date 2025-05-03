@@ -32,6 +32,8 @@ func main() {
 	routes.MiscRoutes()
 	routes.GroupsRoutes()
 	routes.ChatsRoutes()
+	routes.InvitationsRoutes()
+	routes.EventsRoutes()
 
 	http.HandleFunc("GET /ws", ws.WsHandler)
 
