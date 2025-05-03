@@ -57,17 +57,17 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 					</div>
 				) : (
 					<div className="flex flex-col gap-5 flex-grow">
-						{postsData?.pages
-							.flatMap(page => page.posts)
-							.filter(post => post !== null && post !== undefined)
-							.map((post, index) => (
-								<div
-									key={index}
-									ref={index === (postsData.pages.flatMap(page => page.posts).length || 0) - 5 ? ref : null}
-								>
-									<PostCard post={post} />
-								</div>
-							))}
+						{isSuccess &&
+							postsData?.pages
+								.flatMap(page => page.posts)
+								.map((post, index) => (
+									<div
+										key={index}
+										ref={index === (postsData.pages.flatMap(page => page.posts).length || 0) - 5 ? ref : null}
+									>
+										<PostCard post={post} />
+									</div>
+								))}
 
 						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 					</div>
