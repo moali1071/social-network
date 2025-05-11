@@ -40,7 +40,6 @@ export default function Post({ params }: { params: Promise<{ id: number }> }) {
 		}
 	}, [inView, fetchNextPage, hasNextPage]);
 
-	// TODO: make it pretty
 	if (isLoadingPost) {
 		return (
 			<div className="flex justify-center items-center h-screen">

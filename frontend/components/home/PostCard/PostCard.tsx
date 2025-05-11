@@ -19,7 +19,6 @@ interface PostProps {
 		likeCount: number;
 		commentCount: number;
 		author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
-		groupId: number;
 	};
 	clickable?: boolean;
 	containerClassName?: string;
