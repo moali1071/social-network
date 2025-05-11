@@ -8,8 +8,9 @@ import (
 )
 
 type RequestCreateBody struct {
-	ReceiverId int    `json:"receiverId"`
-	GroupId    int    `json:"groupId"`
+	UserId     int `json:"userId"`
+	ReceiverId int `json:"receiverId"`
+	GroupId    int `json:"groupId"`
 }
 
 func RequestsToJoinHandler(w http.ResponseWriter, r *http.Request) {
@@ -31,7 +32,7 @@ func RequestsToJoinHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
-	result, err := stmt.Exec(body.ReceiverId ,body.ReceiverId, body.GroupId)
+	result, err := stmt.Exec(body.UserId, body.ReceiverId, body.GroupId)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		utils.LogInfo("RequestToJoinHandler", "Error executing query: %v", err)

@@ -3,6 +3,7 @@ import { useAxios } from "@/api/hooks/useAxios";
 import { useMutation } from "@tanstack/react-query";
 
 interface RequestsJoinBody {
+	userId: number;
 	receiverId: number;
 	groupId: number;
 }

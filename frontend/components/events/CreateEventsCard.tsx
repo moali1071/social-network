@@ -30,56 +30,54 @@ export const CreateEventsCard = ({ groupId }: { groupId: number }) => {
 		}
 
 		mutate(eventDataFixed, {
+			onSuccess: () => {
+				alert("Event created successfully!");
+			},
 			onError: err => console.error("Error Creating Event", err),
 		});
 	};
 
 	return (
-		<Card className="w-full max-w-lg flex flex-col text-center">
-			<CardHeader className="flex flex-col items-center">
-				<CardTitle className="text-lg font-bold">Create an Event</CardTitle>
-			</CardHeader>
-			<CardContent className="w-full">
-				<form className="space-y-4 w-full" onSubmit={handleSubmit}>
+		<div className="flex justify-center items-center">
+			<form className="space-y-4 w-full" onSubmit={handleSubmit}>
+				<Input
+					className="w-full"
+					placeholder="Event Title"
+					type="text"
+					onChange={e => setEventData({ ...eventData, title: e.target.value })}
+				/>
+				<Textarea
+					className="w-full"
+					placeholder="Event Description"
+					onChange={e => setEventData({ ...eventData, description: e.target.value })}
+				/>
+				<div className="flex flex-col items-center space-y-3 w-full">
 					<Input
-						className="w-full"
-						placeholder="Event Title"
-						type="text"
-						onChange={e => setEventData({ ...eventData, title: e.target.value })}
+						className="w-full text-center justify-center"
+						type="datetime-local"
+						onChange={e => {
+							const formattedDate = new Date(e.target.value).toISOString();
+							setEventData({ ...eventData, startAt: formattedDate });
+						}}
 					/>
-					<Textarea
-						className="w-full"
-						placeholder="Event Description"
-						onChange={e => setEventData({ ...eventData, description: e.target.value })}
+					<Input
+						className="w-full text-center justify-center"
+						type="datetime-local"
+						onChange={e => {
+							const formattedDate = new Date(e.target.value).toISOString();
+							setEventData({ ...eventData, endAt: formattedDate });
+						}}
 					/>
-					<div className="flex flex-col items-center space-y-3 w-full">
-						<Input
-							className="w-full text-center justify-center"
-							type="datetime-local"
-							onChange={e => {
-								const formattedDate = new Date(e.target.value).toISOString();
-								setEventData({ ...eventData, startAt: formattedDate });
-							}}
-						/>
-						<Input
-							className="w-full text-center justify-center"
-							type="datetime-local"
-							onChange={e => {
-								const formattedDate = new Date(e.target.value).toISOString();
-								setEventData({ ...eventData, endAt: formattedDate });
-							}}
-						/>
-					</div>
+				</div>
 
-					<CardFooter className="flex flex-col items-center space-y-3 w-full">
-						<Button className="flex flex-col items-center space-y-3 w-full" disabled={isPending} type="submit">
-							{isPending ? "Creating..." : "Create Event"}
-						</Button>
-					</CardFooter>
+				<CardFooter className="flex flex-col items-center space-y-3 w-full">
+					<Button className="flex flex-col items-center space-y-3 w-2/3" disabled={isPending} type="submit">
+						{isPending ? "Creating..." : "Create Event"}
+					</Button>
+				</CardFooter>
 
-					{isError && <p className="text-red-500">{error.message}</p>}
-				</form>
-			</CardContent>
-		</Card>
+				{isError && <p className="text-red-500">{error.message}</p>}
+			</form>
+		</div>
 	);
 };

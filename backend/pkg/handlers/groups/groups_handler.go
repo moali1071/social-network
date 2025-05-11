@@ -19,7 +19,11 @@ func GroupsHandler(w http.ResponseWriter, r *http.Request) {
 	'authorId', g.authorId,
 	'authorName', u.firstName || ' ' || u.lastName,
 	'memberCount', COUNT(gm.userId),
-	'isMember', MAX(CASE WHEN gm.userId = ? THEN 1 ELSE 0 END)
+	'isMember', CASE 
+        WHEN g.authorId = ? THEN 1 
+        WHEN EXISTS (SELECT 1 FROM GroupMembers WHERE groupId = g.id AND userId = ?) THEN 1 
+        ELSE 0 
+    END
 	) AS groups
 	FROM Groups g
 	LEFT JOIN Users u ON u.id = g.authorId
@@ -35,7 +39,7 @@ func GroupsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
-	rows, err := stmt.Query(userId, limit, offset)
+	rows, err := stmt.Query(userId, userId, limit, offset)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		utils.LogInfo("GroupsHandler", err.Error())

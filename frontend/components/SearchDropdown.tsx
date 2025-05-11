@@ -3,13 +3,16 @@ import { Skeleton } from "./ui/skeleton";
 import { Spinner, UserAvatar } from "./common";
 import { useDebouncedCallback } from "use-debounce";
 import { useEffect, useRef, useState } from "react";
+import { useFetchUserByNickname } from "@/api/endpoints/users";
 import { useInView } from "react-intersection-observer";
+import { useRouter } from "next/navigation";
 import { useSearchUsers } from "@/api/endpoints/misc/useSearchUsers";
 
 export const SearchUserDropdown = () => {
 	const [search, setSearch] = useState("");
 	const [isOpen, setIsOpen] = useState(false);
 	const dropdownRef = useRef<HTMLDivElement>(null);
+	const router = useRouter();
 
 	const debouncedSearch = useDebouncedCallback(q => {
 		setSearch(q);
@@ -58,7 +61,7 @@ export const SearchUserDropdown = () => {
 			/>
 
 			{isOpen && (
-				<div className="absolute z-50 w-full mt-1 bg-white dark:bg-gray-800 rounded-md shadow-lg max-h-[300px] overflow-y-auto">
+				<div className="absolute z-50 w-full mt-1 bg-white dark:bg-gray-800 rounded-md shadow-lg max-h-[940px] overflow-y-auto">
 					<div className="flex flex-col gap-2 p-2">
 						{!isLoading && searchData?.pages.flatMap(page => page.users).length === 0 ? (
 							<span className="text-gray-500 p-2">No users found</span>
@@ -80,6 +83,7 @@ export const SearchUserDropdown = () => {
 										key={user.id}
 										ref={index === (searchData.pages.flatMap(page => page.users).length || 0) - 3 ? ref : null}
 										className="flex items-center gap-2 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md cursor-pointer"
+										onClick={() => router.push(`/users/${user.nickname}`)}
 									>
 										<UserAvatar
 											containerClassname="w-8 h-8 mx-0 my-0"

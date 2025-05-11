@@ -9,26 +9,26 @@ export const EventsAndInvitationsTab = ({ groupId, senderId }: { groupId: number
 	const [activeTab, setActiveTab] = useState<"event" | "invitation">("event");
 
 	return (
-		<Card className="w-full max-w-lg flex flex-col text-center">
-			<CardHeader className="flex flex-row justify-between">
-				<Button
-					className={activeTab === "event" ? "default" : "ghost"}
-					onClick={() => {
-						setActiveTab("event");
-					}}
-				>
-					Create an Event
-				</Button>
-				<Button
-					className={activeTab === "invitation" ? "default" : "ghost"}
-					onClick={() => {
-						setActiveTab("invitation");
-					}}
-				>
-					Invite a User
-				</Button>
+		<Card className="w-full max-w-lg flex flex-col text-center max-h-[384px] min-h-[384px]">
+			<CardHeader className="flex flex-col">
+				<div className="flex w-full rounded-lg overflow-hidden border border-gray-400">
+					<div
+						className={`w-1/2 py-2 text-center cursor-pointer transition-all hover:bg-gray-400 dark:hover:bg-gray-900 ${
+							activeTab === "event" ? "bg-gray-300 dark:bg-gray-800" : "bg-gray-200 dark:bg-gray-600"
+						}`}
+						onClick={() => setActiveTab("event")}
+					>
+						Create an Event
+					</div>
+					<div
+						className={`w-1/2 py-2 text-center cursor-pointer transition-all border-l border-gray-400 hover:bg-gray-400 dark:hover:bg-gray-900 
+							${activeTab === "invitation" ? "bg-gray-300 dark:bg-gray-800" : "bg-gray-200 dark:bg-gray-600"}`}
+						onClick={() => setActiveTab("invitation")}
+					>
+						Invite a User
+					</div>
+				</div>
 			</CardHeader>
-			<Separator />
 			<CardContent className="w-full">
 				{activeTab === "event" ? (
 					<CreateEventsCard groupId={groupId} />

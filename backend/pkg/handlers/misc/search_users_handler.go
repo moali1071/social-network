@@ -12,7 +12,7 @@ import (
 
 func SearchUsersHandler(w http.ResponseWriter, r *http.Request) {
 	search := r.URL.Query().Get("search")
-	limit := 5
+	limit := 20
 	offsetStr := r.URL.Query().Get("offset")
 
 	offset, err := strconv.Atoi(offsetStr)

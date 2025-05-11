@@ -12,6 +12,7 @@ import { useFetchPosts } from "@/api/endpoints/posts/useFetchPosts";
 import { useInView } from "react-intersection-observer";
 import { useLogout } from "@/api/endpoints/auth";
 import { UserCard } from "@/components/home/UserCard";
+import { CreateGroupsCard } from "@/components/groups/CreateGroupsCard";
 
 export default function Home() {
 	const { logout, isLoggedIn, sessionId, user } = useAuth();
@@ -79,6 +80,8 @@ export default function Home() {
 
 			<div className="flex flex-col space-y-4">
 				<UserCard />
+
+				{isLoggedIn && <CreateGroupsCard />}
 
 				{isLoggedIn && (
 					<Button loading={isPending} onClick={() => mutate({ sessionId })}>
