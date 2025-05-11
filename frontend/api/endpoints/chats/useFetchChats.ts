@@ -7,11 +7,9 @@ interface Params {
 	limit?: number;
 }
 
-interface Chat {
-	chat: Pick<IChat, "id" | "message" | "isRead" | "createdAt"> & {
-		user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
-	};
-}
+type Chat = Pick<IChat, "id" | "message" | "isRead" | "createdAt"> & {
+	user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
+};
 
 interface ChatsResponse {
 	chats: Chat[];

@@ -9,7 +9,7 @@ interface Props {
 	};
 }
 
-export default function Chat({ chat }: Props) {
+export const Chat = ({ chat }: Props) => {
 	return (
 		<div className="hover:cursor-pointer hover:bg-gray-50 hover:dark:bg-[rgb(11,11,13)]">
 			<CardHeader className="flex flex-row items-center p-1 pb-2 pr-5">
@@ -31,4 +31,4 @@ export default function Chat({ chat }: Props) {
 			<Separator />
 		</div>
 	);
-}
+};

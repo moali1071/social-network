@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/utils"
-) 
+)
 
 func MessagesHandler(w http.ResponseWriter, r *http.Request) {
 	params := r.URL.Query()

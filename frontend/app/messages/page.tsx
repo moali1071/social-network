@@ -1,20 +1,21 @@
 "use client";
 
-import { ChatSkeleton } from "@/components/chats/ChatSkeleton";
+import { Chat, ChatSkeleton, ChatView } from "@/components/chats";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/common";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect } from "react";
-import { useFetchChats } from "@/api/endpoints/chats/useFetchChats";
+import { useEffect, useState } from "react";
+import { useFetchChats } from "@/api/endpoints/chats";
 import { useInView } from "react-intersection-observer";
-import Chat from "@/components/chats/Chat";
 
 export default function Chats() {
 	const { user } = useAuth();
 
+	const [chatUserId, setChatUserId] = useState<number | undefined>();
+
 	const { ref, inView } = useInView();
 
-	const { data, isLoading, isError, isSuccess, hasNextPage, isFetchingNextPage, fetchNextPage } = useFetchChats({
+	const { data, isLoading, isSuccess, hasNextPage, isFetchingNextPage, fetchNextPage } = useFetchChats({
 		userId: user?.id || 0,
 		limit: 10,
 	});
@@ -27,27 +28,40 @@ export default function Chats() {
 
 	const chats = data?.pages.flatMap(page => page.chats);
 
-	if (isError) return <div className="flex justify-center items-center h-screen">Error</div>;
-
 	return (
-		<div className="overflow-hidden">
-			<h1 className="text-2xl pl-3 pb-2">Messages</h1>
-			<Separator className="h-[3px]" />
-			{isLoading ? (
-				<>
-					{[...Array(8)].map((_, index) => (
-						<ChatSkeleton key={index} />
-					))}
-				</>
-			) : (
-				isSuccess &&
-				chats?.map((chat, index) => (
-					<div key={index} ref={index === (chats.length || 0) - 5 ? ref : null}>
-						<Chat chat={chat} />
+		<div className="grid grid-cols-[2fr_auto_2fr] gap-2 h-full">
+			<div>
+				<h1 className="text-2xl pl-3 pb-2">Messages</h1>
+
+				<Separator className="h-[3px]" />
+
+				{isLoading ? (
+					<>
+						{[...Array(8)].map((_, index) => (
+							<ChatSkeleton key={index} />
+						))}
+					</>
+				) : (
+					<div className="overflow-y-auto h-[calc(100vh-50px)]">
+						{isSuccess &&
+							chats?.map((chat, index) => (
+								<div
+									key={chat.id}
+									ref={index === (chats.length || 0) - 5 ? ref : null}
+									onClick={() => setChatUserId(chat.user.id)}
+								>
+									<Chat chat={chat} />
+								</div>
+							))}
 					</div>
-				))
-			)}
-			{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
+				)}
+
+				{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
+			</div>
+
+			<Separator className="h-full w-[1px] bg-gray-300" orientation="vertical" />
+
+			<ChatView chatUserId={chatUserId} />
 		</div>
 	);
 }

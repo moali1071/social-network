@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function ChatSkeleton() {
+export const ChatSkeleton = () => {
 	return (
 		<div className="flex items-center space-x-4 p-2 pt-8">
 			<Skeleton className="h-10 w-10 rounded-full" />
@@ -10,4 +10,4 @@ export function ChatSkeleton() {
 			</div>
 		</div>
 	);
-}
+};
