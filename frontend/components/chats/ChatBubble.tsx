@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { forwardRef } from "react";
 import { IChat } from "@/api/types";
 import { UserAvatar } from "../common";
 
@@ -7,7 +8,7 @@ interface ChatBubbleProps {
 	currentUserId: number;
 }
 
-export const ChatBubble = (props: ChatBubbleProps) => {
+export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>((props, ref) => {
 	const { message, currentUserId } = props;
 
 	return (
@@ -26,4 +27,4 @@ export const ChatBubble = (props: ChatBubbleProps) => {
 			</div>
 		</div>
 	);
-};
+});

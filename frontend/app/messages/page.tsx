@@ -17,7 +17,7 @@ export default function Chats() {
 
 	const { data, isLoading, isSuccess, hasNextPage, isFetchingNextPage, fetchNextPage } = useFetchChats({
 		userId: user?.id || 0,
-		limit: 10,
+		limit: 20,
 	});
 
 	useEffect(() => {
@@ -47,7 +47,7 @@ export default function Chats() {
 							chats?.map((chat, index) => (
 								<div
 									key={chat.id}
-									ref={index === (chats.length || 0) - 5 ? ref : null}
+									ref={index === (chats.length || 0) - 10 ? ref : null}
 									onClick={() => setChatUserId(chat.user.id)}
 								>
 									<Chat chat={chat} />
