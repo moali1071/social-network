@@ -76,14 +76,17 @@ export const ChatView = (props: ChatViewProps) => {
 					<Separator />
 
 					<div className="overflow-y-auto h-[calc(100vh-120px)] flex flex-col gap-2 p-3">
-						{messages?.map((message, index) => (
-							<ChatBubble
-								key={message.id}
-								ref={index === messages.length - 1 ? ref : null}
-								currentUserId={currentUser?.id || 0}
-								message={message}
-							/>
-						))}
+						{isSuccess &&
+							messages?.map((message, index) => (
+								<ChatBubble
+									key={message.id}
+									ref={index === messages.length - 1 ? ref : null}
+									currentUserId={currentUser?.id || 0}
+									message={message}
+								/>
+							))}
+
+						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 					</div>
 
 					<Input placeholder="Email" type="email" />
