@@ -89,7 +89,7 @@ export const ChatView = (props: ChatViewProps) => {
 						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 					</div>
 
-					<Input placeholder="Email" type="email" />
+					<Input placeholder="Type a message..." />
 				</div>
 			) : (
 				<div className="flex justify-center items-center h-screen">
