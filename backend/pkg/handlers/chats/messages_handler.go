@@ -15,24 +15,31 @@ func MessagesHandler(w http.ResponseWriter, r *http.Request) {
 	offset := params.Get("offset")
 
 	query := `SELECT json_group_array(
-			json_object(
-			'id', id,
-			'senderId', senderId,
-			'receiverId', receiverId,
-			'groupId', groupId,
-			'message', message,
-			'attachments', attachments,
-			'isRead', isRead,
-			'createdAt', createdAt,
-			'updatedAt', updatedAt
-			)
-		) AS messages
+	json_object(
+		'id', id,
+		'senderId', senderId,
+		'receiverId', receiverId,
+		'groupId', groupId,
+		'message', message,
+		'attachments', attachments,
+		'isRead', isRead,
+		'createdAt', createdAt,
+		'updatedAt', updatedAt,
+		'sender', json_object(
+		'id', userId,
+		'name', firstName || ' ' || lastName,
+		'nickname', nickname,
+		'profilePicture', profilePicture
+		)
+	)
+	) AS messages
 	FROM (
-	SELECT *
-	FROM Chats
-	WHERE (senderId = ? AND receiverId = ?)
-		OR (senderId = ? AND receiverId = ?)
-	ORDER BY updatedAt DESC
+	SELECT c.*, u.id AS userId, u.firstName, u.lastName, u.nickname, u.profilePicture
+	FROM Chats c
+	LEFT JOIN Users u ON u.id = c.senderId
+	WHERE (c.senderId = ? AND c.receiverId = ?)
+		OR (c.senderId = ? AND c.receiverId = ?)
+	ORDER BY c.updatedAt DESC
 	LIMIT ? OFFSET ?
 	);`
 
