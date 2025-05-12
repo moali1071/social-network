@@ -28,7 +28,7 @@ export function useFetchUserMessages(params: Params, options?: InfiniteQueryOpti
 				chat: params.chatId,
 			},
 		});
-		return response.data.chatsCount;
+		return response.data.messagesCount;
 	};
 
 	const request = async ({ pageParam = 0 }: { pageParam?: number }): Promise<Response> => {

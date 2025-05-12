@@ -1,12 +1,11 @@
 import { ChatBubble } from "./ChatBubble";
 import { Input } from "../ui/input";
+import { InView } from "react-intersection-observer";
 import { Separator } from "@/components/ui/separator";
 import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect } from "react";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import { useFetchUserMessages } from "@/api/endpoints/chats";
-import { useInView } from "react-intersection-observer";
 
 interface ChatViewProps {
 	chatUserId?: number;
@@ -35,14 +34,6 @@ export const ChatView = (props: ChatViewProps) => {
 		limit: 10,
 		offset: 0,
 	});
-
-	const { ref, inView } = useInView();
-
-	useEffect(() => {
-		if (inView && hasNextPage) {
-			fetchNextPage();
-		}
-	}, [inView, fetchNextPage, hasNextPage]);
 
 	if (isLoadingUser || isLoadingMessages) {
 		return (
@@ -78,15 +69,24 @@ export const ChatView = (props: ChatViewProps) => {
 					<div className="overflow-y-auto h-[calc(100vh-140px)] flex flex-col gap-2 p-3">
 						{isSuccess &&
 							messages?.map((message, index) => (
-								<ChatBubble
-									key={message.id}
-									ref={index === messages.length - 1 ? ref : null}
-									currentUserId={currentUser?.id || 0}
-									message={message}
-								/>
+								<ChatBubble key={message.id} currentUserId={currentUser?.id || 0} message={message} />
 							))}
 
-						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
+						{hasNextPage && (
+							<InView
+								onChange={inView => {
+									if (inView) {
+										fetchNextPage();
+									}
+								}}
+							>
+								{({ ref }) => (
+									<div ref={ref} className="flex justify-center">
+										{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
+									</div>
+								)}
+							</InView>
+						)}
 					</div>
 
 					<Input placeholder="Type a message..." />
