@@ -53,10 +53,10 @@ export default function Chats() {
 									<Chat chat={chat} />
 								</div>
 							))}
+
+						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 					</div>
 				)}
-
-				{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 			</div>
 
 			<Separator className="h-full w-[1px] bg-gray-300" orientation="vertical" />
