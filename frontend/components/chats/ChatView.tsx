@@ -1,8 +1,12 @@
+import { ChatBubble } from "./ChatBubble";
+import { Input } from "../ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEffect } from "react";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import { useFetchUserMessages } from "@/api/endpoints/chats";
+import { useInView } from "react-intersection-observer";
 
 interface ChatViewProps {
 	chatUserId?: number;
@@ -53,16 +57,16 @@ export const ChatView = (props: ChatViewProps) => {
 							{user?.nickname && <span className="text-sm text-gray-500">{user?.nickname}</span>}
 						</div>
 					</div>
+
 					<Separator />
 
-					<div>
+					<div className="overflow-y-auto h-[calc(100vh-130px)] flex flex-col gap-2 p-3">
 						{messages?.map(message => (
-							<div key={message.id} className="flex items-center gap-4 p-3">
-								<span>{message.receiverId === currentUser?.id ? "You" : user?.name}</span>
-								<span>{message.message}</span>
-							</div>
+							<ChatBubble key={message.id} currentUserId={currentUser?.id || 0} message={message} />
 						))}
 					</div>
+
+					<Input placeholder="Email" type="email" />
 				</div>
 			) : (
 				<div className="flex justify-center items-center h-screen">

@@ -1,0 +1,29 @@
+import { cn } from "@/lib/utils";
+import { IChat } from "@/api/types";
+import { UserAvatar } from "../common";
+
+interface ChatBubbleProps {
+	message: IChat;
+	currentUserId: number;
+}
+
+export const ChatBubble = (props: ChatBubbleProps) => {
+	const { message, currentUserId } = props;
+
+	return (
+		<div className="flex items-center gap-4">
+			{message.receiverId !== currentUserId && (
+				<UserAvatar containerClassname="mx-0 my-0 w-10 h-10" fallback="User" loading={false} />
+			)}
+
+			<div
+				className={cn(
+					"rounded-lg p-3",
+					message.receiverId === currentUserId ? "ml-auto bg-blue-500" : "mr-auto bg-gray-500",
+				)}
+			>
+				<span className="text-sm text-gray-200">{message.message}</span>
+			</div>
+		</div>
+	);
+};
