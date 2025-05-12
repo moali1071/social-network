@@ -48,7 +48,7 @@ func MessagesHandler(w http.ResponseWriter, r *http.Request) {
 	LEFT JOIN Users u2 ON u2.id = c.receiverId
 	WHERE (c.senderId = ? AND c.receiverId = ?)
 		OR (c.senderId = ? AND c.receiverId = ?)
-	ORDER BY c.updatedAt DESC
+	ORDER BY c.updatedAt ASC
 	LIMIT ? OFFSET ?
 	);`
 
