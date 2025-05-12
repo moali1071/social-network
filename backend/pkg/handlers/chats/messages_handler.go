@@ -26,17 +26,26 @@ func MessagesHandler(w http.ResponseWriter, r *http.Request) {
 		'createdAt', createdAt,
 		'updatedAt', updatedAt,
 		'sender', json_object(
-		'id', userId,
-		'name', firstName || ' ' || lastName,
-		'nickname', nickname,
-		'profilePicture', profilePicture
+		'id', senderId,
+		'name', SFN || ' ' || SLN,
+		'nickname', SNN,
+		'profilePicture', SPP
+		),
+		'receiver', json_object(
+		'id', receiverId,
+		'name', RFN || ' ' || RLN,
+		'nickname', RNN,
+		'profilePicture', RPP
 		)
 	)
 	) AS messages
 	FROM (
-	SELECT c.*, u.id AS userId, u.firstName, u.lastName, u.nickname, u.profilePicture
+	SELECT c.*,
+	u.id AS SID, u.firstName AS SFN, u.lastName AS SLN, u.nickname AS SNN, u.profilePicture AS SPP, 
+	u2.id AS RID, u2.firstName AS RFN, u2.lastName AS RLN, u2.nickname AS RNN, u2.profilePicture AS RPP
 	FROM Chats c
 	LEFT JOIN Users u ON u.id = c.senderId
+	LEFT JOIN Users u2 ON u2.id = c.receiverId
 	WHERE (c.senderId = ? AND c.receiverId = ?)
 		OR (c.senderId = ? AND c.receiverId = ?)
 	ORDER BY c.updatedAt DESC
