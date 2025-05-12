@@ -3,10 +3,8 @@ import { Input } from "../ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect } from "react";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import { useFetchUserMessages } from "@/api/endpoints/chats";
-import { useInView } from "react-intersection-observer";
 
 interface ChatViewProps {
 	chatUserId?: number;
