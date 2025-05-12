@@ -51,6 +51,11 @@ export function useFetchUserMessages(params: Params, options?: InfiniteQueryOpti
 		},
 		queryKey,
 		initialPageParam: 0,
+		getPreviousPageParam: (firstPage, allPages) => {
+			const { totalCount } = firstPage;
+			const prevOffset = (allPages.length - 1) * (params.limit || 10);
+			return totalCount && prevOffset > 0 ? prevOffset : undefined;
+		},
 		getNextPageParam: (lastPage, allPages) => {
 			const { totalCount } = lastPage;
 			const nextOffset = allPages.length * (params.limit || 10);

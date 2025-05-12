@@ -28,6 +28,7 @@ export const ChatView = (props: ChatViewProps) => {
 		hasNextPage,
 		isFetchingNextPage,
 		fetchNextPage,
+		hasPreviousPage,
 	} = useFetchUserMessages({
 		userId: currentUser?.id || 0,
 		chatId: chatUserId || 0,
@@ -44,7 +45,7 @@ export const ChatView = (props: ChatViewProps) => {
 	}
 
 	const user = userData?.user;
-	const messages = messagesData?.pages.flatMap(page => page.messages);
+	const messages = messagesData?.pages.flatMap(page => page.messages).reverse();
 
 	return (
 		<>
@@ -67,8 +68,24 @@ export const ChatView = (props: ChatViewProps) => {
 					<Separator />
 
 					<div className="overflow-y-auto h-[calc(100vh-140px)] flex flex-col gap-2 p-3">
+						{hasPreviousPage && (
+							<InView
+								onChange={inView => {
+									if (inView) {
+										fetchNextPage();
+									}
+								}}
+							>
+								{({ ref }) => (
+									<div ref={ref} className="flex justify-center">
+										{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
+									</div>
+								)}
+							</InView>
+						)}
+
 						{isSuccess &&
-							messages?.map((message, index) => (
+							messages?.map(message => (
 								<ChatBubble key={message.id} currentUserId={currentUser?.id || 0} message={message} />
 							))}
 
