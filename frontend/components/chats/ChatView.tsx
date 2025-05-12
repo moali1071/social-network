@@ -75,7 +75,7 @@ export const ChatView = (props: ChatViewProps) => {
 
 					<Separator />
 
-					<div className="overflow-y-auto h-[calc(100vh-120px)] flex flex-col gap-2 p-3">
+					<div className="overflow-y-auto h-[calc(100vh-140px)] flex flex-col gap-2 p-3">
 						{isSuccess &&
 							messages?.map((message, index) => (
 								<ChatBubble
