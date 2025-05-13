@@ -1,5 +1,5 @@
 import { ChatBubble } from "./ChatBubble";
-import { Input } from "../ui/input";
+import { ChatInput } from "./ChatInput";
 import { InView } from "react-intersection-observer";
 import { Separator } from "@/components/ui/separator";
 import { Spinner, UserAvatar } from "../common";
@@ -76,7 +76,7 @@ export const ChatView = (props: ChatViewProps) => {
 
 					<Separator className="h-[3px]" />
 
-					<div ref={chatContainerRef} className="overflow-y-auto h-[calc(100vh-140px)] flex flex-col gap-2 p-3">
+					<div ref={chatContainerRef} className="overflow-y-auto h-[calc(100vh-100px)] flex flex-col gap-2 p-3">
 						{hasNextPage && (
 							<InView
 								onChange={inView => {
@@ -101,7 +101,14 @@ export const ChatView = (props: ChatViewProps) => {
 							))}
 					</div>
 
-					<Input placeholder="Type a message..." />
+					<ChatInput
+						chatUserId={chatUserId}
+						// onSendMessage={() => {
+						// 	if (chatContainerRef.current) {
+						// 		chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+						// 	}
+						// }}
+					/>
 				</div>
 			) : (
 				<div className="flex justify-center items-center h-screen">

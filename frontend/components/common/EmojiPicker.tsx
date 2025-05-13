@@ -17,7 +17,7 @@ export const EmojiPicker = (props: EmojiPickerProps) => {
 
 	return (
 		<Popover>
-			<PopoverTrigger>
+			<PopoverTrigger asChild>
 				{icon || (
 					<i
 						className={cn(
