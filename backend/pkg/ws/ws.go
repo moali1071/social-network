@@ -19,7 +19,7 @@ var upgrader = websocket.Upgrader{
 
 type Message struct {
 	Type string      `json:"type"`
-	Data interface{} `json:"data"`
+	Data map[string]any `json:"data"`
 }
 
 var (
@@ -104,11 +104,14 @@ func Reader(conn *websocket.Conn) {
 
 		switch msg.Type {
 		case "USER_STATUS":
-			UpdateUserStatus(int(msg.Data.(map[string]interface{})["userId"].(float64)), msg.Data.(map[string]interface{})["online"].(bool))
+			UpdateUserStatus(int(msg.Data["userId"].(float64)), msg.Data["online"].(bool))
 			utils.LogInfo("WS", "Received user status: %v", msg)
 		case "CHAT_MESSAGE_READ":
 			chat_utils.MarkChatMessageRead(msg.Data)
 			utils.LogInfo("WS", "Received chat message read: %v", msg)
+		case "CHAT_MESSAGE":
+			chat_utils.StoreChatMessage(msg.Data)
+			SendWSMessage(msg.Type, msg.Data)
 		default:
 			utils.LogInfo("WS", "Unknown message type: %v", msg)
 		}
@@ -120,16 +123,19 @@ func UpdateUserStatus(userId int, online bool) {
 	data := make(map[string]interface{})
 	data["userId"] = userId
 	data["online"] = online
-	if err := SendMessageToAll("USER_STATUS", data); err != nil {
+	if err := SendWSMessageToAll("USER_STATUS", data); err != nil {
 		utils.LogInfo("WS", "Error sending message: %v", err)
 	}
 }
 
-func SendMessage(msgType string, msgData interface{}, conn *websocket.Conn) error {
+func SendWSMessage(msgType string, msgData map[string]any) error {
 	message := Message{
 		Type: msgType,
 		Data: msgData,
 	}
+	
+	receiverId := int(msgData["receiverId"].(float64))
+	conn := onlineUsersMap[receiverId]
 
 	msg, err := json.Marshal(message)
 	if err != nil {
@@ -138,7 +144,7 @@ func SendMessage(msgType string, msgData interface{}, conn *websocket.Conn) erro
 	return conn.WriteMessage(websocket.TextMessage, msg)
 }
 
-func SendMessageToAll(msgType string, msgData any) error {
+func SendWSMessageToAll(msgType string, msgData map[string]any) error {
 	message := Message{
 		Type: msgType,
 		Data: msgData,

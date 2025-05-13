@@ -103,6 +103,7 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 	function sendWSMessage(data: WebSocketData) {
 		if (webSocket && webSocket.readyState === WebSocket.OPEN) {
 			webSocket.send(JSON.stringify(data));
+			// console.log("ws message sent");
 		} else {
 			console.error("WebSocket is not connected");
 		}

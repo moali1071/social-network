@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useRef } from "react";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import { useFetchUserMessages } from "@/api/endpoints/chats";
+import { useWebSocketContext } from "@/contexts/WebSocketContext";
 
 interface ChatViewProps {
 	chatUserId?: number;
@@ -16,6 +17,8 @@ export const ChatView = (props: ChatViewProps) => {
 	const { chatUserId } = props;
 
 	const { user: currentUser } = useAuth();
+
+	// const { sendWSMessage } = useWebSocketContext();
 
 	const { data: userData, isLoading: isLoadingUser } = useFetchUserBasicInfo(
 		{ id: chatUserId || 0, extraQueryKey: "chat-view" },
@@ -55,6 +58,8 @@ export const ChatView = (props: ChatViewProps) => {
 
 	const user = userData?.user;
 	const messages = messagesData?.pages.flatMap(page => page.messages).reverse();
+
+	// sendWSMessage({ type: "CHAT_MESSAGE", data: { senderId: 12, receiverId: 1, message: "hello there" } });
 
 	return (
 		<>

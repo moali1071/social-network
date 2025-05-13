@@ -5,13 +5,12 @@ import (
 	"social-network/pkg/utils"
 )
 
-func StoreChatMessage(msgData any) {
-	data := msgData.(map[string]any)
-	senderId := int(data["senderId"].(float64))
-	receiverId := int(data["receiverId"].(float64))
-	msg := data["message"].(string)
+func StoreChatMessage(msgData map[string]any) {
+	senderId := int(msgData["senderId"].(float64))
+	receiverId := int(msgData["receiverId"].(float64))
+	msg := msgData["message"].(string)
 
-	groupId, groupIdExists := data["groupId"].(float64)
+	groupId, groupIdExists := msgData["groupId"].(float64)
 
 	var query string
 	var params []any
