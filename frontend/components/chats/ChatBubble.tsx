@@ -23,6 +23,16 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>((props, re
 					message.receiverId === currentUserId ? "ml-auto bg-blue-500" : "mr-auto bg-gray-500",
 				)}
 			>
+				{message.attachments && (
+					<img
+						alt="attachment"
+						className="w-32 h-32 rounded-lg object-cover mb-2"
+						src={message.attachments}
+						onError={e => {
+							(e.target as HTMLImageElement).style.display = "none";
+						}}
+					/>
+				)}
 				<span className="text-sm text-gray-200">{message.message}</span>
 			</div>
 		</div>
