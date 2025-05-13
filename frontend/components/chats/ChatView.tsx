@@ -74,7 +74,7 @@ export const ChatView = (props: ChatViewProps) => {
 						</div>
 					</div>
 
-					<Separator />
+					<Separator className="h-[3px]" />
 
 					<div ref={chatContainerRef} className="overflow-y-auto h-[calc(100vh-140px)] flex flex-col gap-2 p-3">
 						{hasNextPage && (

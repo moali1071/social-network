@@ -31,7 +31,7 @@ export default function Chats() {
 	return (
 		<div className="grid grid-cols-[2fr_auto_2fr] gap-2 h-full">
 			<div>
-				<h1 className="text-2xl pl-3 pb-2">Messages</h1>
+				<h1 className="text-2xl p-5">Messages</h1>
 
 				<Separator className="h-[3px]" />
 
