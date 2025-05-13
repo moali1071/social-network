@@ -4,6 +4,7 @@ import { InView } from "react-intersection-observer";
 import { Separator } from "@/components/ui/separator";
 import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEffect, useRef } from "react";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import { useFetchUserMessages } from "@/api/endpoints/chats";
 
@@ -21,6 +22,8 @@ export const ChatView = (props: ChatViewProps) => {
 		{ enabled: !!chatUserId },
 	);
 
+	const chatContainerRef = useRef<HTMLDivElement>(null);
+
 	const {
 		data: messagesData,
 		isLoading: isLoadingMessages,
@@ -28,13 +31,19 @@ export const ChatView = (props: ChatViewProps) => {
 		hasNextPage,
 		isFetchingNextPage,
 		fetchNextPage,
-		hasPreviousPage,
+		isFetchingPreviousPage,
 	} = useFetchUserMessages({
 		userId: currentUser?.id || 0,
 		chatId: chatUserId || 0,
 		limit: 10,
 		offset: 0,
 	});
+
+	useEffect(() => {
+		if (chatContainerRef.current) {
+			chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+		}
+	}, [messagesData]);
 
 	if (isLoadingUser || isLoadingMessages) {
 		return (
@@ -67,28 +76,7 @@ export const ChatView = (props: ChatViewProps) => {
 
 					<Separator />
 
-					<div className="overflow-y-auto h-[calc(100vh-140px)] flex flex-col gap-2 p-3">
-						{hasPreviousPage && (
-							<InView
-								onChange={inView => {
-									if (inView) {
-										fetchNextPage();
-									}
-								}}
-							>
-								{({ ref }) => (
-									<div ref={ref} className="flex justify-center">
-										{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
-									</div>
-								)}
-							</InView>
-						)}
-
-						{isSuccess &&
-							messages?.map(message => (
-								<ChatBubble key={message.id} currentUserId={currentUser?.id || 0} message={message} />
-							))}
-
+					<div ref={chatContainerRef} className="overflow-y-auto h-[calc(100vh-140px)] flex flex-col gap-2 p-3">
 						{hasNextPage && (
 							<InView
 								onChange={inView => {
@@ -99,11 +87,18 @@ export const ChatView = (props: ChatViewProps) => {
 							>
 								{({ ref }) => (
 									<div ref={ref} className="flex justify-center">
-										{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
+										{isFetchingPreviousPage && <Spinner className="w-6 h-6 mx-auto" />}
 									</div>
 								)}
 							</InView>
 						)}
+
+						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
+
+						{isSuccess &&
+							messages?.map(message => (
+								<ChatBubble key={message.id} currentUserId={currentUser?.id || 0} message={message} />
+							))}
 					</div>
 
 					<Input placeholder="Type a message..." />
