@@ -4,14 +4,18 @@ import { Textarea } from "../ui/textarea";
 import { toast } from "sonner";
 import { useRef, useState } from "react";
 import { useUpload } from "@/api/endpoints/uploads";
+import { useWebSocketContext } from "@/contexts/WebSocketContext";
 
 interface ChatInputProps {
+	userId?: number;
 	chatUserId?: number;
 	onSendMessage?: () => void;
 }
 
 export const ChatInput = (props: ChatInputProps) => {
-	const { chatUserId, onSendMessage } = props;
+	const { userId, chatUserId, onSendMessage } = props;
+
+	const { sendWSMessage } = useWebSocketContext();
 
 	const [message, setMessage] = useState("");
 	const [cursorPosition, setCursorPosition] = useState(0);
@@ -90,6 +94,13 @@ export const ChatInput = (props: ChatInputProps) => {
 					<button
 						className="fa-solid fa-paper-plane text-gray-500 absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer hover:text-gray-700"
 						type="button"
+						onClick={() => {
+							sendWSMessage({
+								type: "CHAT_MESSAGE",
+								data: { senderId: userId, receiverId: chatUserId, message: message },
+							});
+							setMessage("");
+						}}
 					/>
 				) : !image && !isUploading ? (
 					<>

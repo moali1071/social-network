@@ -7,7 +7,6 @@ import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
-import { useWebSocketContext } from "@/contexts/WebSocketContext";
 import dayjs from "dayjs";
 
 interface ChatViewProps {
@@ -18,8 +17,6 @@ export const ChatView = (props: ChatViewProps) => {
 	const { chatUserId } = props;
 
 	const { user: currentUser } = useAuth();
-
-	// const { sendWSMessage } = useWebSocketContext();
 
 	const { data: userData, isLoading: isLoadingUser } = useFetchUserBasicInfo(
 		{ id: chatUserId || 0, extraQueryKey: "chat-view" },
@@ -116,8 +113,6 @@ export const ChatView = (props: ChatViewProps) => {
 		);
 	}
 
-	// sendWSMessage({ type: "CHAT_MESSAGE", data: { senderId: 12, receiverId: 1, message: "hello there" } });
-
 	return (
 		<>
 			{chatUserId ? (
@@ -161,6 +156,7 @@ export const ChatView = (props: ChatViewProps) => {
 						// 		chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
 						// 	}
 						// }}
+						userId={currentUser?.id}
 					/>
 				</div>
 			) : (

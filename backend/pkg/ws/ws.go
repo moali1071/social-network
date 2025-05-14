@@ -111,7 +111,10 @@ func Reader(conn *websocket.Conn) {
 			utils.LogInfo("WS", "Received chat message read: %v", msg)
 		case "CHAT_MESSAGE":
 			chat_utils.StoreChatMessage(msg.Data)
-			SendWSMessage(msg.Type, msg.Data)
+			err := SendWSMessage(msg.Type, msg.Data)
+			if err != nil {
+				utils.LogInfo("WS", "Error sending message: %v", err)
+			}
 		default:
 			utils.LogInfo("WS", "Unknown message type: %v", msg)
 		}
@@ -133,15 +136,19 @@ func SendWSMessage(msgType string, msgData map[string]any) error {
 		Type: msgType,
 		Data: msgData,
 	}
-	
+
 	receiverId := int(msgData["receiverId"].(float64))
-	conn := onlineUsersMap[receiverId]
+	receiverConn := onlineUsersMap[receiverId]
+	if receiverConn == nil {
+		return nil
+	}
 
 	msg, err := json.Marshal(message)
 	if err != nil {
 		return err
 	}
-	return conn.WriteMessage(websocket.TextMessage, msg)
+
+	return receiverConn.WriteMessage(websocket.TextMessage, msg)
 }
 
 func SendWSMessageToAll(msgType string, msgData map[string]any) error {

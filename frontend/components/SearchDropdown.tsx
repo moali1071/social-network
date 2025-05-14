@@ -83,7 +83,7 @@ export const SearchUserDropdown = () => {
 										key={user.id}
 										ref={index === (searchData.pages.flatMap(page => page.users).length || 0) - 3 ? ref : null}
 										className="flex items-center gap-2 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md cursor-pointer"
-										onClick={() => router.push(`/users/${user.nickname}`)}
+										onClick={() => router.push(`/${user.nickname}`)}
 									>
 										<UserAvatar
 											containerClassname="w-8 h-8 mx-0 my-0"
