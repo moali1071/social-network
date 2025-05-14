@@ -2,6 +2,7 @@ import { Chat } from "@/api/endpoints/chats";
 import { cn } from "@/lib/utils";
 import { forwardRef } from "react";
 import { UserAvatar } from "../common";
+import dayjs from "dayjs";
 
 interface ChatBubbleProps {
 	message: Chat;
@@ -12,37 +13,43 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>((props, re
 	const { message, currentUserId } = props;
 
 	return (
-		<div className="flex items-center gap-4">
-			{message.senderId !== currentUserId && (
-				<UserAvatar
-					containerClassname="mx-0 my-0 w-10 h-10"
-					fallback={message.sender.name}
-					src={message.sender.profilePicture}
-				/>
-			)}
-
-			<div
-				className={cn(
-					"rounded-lg p-3",
-					message.senderId === currentUserId ? "ml-auto bg-blue-500" : "mr-auto bg-gray-500",
-				)}
-			>
-				{message.attachments && (
-					<img
-						alt="attachment"
-						className="w-32 h-32 rounded-lg object-cover mb-2 cursor-pointer"
-						src={message.attachments}
-						onClick={() => {
-							window.open("https://i.ibb.co/6v1BW8t/TETRIS-01-13-2025-12-29-PM.png", "_blank");
-						}}
-						onError={e => {
-							(e.target as HTMLImageElement).style.display = "none";
-						}}
+		<>
+			<div className="flex items-center gap-4">
+				{message.senderId !== currentUserId && (
+					<UserAvatar
+						containerClassname="mx-0 my-0 w-10 h-10"
+						fallback={message.sender.name}
+						src={message.sender.profilePicture}
 					/>
 				)}
 
-				<span className="text-sm text-gray-200">{message.message}</span>
+				<div
+					className={cn(
+						"rounded-lg p-3",
+						message.senderId === currentUserId ? "ml-auto bg-blue-500" : "mr-auto bg-gray-500",
+					)}
+				>
+					{message.attachments && (
+						<img
+							alt="attachment"
+							className="w-32 h-32 rounded-lg object-cover mb-2 cursor-pointer"
+							src={message.attachments}
+							onClick={() => {
+								window.open("https://i.ibb.co/6v1BW8t/TETRIS-01-13-2025-12-29-PM.png", "_blank");
+							}}
+							onError={e => {
+								(e.target as HTMLImageElement).style.display = "none";
+							}}
+						/>
+					)}
+
+					<span className="text-sm text-gray-200">{message.message}</span>
+				</div>
 			</div>
-		</div>
+
+			<span className={cn("text-xs text-gray-400", message.senderId === currentUserId ? "ml-auto" : "mr-auto")}>
+				{dayjs(message.createdAt).format("hh:mm A")}
+			</span>
+		</>
 	);
 });

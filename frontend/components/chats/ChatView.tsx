@@ -1,3 +1,4 @@
+import { Chat, useFetchUserMessages } from "@/api/endpoints/chats";
 import { ChatBubble } from "./ChatBubble";
 import { ChatInput } from "./ChatInput";
 import { Separator } from "@/components/ui/separator";
@@ -5,8 +6,8 @@ import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useRef, useState } from "react";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
-import { useFetchUserMessages } from "@/api/endpoints/chats";
 import { useWebSocketContext } from "@/contexts/WebSocketContext";
+import dayjs from "dayjs";
 
 interface ChatViewProps {
 	chatUserId?: number;
@@ -91,7 +92,23 @@ export const ChatView = (props: ChatViewProps) => {
 	}
 
 	const user = userData?.user;
-	const messages = messagesData?.pages.flatMap(page => page.messages).reverse();
+	// group messages by date
+	const messages = messagesData?.pages
+		.flatMap(page => page.messages)
+		.reverse()
+		.reduce(
+			(acc, message) => {
+				const date = dayjs(message.createdAt).format("YYYY-MM-DD");
+				const existingDateGroup = acc.find(group => group.date === date);
+				if (existingDateGroup) {
+					existingDateGroup.messages.push(message);
+				} else {
+					acc.push({ date, messages: [message] });
+				}
+				return acc;
+			},
+			[] as Array<{ date: string; messages: Chat[] }>,
+		);
 
 	// sendWSMessage({ type: "CHAT_MESSAGE", data: { senderId: 12, receiverId: 1, message: "hello there" } });
 
@@ -119,8 +136,19 @@ export const ChatView = (props: ChatViewProps) => {
 						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 
 						{isSuccess &&
-							messages?.map(message => (
-								<ChatBubble key={message.id} currentUserId={currentUser?.id || 0} message={message} />
+							Object.values(messages || []).map((messageGroup, index) => (
+								<div key={index} className="flex flex-col gap-2">
+									<span className="text-gray-500 text-sm text-center">
+										{dayjs(messageGroup.date).isSame(dayjs(), "day")
+											? "Today"
+											: dayjs(messageGroup.date).isSame(dayjs().subtract(1, "day"), "day")
+												? "Yesterday"
+												: dayjs(messageGroup.date).format("DD MMM YYYY")}
+									</span>
+									{messageGroup.messages.map(message => (
+										<ChatBubble key={message.id} currentUserId={currentUser?.id || 0} message={message} />
+									))}
+								</div>
 							))}
 					</div>
 
