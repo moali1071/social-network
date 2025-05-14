@@ -25,6 +25,7 @@ export const ChatView = (props: ChatViewProps) => {
 	);
 
 	const chatContainerRef = useRef<HTMLDivElement>(null);
+	const prevScrollHeightRef = useRef<number>(0);
 
 	const {
 		data: messagesData,
@@ -62,8 +63,6 @@ export const ChatView = (props: ChatViewProps) => {
 			}
 		};
 	}, [isFetchingPreviousPage, hasNextPage]);
-
-	const prevScrollHeightRef = useRef<number>(0);
 
 	useEffect(() => {
 		if (isFetchingNextPage && chatContainerRef.current) {
