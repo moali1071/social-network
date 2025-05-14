@@ -1,4 +1,4 @@
-import { IChat, InfiniteQueryOptions } from "@/api/types";
+import { IChat, InfiniteQueryOptions, IUser } from "@/api/types";
 import { useAxios } from "@/api/hooks/useAxios";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
@@ -9,9 +9,14 @@ interface Params {
 	offset?: number;
 }
 
+export interface Chat extends IChat {
+	receiver: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
+	sender: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
+}
+
 interface Response {
 	pages: Array<{
-		messages: IChat[];
+		messages: Chat[];
 	}>;
 	pageParams: number[];
 	totalCount: number;

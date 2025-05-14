@@ -1,10 +1,10 @@
+import { Chat } from "@/api/endpoints/chats";
 import { cn } from "@/lib/utils";
 import { forwardRef } from "react";
-import { IChat } from "@/api/types";
 import { UserAvatar } from "../common";
 
 interface ChatBubbleProps {
-	message: IChat;
+	message: Chat;
 	currentUserId: number;
 }
 
@@ -13,14 +13,18 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>((props, re
 
 	return (
 		<div className="flex items-center gap-4">
-			{message.receiverId !== currentUserId && (
-				<UserAvatar containerClassname="mx-0 my-0 w-10 h-10" fallback="User" loading={false} />
+			{message.senderId !== currentUserId && (
+				<UserAvatar
+					containerClassname="mx-0 my-0 w-10 h-10"
+					fallback={message.sender.name}
+					src={message.sender.profilePicture}
+				/>
 			)}
 
 			<div
 				className={cn(
 					"rounded-lg p-3",
-					message.receiverId === currentUserId ? "ml-auto bg-blue-500" : "mr-auto bg-gray-500",
+					message.senderId === currentUserId ? "ml-auto bg-blue-500" : "mr-auto bg-gray-500",
 				)}
 			>
 				{message.attachments && (
