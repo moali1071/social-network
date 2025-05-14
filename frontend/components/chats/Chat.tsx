@@ -28,7 +28,6 @@ export const Chat = ({ chat }: Props) => {
 				</div>
 			</CardHeader>
 			<CardDescription className="relative bottom-[18px] p-0 ml-[3.6rem] max-w-full">{chat.message}</CardDescription>
-			<Separator />
 		</div>
 	);
 };

@@ -1,10 +1,11 @@
 import { Chat, useFetchUserMessages } from "@/api/endpoints/chats";
 import { ChatBubble } from "./ChatBubble";
 import { ChatInput } from "./ChatInput";
+import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import { useWebSocketContext } from "@/contexts/WebSocketContext";
 import dayjs from "dayjs";
@@ -83,6 +84,30 @@ export const ChatView = (props: ChatViewProps) => {
 		}
 	}, [messagesData, isFetchingNextPage]);
 
+	const user = userData?.user;
+	const messages = useMemo(() => {
+		return messagesData?.pages
+			.flatMap(page => page.messages)
+			.reverse()
+			.reduce(
+				(acc, message) => {
+					const date = dayjs(message.createdAt).isSame(dayjs(), "day")
+						? "Today"
+						: dayjs(message.createdAt).isSame(dayjs().subtract(1, "day"), "day")
+							? "Yesterday"
+							: dayjs(message.createdAt).format("DD MMM YYYY");
+					const existingDateGroup = acc.find(group => group.date === date);
+					if (existingDateGroup) {
+						existingDateGroup.messages.push(message);
+					} else {
+						acc.push({ date, messages: [message] });
+					}
+					return acc;
+				},
+				[] as Array<{ date: string; messages: Chat[] }>,
+			);
+	}, [messagesData]);
+
 	if (isLoadingUser || isLoadingMessages) {
 		return (
 			<div className="flex justify-center items-center h-screen">
@@ -90,25 +115,6 @@ export const ChatView = (props: ChatViewProps) => {
 			</div>
 		);
 	}
-
-	const user = userData?.user;
-	// group messages by date
-	const messages = messagesData?.pages
-		.flatMap(page => page.messages)
-		.reverse()
-		.reduce(
-			(acc, message) => {
-				const date = dayjs(message.createdAt).format("YYYY-MM-DD");
-				const existingDateGroup = acc.find(group => group.date === date);
-				if (existingDateGroup) {
-					existingDateGroup.messages.push(message);
-				} else {
-					acc.push({ date, messages: [message] });
-				}
-				return acc;
-			},
-			[] as Array<{ date: string; messages: Chat[] }>,
-		);
 
 	// sendWSMessage({ type: "CHAT_MESSAGE", data: { senderId: 12, receiverId: 1, message: "hello there" } });
 
@@ -132,18 +138,14 @@ export const ChatView = (props: ChatViewProps) => {
 
 					<Separator className="h-[3px]" />
 
-					<div ref={chatContainerRef} className="overflow-y-auto h-[calc(100vh-100px)] flex flex-col flex-1 gap-2 p-3">
+					<div ref={chatContainerRef} className="overflow-y-auto h-[calc(100vh-150px)] flex flex-col flex-1 gap-2 p-3">
 						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 
 						{isSuccess &&
 							Object.values(messages || []).map((messageGroup, index) => (
 								<div key={index} className="flex flex-col gap-2">
-									<span className="text-gray-500 text-sm text-center">
-										{dayjs(messageGroup.date).isSame(dayjs(), "day")
-											? "Today"
-											: dayjs(messageGroup.date).isSame(dayjs().subtract(1, "day"), "day")
-												? "Yesterday"
-												: dayjs(messageGroup.date).format("DD MMM YYYY")}
+									<span className={cn("text-gray-500 text-sm text-center mb-5", index !== 0 && "mt-5")}>
+										{messageGroup.date}
 									</span>
 									{messageGroup.messages.map(message => (
 										<ChatBubble key={message.id} currentUserId={currentUser?.id || 0} message={message} />

@@ -21,6 +21,14 @@ export default function Chats() {
 	});
 
 	useEffect(() => {
+		document.body.style.overflowY = "hidden";
+
+		return () => {
+			document.body.style.overflowY = "initial";
+		};
+	}, []);
+
+	useEffect(() => {
 		if (inView && hasNextPage) {
 			fetchNextPage();
 		}
@@ -42,7 +50,7 @@ export default function Chats() {
 						))}
 					</>
 				) : (
-					<div className="overflow-y-auto h-[calc(100vh-50px)]">
+					<div className="overflow-y-auto h-[calc(100vh-100px)]">
 						{isSuccess &&
 							chats?.map((chat, index) => (
 								<div
@@ -51,6 +59,8 @@ export default function Chats() {
 									onClick={() => setChatUserId(chat.user.id)}
 								>
 									<Chat chat={chat} />
+
+									{index !== (chats.length || 0) - 1 && <Separator />}
 								</div>
 							))}
 
