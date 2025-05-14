@@ -37,7 +37,7 @@ export const ChatView = (props: ChatViewProps) => {
 	} = useFetchUserMessages({
 		userId: currentUser?.id || 0,
 		chatId: chatUserId || 0,
-		limit: 10,
+		limit: 20,
 		offset: 0,
 	});
 
@@ -96,10 +96,7 @@ export const ChatView = (props: ChatViewProps) => {
 
 					<Separator className="h-[3px]" />
 
-					<div
-						ref={chatContainerRef}
-						className="overflow-y-scroll h-[calc(100vh-100px)] flex flex-col flex-1 gap-2 p-3"
-					>
+					<div ref={chatContainerRef} className="overflow-y-auto h-[calc(100vh-100px)] flex flex-col flex-1 gap-2 p-3">
 						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 
 						{isSuccess &&
