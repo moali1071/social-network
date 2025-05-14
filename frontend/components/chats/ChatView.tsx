@@ -63,6 +63,26 @@ export const ChatView = (props: ChatViewProps) => {
 		};
 	}, [isFetchingPreviousPage, hasNextPage]);
 
+	const prevScrollHeightRef = useRef<number>(0);
+
+	useEffect(() => {
+		if (isFetchingNextPage && chatContainerRef.current) {
+			prevScrollHeightRef.current = chatContainerRef.current.scrollHeight;
+		}
+	}, [isFetchingNextPage]);
+
+	useEffect(() => {
+		if (!isFetchingNextPage && chatContainerRef.current) {
+			if (prevScrollHeightRef.current) {
+				const chatContainer = chatContainerRef.current;
+				chatContainer.scrollTop = chatContainer.scrollHeight - prevScrollHeightRef.current + chatContainer.scrollTop;
+				prevScrollHeightRef.current = 0;
+			} else {
+				chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+			}
+		}
+	}, [messagesData, isFetchingNextPage]);
+
 	if (isLoadingUser || isLoadingMessages) {
 		return (
 			<div className="flex justify-center items-center h-screen">
