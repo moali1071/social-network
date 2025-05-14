@@ -1,10 +1,9 @@
 import { ChatBubble } from "./ChatBubble";
 import { ChatInput } from "./ChatInput";
-import { InView } from "react-intersection-observer";
 import { Separator } from "@/components/ui/separator";
 import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import { useFetchUserMessages } from "@/api/endpoints/chats";
 import { useWebSocketContext } from "@/contexts/WebSocketContext";
@@ -42,11 +41,27 @@ export const ChatView = (props: ChatViewProps) => {
 		offset: 0,
 	});
 
-	useEffect(() => {
-		if (chatContainerRef.current) {
-			chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+	const handleScroll = () => {
+		if (!chatContainerRef.current || isFetchingPreviousPage || !hasNextPage) return;
+
+		if (chatContainerRef.current.scrollTop === 0) {
+			fetchNextPage();
 		}
-	}, [messagesData]);
+	};
+
+	useEffect(() => {
+		const chatContainer = chatContainerRef.current;
+
+		if (chatContainer) {
+			chatContainer.addEventListener("scroll", handleScroll);
+		}
+
+		return () => {
+			if (chatContainer) {
+				chatContainer.removeEventListener("scroll", handleScroll);
+			}
+		};
+	}, [isFetchingPreviousPage, hasNextPage]);
 
 	if (isLoadingUser || isLoadingMessages) {
 		return (
@@ -81,23 +96,10 @@ export const ChatView = (props: ChatViewProps) => {
 
 					<Separator className="h-[3px]" />
 
-					<div ref={chatContainerRef} className="overflow-y-auto h-[calc(100vh-100px)] flex flex-col gap-2 p-3">
-						{hasNextPage && (
-							<InView
-								onChange={inView => {
-									if (inView) {
-										fetchNextPage();
-									}
-								}}
-							>
-								{({ ref }) => (
-									<div ref={ref} className="flex justify-center">
-										{isFetchingPreviousPage && <Spinner className="w-6 h-6 mx-auto" />}
-									</div>
-								)}
-							</InView>
-						)}
-
+					<div
+						ref={chatContainerRef}
+						className="overflow-y-scroll h-[calc(100vh-100px)] flex flex-col flex-1 gap-2 p-3"
+					>
 						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 
 						{isSuccess &&
