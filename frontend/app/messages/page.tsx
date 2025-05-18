@@ -71,7 +71,7 @@ export default function Chats() {
 
 			<Separator className="h-full w-[1px] bg-gray-300" orientation="vertical" />
 
-			<ChatView chatUserId={chatUserId} />
+			<ChatView chatUserId={chatUserId} setChatUserId={setChatUserId} />
 		</div>
 	);
 }

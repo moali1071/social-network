@@ -51,7 +51,6 @@ func ChatUsersListHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
-
 	var chatUsers string
 	err = stmt.QueryRow(userId, userId, search, search, limit, offset).Scan(&chatUsers)
 	if err != nil || chatUsers == "" {

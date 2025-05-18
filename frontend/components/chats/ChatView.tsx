@@ -2,19 +2,21 @@ import { Chat, useFetchUserMessages } from "@/api/endpoints/chats";
 import { ChatBubble } from "./ChatBubble";
 import { ChatInput } from "./ChatInput";
 import { cn } from "@/lib/utils";
+import { Dispatch, SetStateAction, useEffect, useMemo, useRef } from "react";
+import { NewChatDialog } from "./NewChatDialog";
 import { Separator } from "@/components/ui/separator";
 import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect, useMemo, useRef } from "react";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import dayjs from "dayjs";
 
 interface ChatViewProps {
 	chatUserId?: number;
+	setChatUserId: Dispatch<SetStateAction<number | undefined>>;
 }
 
 export const ChatView = (props: ChatViewProps) => {
-	const { chatUserId } = props;
+	const { chatUserId, setChatUserId } = props;
 
 	const { user: currentUser } = useAuth();
 
@@ -160,8 +162,13 @@ export const ChatView = (props: ChatViewProps) => {
 					/>
 				</div>
 			) : (
-				<div className="flex justify-center items-center h-screen">
-					<p className="text-gray-500">Select a user to chat with</p>
+				<div className="flex flex-col justify-center gap-4 items-center h-screen">
+					<div className="flex flex-col items-center gap-2">
+						<i className="fa-solid fa-comment-dots text-6xl" />
+						<p>Select a user to chat with.</p>
+					</div>
+
+					<NewChatDialog setChatUserId={setChatUserId} />
 				</div>
 			)}
 		</>
