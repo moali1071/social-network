@@ -142,31 +142,38 @@ export const ChatView = (props: ChatViewProps) => {
 
 					<Separator className="h-[3px]" />
 
-					<div ref={chatContainerRef} className="overflow-y-auto h-[calc(100vh-150px)] flex flex-col flex-1 gap-2 p-3">
-						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
+					<div className="relative">
+						<div
+							ref={chatContainerRef}
+							className="overflow-y-auto h-[calc(100vh-110px)] flex flex-col flex-1 gap-2 p-3"
+						>
+							{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 
-						{isSuccess &&
-							Object.values(messages || []).map((messageGroup, index) => (
-								<div key={index} className="flex flex-col gap-2">
-									<span className={cn("text-gray-500 text-sm text-center mb-5", index !== 0 && "mt-5")}>
-										{messageGroup.date}
-									</span>
-									{messageGroup.messages.map(message => (
-										<ChatBubble key={message.id} currentUserId={currentUser?.id || 0} message={message} />
-									))}
-								</div>
-							))}
+							{isSuccess &&
+								Object.values(messages || []).map((messageGroup, index) => (
+									<div key={index} className="flex flex-col gap-2">
+										<span className={cn("text-gray-500 text-sm text-center mb-5", index !== 0 && "mt-5")}>
+											{messageGroup.date}
+										</span>
+										{messageGroup.messages.map(message => (
+											<ChatBubble key={message.id} currentUserId={currentUser?.id || 0} message={message} />
+										))}
+									</div>
+								))}
+						</div>
+
+						<div className="absolute bottom-0 left-0 right-0">
+							<ChatInput
+								chatUserId={chatUserId}
+								// onSendMessage={() => {
+								// 	if (chatContainerRef.current) {
+								// 		chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+								// 	}
+								// }}
+								userId={currentUser?.id}
+							/>
+						</div>
 					</div>
-
-					<ChatInput
-						chatUserId={chatUserId}
-						// onSendMessage={() => {
-						// 	if (chatContainerRef.current) {
-						// 		chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
-						// 	}
-						// }}
-						userId={currentUser?.id}
-					/>
 				</div>
 			) : (
 				<div className="flex flex-col justify-center gap-4 items-center h-screen">
