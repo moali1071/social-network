@@ -2,6 +2,7 @@ import { EmojiPicker } from "../common";
 import { Skeleton } from "../ui/skeleton";
 import { Textarea } from "../ui/textarea";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useUpload } from "@/api/endpoints/uploads";
 import { useWebSocketContext } from "@/contexts/WebSocketContext";
@@ -16,6 +17,8 @@ export const ChatInput = (props: ChatInputProps) => {
 	const { userId, chatUserId, onSendMessage } = props;
 
 	const { sendWSMessage } = useWebSocketContext();
+
+	const queryClient = useQueryClient();
 
 	const [message, setMessage] = useState("");
 	const [cursorPosition, setCursorPosition] = useState(0);
@@ -100,6 +103,9 @@ export const ChatInput = (props: ChatInputProps) => {
 								data: { senderId: userId, receiverId: chatUserId, message: message },
 							});
 							setMessage("");
+							queryClient.invalidateQueries({
+								queryKey: ["chats", "user-messages", userId, chatUserId],
+							});
 						}}
 					/>
 				) : !image && !isUploading ? (

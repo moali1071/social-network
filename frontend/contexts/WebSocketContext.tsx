@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthContext";
+import { useQueryClient } from "@tanstack/react-query";
 
 export interface WebSocketData {
 	type: string;
@@ -33,6 +34,8 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 	const [webSocket, setWebSocket] = useState<WebSocket>();
 
 	const isLoggedInRef = useRef(isLoggedIn);
+
+	const queryClient = useQueryClient();
 
 	useEffect(() => {
 		isLoggedInRef.current = isLoggedIn;
@@ -86,6 +89,12 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 		webSocket.onmessage = event => {
 			const data = JSON.parse(event.data);
 			console.log("WebSocket message", data);
+			switch (data.type) {
+				case "CHAT_MESSAGE":
+					queryClient.invalidateQueries({
+						queryKey: ["chats", "user-messages", data.data.receiverId, data.data.senderId],
+					});
+			}
 		};
 
 		return () => {
@@ -103,7 +112,6 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 	function sendWSMessage(data: WebSocketData) {
 		if (webSocket && webSocket.readyState === WebSocket.OPEN) {
 			webSocket.send(JSON.stringify(data));
-			// console.log("ws message sent");
 		} else {
 			console.error("WebSocket is not connected");
 		}
