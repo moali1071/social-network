@@ -1,6 +1,5 @@
 import { CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { IChat, IUser } from "@/api/types";
-import { Separator } from "../ui/separator";
 import { UserAvatar } from "../common";
 
 interface Props {
