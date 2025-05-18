@@ -1,6 +1,7 @@
 "use client";
 
 import { Chat, ChatSkeleton, ChatView } from "@/components/chats";
+import { NewChatDialog } from "@/components/chats/NewChatDialog";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/common";
 import { useAuth } from "@/contexts/AuthContext";
@@ -39,9 +40,19 @@ export default function Chats() {
 	return (
 		<div className="grid grid-cols-[2fr_auto_2fr] gap-2 h-full">
 			<div>
-				<h1 className="text-2xl p-5">Messages</h1>
+				<div>
+					<div className="flex items-center justify-between">
+						<h1 className="text-2xl p-5">Messages</h1>
 
-				<Separator className="h-[3px]" />
+						<NewChatDialog
+							buttonContent={<i className="fa-solid fa-pen-to-square fa-xl"></i>}
+							buttonProps={{ variant: "ghost", size: "icon" }}
+							setChatUserId={setChatUserId}
+						/>
+					</div>
+
+					<Separator className="h-[3px]" />
+				</div>
 
 				{isLoading ? (
 					<>

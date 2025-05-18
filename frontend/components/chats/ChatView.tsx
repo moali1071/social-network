@@ -107,6 +107,11 @@ export const ChatView = (props: ChatViewProps) => {
 			);
 	}, [messagesData]);
 
+	const isCurrentUser = useMemo(() => {
+		if (!user || !currentUser) return false;
+		return user.id === currentUser.id;
+	}, [user, currentUser]);
+
 	if (isLoadingUser || isLoadingMessages) {
 		return (
 			<div className="flex justify-center items-center h-screen">
@@ -128,7 +133,9 @@ export const ChatView = (props: ChatViewProps) => {
 						/>
 
 						<div className="flex flex-col">
-							<span className="text-lg font-semibold">{user?.name}</span>
+							<span className="text-lg font-semibold">
+								{user?.name} {isCurrentUser && "(You)"}
+							</span>
 							{user?.nickname && <span className="text-sm text-gray-500">{user?.nickname}</span>}
 						</div>
 					</div>

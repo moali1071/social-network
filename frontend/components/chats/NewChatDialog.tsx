@@ -10,16 +10,17 @@ import { useFetchChatUsers } from "@/api/endpoints/chats";
 import { useInView } from "react-intersection-observer";
 
 interface NewChatDialogProps {
-	buttonStyle?: ButtonProps;
+	buttonProps?: ButtonProps;
+	buttonContent?: React.ReactNode;
 	setChatUserId: Dispatch<SetStateAction<number | undefined>>;
 }
 
 export const NewChatDialog = (props: NewChatDialogProps) => {
-	const { buttonStyle, setChatUserId } = props;
+	const { buttonProps, setChatUserId, buttonContent } = props;
 
 	const { user } = useAuth();
 
-	// const [open, setOpen] = useState(false);
+	const [open, setOpen] = useState(false);
 	const [search, setSearch] = useState("");
 
 	const debouncedSearch = useDebouncedCallback(q => {
@@ -46,10 +47,10 @@ export const NewChatDialog = (props: NewChatDialogProps) => {
 	}, [search]);
 
 	return (
-		<Dialog>
+		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>
-				<Button variant="blue" {...buttonStyle}>
-					Start a Chat
+				<Button variant="blue" {...buttonProps}>
+					{buttonContent || "Start a Chat"}
 				</Button>
 			</DialogTrigger>
 			<DialogContent className="p-0">
@@ -85,7 +86,10 @@ export const NewChatDialog = (props: NewChatDialogProps) => {
 									key={user.id}
 									ref={index === (data.pages.flatMap(page => page.chatUsers).length || 0) - 5 ? ref : null}
 									className="flex items-center gap-4 p-[8px] px-4 hover:bg-gray-100 transition-colors duration-200 dark:hover:bg-gray-700 cursor-pointer"
-									onClick={() => setChatUserId(user.id)}
+									onClick={() => {
+										setChatUserId(user.id);
+										setOpen(false);
+									}}
 								>
 									<UserAvatar containerClassname="w-10 h-10 mx-0 my-0" fallback={user.name} src={user.profilePicture} />
 									<span>{user.name}</span>
