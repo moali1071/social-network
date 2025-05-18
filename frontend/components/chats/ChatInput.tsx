@@ -103,9 +103,10 @@ export const ChatInput = (props: ChatInputProps) => {
 								data: { senderId: userId, receiverId: chatUserId, message: message },
 							});
 							setMessage("");
-							queryClient.invalidateQueries({
+							queryClient.refetchQueries({
 								queryKey: ["chats", "user-messages", userId, chatUserId],
 							});
+							queryClient.invalidateQueries({ queryKey: ["chats", userId] });
 						}}
 					/>
 				) : !image && !isUploading ? (

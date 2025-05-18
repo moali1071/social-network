@@ -91,9 +91,10 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 			console.log("WebSocket message", data);
 			switch (data.type) {
 				case "CHAT_MESSAGE":
-					queryClient.invalidateQueries({
+					queryClient.refetchQueries({
 						queryKey: ["chats", "user-messages", data.data.receiverId, data.data.senderId],
 					});
+					queryClient.invalidateQueries({ queryKey: ["chats", user?.id] });
 			}
 		};
 
