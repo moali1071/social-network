@@ -76,6 +76,10 @@ func EventsHandler(w http.ResponseWriter, r *http.Request) {
 		events = append(events, json.RawMessage(eventJson))
 	}
 
+	if events == nil {
+		events = []json.RawMessage{}
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"events": events,

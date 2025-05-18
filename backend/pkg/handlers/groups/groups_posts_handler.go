@@ -95,6 +95,10 @@ func GroupsPostsHandler(w http.ResponseWriter, r *http.Request) {
 		posts = append(posts, json.RawMessage(postJson))
 	}
 
+	if posts == nil {
+		posts = []json.RawMessage{}
+	}
+
 	// Respond with JSON array
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
