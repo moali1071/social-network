@@ -17,7 +17,7 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>((props, re
 			<div className="flex items-center gap-4">
 				{message.senderId !== currentUserId && (
 					<UserAvatar
-						containerClassname="mx-0 my-0 w-10 h-10"
+						containerClassname="mx-0 my-0 w-10 h-10 min-w-10 min-h-10"
 						fallback={message.sender.name}
 						src={message.sender.profilePicture}
 					/>
