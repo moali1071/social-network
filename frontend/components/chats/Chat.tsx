@@ -27,7 +27,9 @@ export const Chat = ({ chat }: Props) => {
 					<CardDescription className="text-xs">{chat.createdAt}</CardDescription>
 				</div>
 			</CardHeader>
-			<CardDescription className="relative bottom-[18px] p-0 ml-[3.6rem] max-w-full">{chat.message}</CardDescription>
+			<CardDescription className="relative bottom-[18px] p-0 ml-[3.6rem] max-w-full">
+				{chat.message.length > 50 ? `${chat.message.slice(0, 50)}...` : chat.message}
+			</CardDescription>
 		</div>
 	);
 };

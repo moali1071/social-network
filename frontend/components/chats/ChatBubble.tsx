@@ -43,7 +43,7 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>((props, re
 						/>
 					)}
 
-					<span className="text-sm text-gray-200">{message.message}</span>
+					<span className="text-sm text-gray-200 break-words break-all whitespace-pre-line">{message.message}</span>
 				</div>
 			</div>
 
