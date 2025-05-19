@@ -67,7 +67,9 @@ export const NewChatDialog = (props: NewChatDialogProps) => {
 				</div>
 				<div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto">
 					{!isLoading && data?.pages.flatMap(page => page.chatUsers).length === 0 ? (
-						<span className="text-gray-500">No user found.</span>
+						<div className="px-4 pb-4 max-h-[300px] min-h-[300px] flex items-center justify-center">
+							<span className="text-gray-500">No user found.</span>
+						</div>
 					) : isLoading ? (
 						<>
 							{[...Array(10)].map((_, index) => (
