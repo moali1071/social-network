@@ -1,9 +1,10 @@
 "use client";
 
+import { CreateGroupDialog } from "@/components/groups";
 import { Spinner } from "@/components/common";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useFetchGroups } from "@/api/endpoints/groups/useFetchGroups";
 import { useInView } from "react-intersection-observer";
 import GroupCard from "@/components/groups/GroupCard";
@@ -25,9 +26,8 @@ export default function Groups() {
 		}
 	}, [inView, fetchNextPage, hasNextPage]);
 
-	const allGroups = data?.pages.flatMap(page => page.groups);
-
-	const myGroups = allGroups?.filter(group => group.isMember);
+	const allGroups = useMemo(() => data?.pages.flatMap(page => page.groups), [data]);
+	const myGroups = useMemo(() => allGroups?.filter(group => group.isMember), [allGroups]);
 
 	return (
 		<>
@@ -75,6 +75,8 @@ export default function Groups() {
 					</div>
 				</TabsContent>
 			</Tabs>
+
+			<CreateGroupDialog />
 		</>
 	);
 }

@@ -5,7 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 interface CreateGroupsBody {
 	title: string;
 	description: string;
-	authorId: string;
+	authorId: number;
 }
 
 export function useCreateGroups(options?: MutationOptions<void, CreateGroupsBody>) {
@@ -13,12 +13,7 @@ export function useCreateGroups(options?: MutationOptions<void, CreateGroupsBody
 	const mutationKey = ["group", "create"];
 
 	const mutationFn = async (body: CreateGroupsBody) => {
-		const fixedBody = {
-			title: String(body.title),
-			description: String(body.description),
-			authorId: Number(body.authorId),
-		};
-		const response = await client.post("/groups/create", fixedBody);
+		const response = await client.post("/groups/create", body);
 		return response?.data;
 	};
 
