@@ -1,11 +1,4 @@
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	// DropdownMenuLabel,
-	// DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-// import { Input } from "../ui/input";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { SearchUserDropdown } from "@/components/SearchDropdown";
 import {
 	Sidebar,
