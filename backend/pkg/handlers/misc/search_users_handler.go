@@ -3,20 +3,27 @@ package misc
 import (
 	"encoding/json"
 	"fmt"
-	"log"
 	"net/http"
 	"social-network/pkg/db/sqlite"
 	Types "social-network/pkg/types"
+	"social-network/pkg/utils"
 	"strconv"
 )
 
 func SearchUsersHandler(w http.ResponseWriter, r *http.Request) {
 	search := r.URL.Query().Get("search")
-	limit := 20
+	limitStr := r.URL.Query().Get("limit")
 	offsetStr := r.URL.Query().Get("offset")
+
+	limit, err := strconv.Atoi(limitStr)
+	if err != nil {
+		utils.LogInfo("SearchUsersHandler", err.Error())
+		limit = 10
+	}
 
 	offset, err := strconv.Atoi(offsetStr)
 	if err != nil || offset < 0 {
+		utils.LogInfo("SearchUsersHandler", err.Error())
 		offset = 0
 	}
 
@@ -37,10 +44,18 @@ func SearchUsersHandler(w http.ResponseWriter, r *http.Request) {
 	searchTerm := fmt.Sprintf("%%%s%%", search)
 	args := []interface{}{searchTerm, searchTerm, limit, offset}
 
-	rows, err := sqlite.GetDB().Query(query, args...)
+	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
-		log.Printf("Database query error: %v", err)
-		http.Error(w, "Database query error", http.StatusInternalServerError)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		utils.LogInfo("SearchUsersHandler", err.Error())
+		return
+	}
+	defer stmt.Close()
+
+	rows, err := stmt.Query(args...)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		utils.LogInfo("SearchUsersHandler", err.Error())
 		return
 	}
 	defer rows.Close()
@@ -50,17 +65,19 @@ func SearchUsersHandler(w http.ResponseWriter, r *http.Request) {
 		var user Types.User
 		err = rows.Scan(&user.ID, &user.FirstName, &user.LastName, &user.Nickname, &user.ProfilePicture, &user.Bio)
 		if err != nil {
-			log.Printf("Row scanning error: %v", err)
-			http.Error(w, "Error reading search results", http.StatusInternalServerError)
+			http.Error(w, "	Internal Server Error", http.StatusInternalServerError)
+			utils.LogInfo("SearchUsersHandler", err.Error())
 			return
 		}
 		users = append(users, user)
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(users); err != nil {
-		log.Printf("JSON encoding error: %v", err)
-		http.Error(w, "Error encoding response", http.StatusInternalServerError)
-		return
+	if len(users) == 0 {
+		users = []Types.User{}
 	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"users": users,
+	})
 }

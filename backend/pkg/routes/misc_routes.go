@@ -7,4 +7,5 @@ import (
 
 func MiscRoutes() {
 	http.HandleFunc("GET /misc/search", misc.SearchUsersHandler)
+	http.HandleFunc("GET /misc/search/count", misc.SearchUsersCountHandler)
 }

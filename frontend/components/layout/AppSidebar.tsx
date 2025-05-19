@@ -22,6 +22,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePathname, useRouter } from "next/navigation";
 import { UserDropdownMenu } from "./UserDropdownMenu";
+import { useState } from "react";
 
 const items = [
 	{
@@ -74,6 +75,8 @@ export const AppSidebar = () => {
 	const { isLoggedIn } = useAuth();
 	const { state, setOpen } = useSidebar();
 
+	const [openDropdown, setOpenDropdown] = useState(false);
+
 	const router = useRouter();
 
 	const pathname = usePathname();
@@ -97,7 +100,12 @@ export const AppSidebar = () => {
 							<SidebarMenuItem key={item.title} className="flex flex-col items-center cursor-pointer">
 								<Tooltip>
 									<TooltipTrigger asChild>
-										<DropdownMenu>
+										<DropdownMenu
+											open={openDropdown}
+											onOpenChange={open => {
+												if (item.title === "Search") setOpenDropdown(open);
+											}}
+										>
 											<DropdownMenuTrigger asChild>
 												<SidebarMenuButton
 													className="p-5 data-[active=true]:bg-transparent data-[active=true]:font-bold"
@@ -118,7 +126,7 @@ export const AppSidebar = () => {
 
 											{item.title === "Search" && state === "collapsed" && (
 												<DropdownMenuContent className="h-screen w-96" side="right" sideOffset={16}>
-													<SearchUserDropdown />
+													<SearchUserDropdown setOpenDropdown={setOpenDropdown} />
 												</DropdownMenuContent>
 											)}
 										</DropdownMenu>

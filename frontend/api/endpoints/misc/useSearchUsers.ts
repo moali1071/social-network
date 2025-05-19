@@ -1,25 +1,36 @@
-import { IUser } from "../../types/user";
-import { useAxios } from "../../hooks/useAxios";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { IUser } from "@/api/types/user";
+import { QueryOptions } from "@/api/types";
+import { useAxios } from "@/api/hooks/useAxios";
+import { useQuery } from "@tanstack/react-query";
 
-interface UseSearchUsersProps {
-	searchQuery: string;
+interface Params {
+	search: string;
+	limit?: number;
+	offset?: number;
 }
 
-export const useSearchUsers = ({ searchQuery }: UseSearchUsersProps) => {
-	const axios = useAxios();
+interface Response {
+	users: IUser[];
+}
 
-	return useInfiniteQuery({
-		queryKey: ["search-users", searchQuery],
-		queryFn: async ({ pageParam = 0 }) => {
-			const { data } = await axios.get<IUser[]>(`/misc/search?search=${searchQuery}&offset=${pageParam}`);
-			return {
-				users: data || [],
-				nextPage: data?.length === 5 ? pageParam + 5 : undefined,
-			};
-		},
-		initialPageParam: 0,
-		getNextPageParam: lastPage => lastPage.nextPage,
-		enabled: searchQuery.length > 0,
+export const useSearchUsers = (params: Params, options?: QueryOptions<Response>) => {
+	const client = useAxios();
+	const queryKey = ["search-users", params.search];
+
+	const request = async (): Promise<Response> => {
+		const response = await client.get("/misc/search", {
+			params: {
+				search: params.search,
+				limit: params.limit || 10,
+				offset: params.offset || 0,
+			},
+		});
+		return response.data;
+	};
+
+	return useQuery({
+		queryFn: request,
+		queryKey,
+		...options,
 	});
 };
