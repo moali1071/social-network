@@ -1,14 +1,14 @@
 "use client";
 
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-
 import { Button } from "../../ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDistanceToNow } from "date-fns";
 import { IPost, IUser } from "@/api/types";
 import { PostReply } from "./PostReply";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePostLikeReaction } from "@/api/endpoints/reactions/usePostLikeReaction";
+import { useQueryClient } from "@tanstack/react-query";
 import { UserAvatar } from "../../common";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -24,6 +24,8 @@ interface PostProps {
 	containerClassName?: string;
 }
 
+type PostCardPost = PostProps["post"];
+
 export const PostCard = ({ post, containerClassName, clickable = true }: PostProps) => {
 	const { user } = useAuth();
 	const router = useRouter();
@@ -32,12 +34,74 @@ export const PostCard = ({ post, containerClassName, clickable = true }: PostPro
 	const [animate, setAnimate] = useState(false);
 	const [likeCount, setLikeCount] = useState(post.likeCount);
 
+	const queryClient = useQueryClient();
+
 	const { mutate } = usePostLikeReaction({
 		onMutate: () => {
 			setIsLiked(prev => !prev);
 			setLikeCount(prev => (isLiked ? prev - 1 : prev + 1));
 			setAnimate(true);
 			setTimeout(() => setAnimate(false), 300);
+
+			queryClient.setQueryData(
+				["user", "posts", "by-user", user?.id],
+				(oldData: { pages: Array<{ posts: PostCardPost[] }>; pageParams: number }) => {
+					if (oldData) {
+						const updatedPosts = oldData.pages.map(page => ({
+							...page,
+							posts: page.posts.map(post => {
+								if (post.id === post.id) {
+									return {
+										...post,
+										isLiked: !isLiked,
+										likeCount: isLiked ? post.likeCount - 1 : post.likeCount + 1,
+									};
+								}
+								return post;
+							}),
+						}));
+						return { ...oldData, pages: updatedPosts };
+					}
+					return oldData;
+				},
+			);
+
+			queryClient.setQueryData(
+				["user", "posts", user?.id],
+				(oldData: { pages: Array<{ posts: PostCardPost[] }>; pageParams: number }) => {
+					if (oldData) {
+						const updatedPosts = oldData.pages.map(page => ({
+							...page,
+							posts: page.posts.map(post => {
+								if (post.id === post.id) {
+									return {
+										...post,
+										isLiked: !isLiked,
+										likeCount: isLiked ? post.likeCount - 1 : post.likeCount + 1,
+									};
+								}
+								return post;
+							}),
+						}));
+						return { ...oldData, pages: updatedPosts };
+					}
+					return oldData;
+				},
+			);
+
+			queryClient.setQueryData(["posts", post.id], (oldData: { post: PostCardPost }) => {
+				if (oldData) {
+					return {
+						...oldData,
+						post: {
+							...oldData.post,
+							isLiked: !isLiked,
+							likeCount: isLiked ? oldData.post.likeCount - 1 : oldData.post.likeCount + 1,
+						},
+					};
+				}
+				return oldData;
+			});
 		},
 		onError: () => {
 			toast.error("Failed to update like");

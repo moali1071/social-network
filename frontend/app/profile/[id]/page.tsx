@@ -37,8 +37,6 @@ export default function Profile({ params }: { params: Promise<{ id: number }> })
 
 			<Separator />
 
-			<ProfilePosts user={user} />
-
 			{!isPrivate || isCurrentUser ? <ProfilePosts user={user} /> : <ProfilePrivate />}
 		</div>
 	);
