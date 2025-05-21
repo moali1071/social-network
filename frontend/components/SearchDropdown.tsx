@@ -63,7 +63,7 @@ export const SearchUserDropdown = (props: SearchUserDropdownProps) => {
 							className="flex items-center gap-4 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md cursor-pointer"
 							onClick={() => {
 								setOpenDropdown(false);
-								router.push(`/${user.nickname}`);
+								router.push(user?.nickname ? `/${user.nickname}` : `/profile/${user?.id}`);
 							}}
 						>
 							<UserAvatar

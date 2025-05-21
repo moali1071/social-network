@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Skeleton } from "../ui/skeleton";
 import { Spinner, UserAvatar } from "../common";
@@ -7,6 +7,7 @@ import { useDebouncedCallback } from "use-debounce";
 import { useEffect, useState } from "react";
 import { useFetchFollowings, useFetchFollowingsCount } from "@/api/endpoints/users/follows";
 import { useInView } from "react-intersection-observer";
+import { useRouter } from "next/navigation";
 
 interface FollowingsDialogProps {
 	userId?: number;
@@ -20,6 +21,8 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 
 	const [open, setOpen] = useState(false);
 	const [search, setSearch] = useState("");
+
+	const router = useRouter();
 
 	const debouncedSearch = useDebouncedCallback(q => {
 		setSearch(q);
@@ -91,45 +94,48 @@ export const FollowingsDialog = (props: FollowingsDialogProps) => {
 							onChange={e => debouncedSearch(e.target.value)}
 						/>
 					</div>
-					<DialogDescription asChild>
-						<div className="flex flex-col gap-4 max-h-[300px] overflow-y-auto py-5">
-							{!followingIsLoading && followingData?.pages.flatMap(page => page.followings).length === 0 ? (
-								<span className="text-gray-500">No following</span>
-							) : followingIsLoading ? (
-								<>
-									{[...Array(10)].map((_, index) => (
-										<div key={index} className="flex items-center gap-2">
-											<Skeleton className="w-10 h-10 rounded-full" />
-											<Skeleton className="h-5 flex-1 max-w-[200px]" />
-										</div>
-									))}
-								</>
-							) : (
-								isSuccess &&
-								followingData?.pages
-									.flatMap(page => page.followings)
-									.map((following, index) => (
-										<div
-											key={following.id}
-											ref={
-												index === (followingData.pages.flatMap(page => page.followings).length || 0) - 5 ? ref : null
-											}
-											className="flex items-center gap-4"
-										>
-											<UserAvatar
-												containerClassname="w-10 h-10 mx-0 my-0"
-												fallback={following.name}
-												src={following.profilePicture}
-											/>
-											<span>{following.name}</span>
-										</div>
-									))
-							)}
-
-							{isFetchingNextPage && <Spinner className="flex-1" size="small" />}
-						</div>
-					</DialogDescription>
 				</DialogHeader>
+				<div className="flex flex-col gap-4 max-h-[300px] overflow-y-auto">
+					{!followingIsLoading && followingData?.pages.flatMap(page => page.followings).length === 0 ? (
+						<span className="text-gray-500">No following</span>
+					) : followingIsLoading ? (
+						<>
+							{[...Array(10)].map((_, index) => (
+								<div key={index} className="flex items-center gap-2">
+									<Skeleton className="w-10 h-10 rounded-full" />
+									<Skeleton className="h-5 flex-1 max-w-[200px]" />
+								</div>
+							))}
+						</>
+					) : (
+						isSuccess &&
+						followingData?.pages
+							.flatMap(page => page.followings)
+							.map((following, index) => (
+								<div
+									key={following.id}
+									ref={index === (followingData.pages.flatMap(page => page.followings).length || 0) - 5 ? ref : null}
+									className="flex items-center gap-4"
+								>
+									<UserAvatar
+										containerClassname="w-10 h-10 mx-0 my-0"
+										fallback={following.name}
+										src={following.profilePicture}
+									/>
+									<span
+										className="text-sm font-semibold cursor-pointer transition-colors duration-200 ease-in-out hover:text-blue-500 dark:hover:text-blue-400"
+										onClick={() =>
+											router.push(following?.nickname ? `/${following.nickname}` : `/profile/${following?.id}`)
+										}
+									>
+										{following.name}
+									</span>
+								</div>
+							))
+					)}
+
+					{isFetchingNextPage && <Spinner className="flex-1" size="small" />}
+				</div>
 			</DialogContent>
 		</Dialog>
 	);

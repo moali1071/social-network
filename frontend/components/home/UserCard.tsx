@@ -7,9 +7,12 @@ import { Separator } from "../ui/separator";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import { UserAvatar } from "../common";
+import { useRouter } from "next/navigation";
 
 export const UserCard = () => {
 	const { user: currentUser } = useAuth();
+
+	const router = useRouter();
 
 	const { data, isLoading } = useFetchUserBasicInfo({ id: currentUser?.id || 0 }, { enabled: !!currentUser?.id });
 
@@ -31,7 +34,12 @@ export const UserCard = () => {
 				</div>
 			</CardContent>
 			<CardFooter className="mt-4">
-				<Button>Go to profile</Button>
+				<Button
+					className="w-full"
+					onClick={() => router.push(user?.nickname ? `/${user.nickname}` : `/profile/${user?.id}`)}
+				>
+					Go to Profile
+				</Button>
 			</CardFooter>
 		</Card>
 	);
