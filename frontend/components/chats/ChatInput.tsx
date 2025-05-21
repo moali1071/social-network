@@ -60,7 +60,7 @@ export const ChatInput = (props: ChatInputProps) => {
 	};
 
 	return (
-		<div>
+		<div className="bg-white dark:bg-black">
 			{isUploading && (
 				<div className="py-2">
 					<Skeleton className="w-20 h-20 rounded-lg" />
