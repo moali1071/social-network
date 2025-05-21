@@ -163,15 +163,7 @@ export const ChatView = (props: ChatViewProps) => {
 						</div>
 
 						<div className="absolute bottom-0 left-0 right-0">
-							<ChatInput
-								chatUserId={chatUserId}
-								// onSendMessage={() => {
-								// 	if (chatContainerRef.current) {
-								// 		chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
-								// 	}
-								// }}
-								userId={currentUser?.id}
-							/>
+							<ChatInput chatUserId={chatUserId} userId={currentUser?.id} />
 						</div>
 					</div>
 				</div>

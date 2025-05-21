@@ -10,11 +10,10 @@ import { useWebSocketContext } from "@/contexts/WebSocketContext";
 interface ChatInputProps {
 	userId?: number;
 	chatUserId?: number;
-	onSendMessage?: () => void;
 }
 
 export const ChatInput = (props: ChatInputProps) => {
-	const { userId, chatUserId, onSendMessage } = props;
+	const { userId, chatUserId } = props;
 
 	const { sendWSMessage } = useWebSocketContext();
 
