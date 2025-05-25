@@ -13,7 +13,7 @@ interface Props {
 export default function GroupCard({ group }: Props) {
 	const { user } = useAuth();
 	const router = useRouter();
-	const { mutate, isError, error, isSuccess } = useRequestsToJoin();
+	const { mutate, isError, isSuccess } = useRequestsToJoin();
 
 	const handleToJoinRequest = () => {
 		if (user?.id) {

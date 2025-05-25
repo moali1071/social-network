@@ -5,21 +5,31 @@ import { NewChatDialog } from "@/components/chats/NewChatDialog";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/common";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFetchChats } from "@/api/endpoints/chats";
-import { useInView } from "react-intersection-observer";
 
 export default function Chats() {
 	const { user } = useAuth();
 
 	const [chatUserId, setChatUserId] = useState<number | undefined>();
 
-	const { ref, inView } = useInView();
+	const { data, isLoading, isSuccess, hasNextPage, isFetchingNextPage, fetchNextPage, isFetchingPreviousPage } =
+		useFetchChats({
+			userId: user?.id || 0,
+			limit: 10,
+		});
 
-	const { data, isLoading, isSuccess, hasNextPage, isFetchingNextPage, fetchNextPage } = useFetchChats({
-		userId: user?.id || 0,
-		limit: 10,
-	});
+	const chatContainerRef = useRef<HTMLDivElement>(null);
+	const prevScrollHeightRef = useRef<number>(0);
+
+	const handleScroll = () => {
+		if (!chatContainerRef.current || isFetchingNextPage || !hasNextPage) return;
+
+		const { scrollTop, scrollHeight, clientHeight } = chatContainerRef.current;
+		if (scrollTop + clientHeight >= scrollHeight - 1) {
+			fetchNextPage();
+		}
+	};
 
 	useEffect(() => {
 		document.body.style.overflowY = "hidden";
@@ -30,10 +40,29 @@ export default function Chats() {
 	}, []);
 
 	useEffect(() => {
-		if (inView && hasNextPage) {
-			fetchNextPage();
+		const chatContainer = chatContainerRef.current;
+
+		if (chatContainer) {
+			chatContainer.addEventListener("scroll", handleScroll);
 		}
-	}, [inView, fetchNextPage, hasNextPage]);
+
+		return () => {
+			if (chatContainer) {
+				chatContainer.removeEventListener("scroll", handleScroll);
+			}
+		};
+	}, [isFetchingPreviousPage, hasNextPage]);
+
+	useEffect(() => {
+		if (isFetchingNextPage) return;
+
+		const chatContainer = chatContainerRef.current;
+		if (chatContainer && prevScrollHeightRef.current) {
+			const newScrollTop = chatContainer.scrollHeight - prevScrollHeightRef.current + chatContainer.scrollTop;
+			chatContainer.scrollTop = newScrollTop;
+			prevScrollHeightRef.current = 0;
+		}
+	}, [data]);
 
 	const chats = data?.pages.flatMap(page => page.chats);
 
@@ -61,21 +90,20 @@ export default function Chats() {
 						))}
 					</>
 				) : (
-					<div className="overflow-y-auto h-[calc(100vh-100px)]">
+					<div ref={chatContainerRef} className="overflow-y-auto h-[calc(100vh-100px)]">
 						{isSuccess &&
 							chats?.map((chat, index) => (
-								<div
-									key={chat.id}
-									ref={index === (chats.length || 0) - 1 ? ref : null}
-									onClick={() => setChatUserId(chat.user.id)}
-								>
+								<div key={chat.id} onClick={() => setChatUserId(chat.user.id)}>
 									<Chat chat={chat} />
 
 									{index !== (chats.length || 0) - 1 && <Separator />}
 								</div>
 							))}
-
-						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
+						{isFetchingNextPage && (
+							<div className="flex justify-center items-center p-4">
+								<Spinner className="w-6 h-6 mx-auto" />
+							</div>
+						)}
 					</div>
 				)}
 			</div>
