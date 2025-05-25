@@ -91,7 +91,7 @@ export const EventsListCard = ({ groupId }: { groupId: number }) => {
 
 									<p className="text-gray-600 line-clamp-2">{event.description}</p>
 
-									<div className="flex justify-between text-sm text-white-500 mt-2">
+									<div className="flex w-full justify-center items-center text-sm text-white-500 mt-2">
 										<span>
 											{dayjs(event.startAt).format("DD/MM/YYYY HH:mm")}
 											<span className="text-md font-semibold"> to </span>

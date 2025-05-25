@@ -6,9 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateEvents } from "@/api/endpoints/events/useCreateEvents";
 import { useState } from "react";
+import { toast } from "sonner";
 
 export const CreateEventsCard = ({ groupId }: { groupId: number }) => {
 	const { mutate, isPending, isError, error } = useCreateEvents();
+
+	const titleLimit = 25;
+	const descriptionLimit = 35;
 
 	const [eventData, setEventData] = useState({
 		groupId,
@@ -25,7 +29,7 @@ export const CreateEventsCard = ({ groupId }: { groupId: number }) => {
 			groupId: Number(eventData.groupId),
 		};
 		if (!eventData.title || !eventData.description || !eventData.startAt || !eventData.endAt) {
-			console.error("All fields must be filled.");
+			toast.error("All fields must be filled.");
 			return;
 		}
 
@@ -42,12 +46,14 @@ export const CreateEventsCard = ({ groupId }: { groupId: number }) => {
 			<form className="space-y-4 w-full" onSubmit={handleSubmit}>
 				<Input
 					className="w-full"
+					maxLength={titleLimit}
 					placeholder="Event Title"
 					type="text"
 					onChange={e => setEventData({ ...eventData, title: e.target.value })}
 				/>
 				<Textarea
 					className="w-full"
+					maxLength={descriptionLimit}
 					placeholder="Event Description"
 					onChange={e => setEventData({ ...eventData, description: e.target.value })}
 				/>

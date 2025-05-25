@@ -1,6 +1,7 @@
 import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { IGroup } from "@/api/types";
+import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRequestsToJoin } from "@/api/endpoints/invitations/useRequestsToJoin";
 import { useRouter } from "next/navigation";
@@ -16,7 +17,16 @@ export default function GroupCard({ group }: Props) {
 
 	const handleToJoinRequest = () => {
 		if (user?.id) {
-			mutate({ userId: user.id, receiverId: user.id, groupId: group.id });
+			mutate(
+				{ userId: user.id, receiverId: user.id, groupId: group.id },
+				{
+					onError: (error: any) => {
+						if (error) {
+							toast.error("You have already sent a request to join this group.");
+						}
+					},
+				},
+			);
 		}
 	};
 
@@ -55,7 +65,6 @@ export default function GroupCard({ group }: Props) {
 						>
 							{isSuccess ? "Request Sent" : "Join"}
 						</Button>
-						{isError && <p className="text-red-500 text-xs">{error?.message || "Failed to send join request"}</p>}
 					</div>
 				)}
 			</CardFooter>

@@ -1,6 +1,6 @@
 import { MutationOptions } from "@/api/types";
 import { useAxios } from "@/api/hooks/useAxios";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface CreateEventsBody {
 	groupId: number;
@@ -12,6 +12,7 @@ interface CreateEventsBody {
 
 export function useCreateEvents(options?: MutationOptions<void, CreateEventsBody>) {
 	const client = useAxios();
+	const queryClient = useQueryClient();
 	const mutationKey = ["event", "create"];
 
 	const mutationFn = async (body: CreateEventsBody) => {
@@ -22,6 +23,9 @@ export function useCreateEvents(options?: MutationOptions<void, CreateEventsBody
 	return useMutation({
 		mutationFn,
 		mutationKey,
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["group", "events"] });
+		},
 		...options,
 	});
 }

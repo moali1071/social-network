@@ -76,7 +76,7 @@ func EventsHandler(w http.ResponseWriter, r *http.Request) {
 		events = append(events, json.RawMessage(eventJson))
 	}
 
-	if events == nil {
+	if len(events) == 0 {
 		events = []json.RawMessage{}
 	}
 
