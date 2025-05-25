@@ -31,15 +31,15 @@ func RequestsToJoinHandler(w http.ResponseWriter, r *http.Request) {
 	err = sqlite.GetDB().QueryRow(checkQuery, body.UserId, body.GroupId).Scan(&exists)
 	if err != nil {
 		utils.LogInfo("RequestToJoinHandler", "Error checking existing request: %v", err)
-        http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-        return
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
 	}
 
 	if exists {
-        utils.LogInfo("RequestToJoinHandler", "Duplicate request found for user %d, group %d", body.UserId, body.GroupId)
-        http.Error(w, "Request already pending", http.StatusConflict)
-        return
-    }
+		utils.LogInfo("RequestToJoinHandler", "Duplicate request found for user %d, group %d", body.UserId, body.GroupId)
+		http.Error(w, "Request already pending", http.StatusConflict)
+		return
+	}
 
 	query := `INSERT INTO GroupRequests (senderId, receiverId, groupId, type, status) VALUES (?, ?, ?, 'Request', 'Pending')`
 

@@ -1,12 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
 import { useCreateEvents } from "@/api/endpoints/events/useCreateEvents";
 import { useState } from "react";
-import { toast } from "sonner";
 
 export const CreateEventsCard = ({ groupId }: { groupId: number }) => {
 	const { mutate, isPending, isError, error } = useCreateEvents();
