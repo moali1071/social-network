@@ -145,7 +145,7 @@ export const ChatView = (props: ChatViewProps) => {
 					<div className="relative">
 						<div
 							ref={chatContainerRef}
-							className="overflow-y-auto h-[calc(100vh-110px)] flex flex-col flex-1 gap-2 p-3"
+							className="overflow-y-auto h-[calc(100vh-110px)] flex flex-col flex-1 gap-2 p-3 py-6"
 						>
 							{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 
