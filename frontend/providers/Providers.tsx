@@ -30,7 +30,7 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
 					</WebSocketProvider>
 				</AuthProvider>
 
-				<ReactQueryDevtools buttonPosition="top-left" initialIsOpen={false} />
+				{/* <ReactQueryDevtools buttonPosition="top-left" initialIsOpen={false} /> */}
 			</QueryClientProvider>
 		</ThemeProvider>
 	);

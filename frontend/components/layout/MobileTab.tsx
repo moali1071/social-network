@@ -22,11 +22,11 @@ export const MobileTab = (props: TabsProps) => {
 		},
 		{
 			title: "Search",
-			url: "#",
+			url: "/search",
 		},
 		{
 			title: "Groups",
-			url: "#",
+			url: "/groups",
 		},
 		{
 			title: "Messages",
