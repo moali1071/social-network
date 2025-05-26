@@ -1,11 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "../ui/input";
 import { Skeleton } from "../ui/skeleton";
-import { Spinner, UserAvatar } from "../common";
 import { useDebouncedCallback } from "use-debounce";
 import { useEffect, useRef, useState } from "react";
-import { useInView } from "react-intersection-observer";
 import { useInvitationsSent } from "@/api/endpoints/invitations/useInvitationsSent";
+import { UserAvatar } from "../common";
 import { useSearchUsers } from "@/api/endpoints/misc/useSearchUsers";
 
 export const SendInvitationCard = ({ groupId, senderId }: { groupId: number; senderId: number }) => {
@@ -15,23 +14,9 @@ export const SendInvitationCard = ({ groupId, senderId }: { groupId: number; sen
 	const debouncedSearch = useDebouncedCallback(q => {
 		setSearch(q);
 	}, 1000);
-	const { ref, inView } = useInView();
 
-	const {
-		data: searchData,
-		isLoading,
-		isSuccess,
-		hasNextPage,
-		isFetchingNextPage,
-		fetchNextPage,
-	} = useSearchUsers({ searchQuery: search });
+	const { data: searchData, isLoading, isSuccess } = useSearchUsers({ search });
 	const { mutate: sendInvitation, isPending } = useInvitationsSent();
-
-	useEffect(() => {
-		if (inView && hasNextPage) {
-			fetchNextPage();
-		}
-	}, [inView, fetchNextPage, hasNextPage]);
 
 	useEffect(() => {
 		const handleClickOutside = (event: MouseEvent) => {
@@ -74,31 +59,24 @@ export const SendInvitationCard = ({ groupId, senderId }: { groupId: number; sen
 								</>
 							) : (
 								isSuccess &&
-								searchData?.pages
-									.flatMap(page => page.users)
-									.map(user => (
-										<div
-											key={user.id}
-											className="flex items-center justify-between py-0.5 px-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md cursor-pointer"
-										>
-											<div className="flex items-center gap-1">
-												<UserAvatar
-													containerClassname="w-8 h-8"
-													fallback={`${user.firstName} ${user.lastName}`}
-													src={user.profilePicture}
-												/>
-												<span>{`${user.firstName} ${user.lastName}`}</span>
-											</div>
-											<Button className="text-sm" disabled={isPending} onClick={() => handleInvite(user.id)}>
-												{isPending ? "Inviting..." : "Invite"}
-											</Button>
+								searchData?.users.map(user => (
+									<div
+										key={user.id}
+										className="flex items-center justify-between py-0.5 px-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md cursor-pointer"
+									>
+										<div className="flex items-center gap-1">
+											<UserAvatar
+												containerClassname="w-8 h-8"
+												fallback={`${user.firstName} ${user.lastName}`}
+												src={user.profilePicture}
+											/>
+											<span>{`${user.firstName} ${user.lastName}`}</span>
 										</div>
-									))
-							)}
-							{isFetchingNextPage && (
-								<div className="py-2 flex justify-center">
-									<Spinner className="flex-1" size="small" />
-								</div>
+										<Button className="text-sm" disabled={isPending} onClick={() => handleInvite(user.id)}>
+											{isPending ? "Inviting..." : "Invite"}
+										</Button>
+									</div>
+								))
 							)}
 						</div>
 					</div>
