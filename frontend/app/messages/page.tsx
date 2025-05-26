@@ -1,9 +1,9 @@
 "use client";
 
+import { BackButton, Spinner } from "@/components/common";
 import { Chat, ChatSkeleton, ChatView } from "@/components/chats";
 import { NewChatDialog } from "@/components/chats/NewChatDialog";
 import { Separator } from "@/components/ui/separator";
-import { Spinner } from "@/components/common";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useRef, useState } from "react";
 import { useFetchChats } from "@/api/endpoints/chats";
@@ -71,7 +71,10 @@ export default function Chats() {
 			<div>
 				<div>
 					<div className="flex items-center justify-between">
-						<h1 className="text-2xl p-5">Messages</h1>
+						<div className="flex items-center gap-2">
+							<BackButton />
+							<h1 className="text-2xl p-5 pl-0">Messages</h1>
+						</div>
 
 						<NewChatDialog
 							buttonContent={<i className="fa-solid fa-pen-to-square fa-xl"></i>}

@@ -1,8 +1,8 @@
 "use client";
 
+import { BackButton, Spinner } from "@/components/common";
 import { CommentSkeleton } from "@/components/home/Comment/CommentSkeleton";
 import { CreatePostCard, PostCard } from "@/components/home";
-import { Spinner } from "@/components/common";
 import { use, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetchComments } from "@/api/endpoints/comments/useFetchComments";
@@ -52,6 +52,7 @@ export default function Post({ params }: { params: Promise<{ id: number }> }) {
 
 	return (
 		<>
+			<BackButton />
 			<div className="pt-5 divide-y-[0.1px] divide-gray-500">
 				<PostCard clickable={false} containerClassName="mb-4" post={postData?.post} />
 				<CreatePostCard postId={id} type="Reply" />
