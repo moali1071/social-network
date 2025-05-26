@@ -31,44 +31,6 @@ func RequestsToJoinHandler(w http.ResponseWriter, r *http.Request) {
 	err = sqlite.GetDB().QueryRow(checkQuery, body.UserId, body.GroupId).Scan(&exists)
 	if err != nil {
 		utils.LogInfo("RequestToJoinHandler", "Error checking existing request: %v", err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		return
-	}
-
-	if exists {
-		utils.LogInfo("RequestToJoinHandler", "Duplicate request found for user %d, group %d", body.UserId, body.GroupId)
-		http.Error(w, "Request already pending", http.StatusConflict)
-		return
-	}
-
-	var exists bool
-	checkQuery := `SELECT EXISTS(
-		SELECT 1 FROM GroupRequests 
-		WHERE senderId = ? AND groupId = ? AND status = 'Pending'
-	)`
-
-	err = sqlite.GetDB().QueryRow(checkQuery, body.UserId, body.GroupId).Scan(&exists)
-	if err != nil {
-		utils.LogInfo("RequestToJoinHandler", "Error checking existing request: %v", err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		return
-	}
-
-	if exists {
-		utils.LogInfo("RequestToJoinHandler", "Duplicate request found for user %d, group %d", body.UserId, body.GroupId)
-		http.Error(w, "Request already pending", http.StatusConflict)
-		return
-	}
-
-	var exists bool
-	checkQuery := `SELECT EXISTS(
-		SELECT 1 FROM GroupRequests 
-		WHERE senderId = ? AND groupId = ? AND status = 'Pending'
-	)`
-
-	err = sqlite.GetDB().QueryRow(checkQuery, body.UserId, body.GroupId).Scan(&exists)
-	if err != nil {
-		utils.LogInfo("RequestToJoinHandler", "Error checking existing request: %v", err)
         http.Error(w, "Internal Server Error", http.StatusInternalServerError)
         return
 	}
