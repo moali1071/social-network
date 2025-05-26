@@ -5,12 +5,11 @@ import (
 	"social-network/pkg/utils"
 )
 
-func MarkChatMessageRead(msgData any) {
-	data := msgData.(map[string]any)
-	senderId := int(data["senderId"].(float64))
-	receiverId := int(data["receiverId"].(float64))
+func MarkChatMessageRead(msgData map[string]any) {
+	senderId := int(msgData["senderId"].(float64))
+	receiverId := int(msgData["receiverId"].(float64))
 
-	groupId, groupIdExists := data["groupId"].(float64)
+	groupId, groupIdExists := msgData["groupId"].(float64)
 
 	query := `UPDATE chats SET isRead = 1 WHERE senderId = ? AND receiverId = ?`
 

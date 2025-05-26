@@ -3,15 +3,16 @@ import { IChat, IUser } from "@/api/types";
 import { UserAvatar } from "../common";
 
 interface Props {
-	chat: Pick<IChat, "id" | "message" | "isRead" | "createdAt"> & {
+	chat: Pick<IChat, "id" | "message" | "senderId" | "isRead" | "createdAt"> & {
 		user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
+	chatUserId?: number;
 }
 
-export const Chat = ({ chat }: Props) => {
+export const Chat = ({ chat, chatUserId }: Props) => {
 	return (
 		<div className="hover:cursor-pointer hover:bg-gray-50 hover:dark:bg-[rgb(11,11,13)]">
-			<CardHeader className="flex flex-row items-center p-1 pb-2 pr-5">
+			<CardHeader className="flex flex-row items-center p-1 pb-1 pr-5">
 				<UserAvatar
 					containerClassname="m-1 size-10 relative top-2"
 					fallback={chat.user.name}
@@ -26,9 +27,19 @@ export const Chat = ({ chat }: Props) => {
 					<CardDescription className="text-xs">{chat.createdAt}</CardDescription>
 				</div>
 			</CardHeader>
-			<CardDescription className="relative bottom-[18px] p-0 ml-[3.6rem] max-w-full">
-				{chat.message.length > 50 ? `${chat.message.slice(0, 50)}...` : chat.message}
-			</CardDescription>
+			<div className="flex flex-row justify-between relative bottom-2 pb-1">
+				<CardDescription className="pl-[3.6rem]">
+					{chat.message.length > 50 ? `${chat.message.slice(0, 50)}...` : chat.message}
+				</CardDescription>
+				{!chat.isRead && chat.senderId === chat.user.id && chatUserId !== chat.user.id && (
+					<div className="pr-[2.5rem] pt-[2px]">
+						<span className="relative flex size-3">
+							<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-500 opacity-75"></span>
+							<span className="relative inline-flex size-3 rounded-full bg-blue-500"></span>
+						</span>
+					</div>
+				)}
+			</div>
 		</div>
 	);
 };

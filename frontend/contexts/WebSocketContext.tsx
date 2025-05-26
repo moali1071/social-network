@@ -94,7 +94,10 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 					queryClient.refetchQueries({
 						queryKey: ["chats", "user-messages", data.data.receiverId, data.data.senderId],
 					});
-					queryClient.invalidateQueries({ queryKey: ["chats", user?.id] });
+					queryClient.refetchQueries({ queryKey: ["chats", data.data.receiverId] });
+					break;
+				case "CHAT_MESSAGE_READ":
+					queryClient.refetchQueries({ queryKey: ["chats", data.data.receiverId] }); //TODO: update cache instead
 			}
 		};
 

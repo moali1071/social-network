@@ -43,6 +43,7 @@ func ChatsHandler(w http.ResponseWriter, r *http.Request) {
 SELECT json_object(
     'id', id,
     'message', message,
+    'senderId', senderId,
     'isRead', isRead,
     'createdAt', createdAt,
     'user', json_object(

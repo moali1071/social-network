@@ -8,6 +8,8 @@ import { Separator } from "@/components/ui/separator";
 import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
+import { useWebSocketContext } from "@/contexts/WebSocketContext";
+
 import dayjs from "dayjs";
 
 interface ChatViewProps {
@@ -19,6 +21,8 @@ export const ChatView = (props: ChatViewProps) => {
 	const { chatUserId, setChatUserId } = props;
 
 	const { user: currentUser } = useAuth();
+
+	const { sendWSMessage } = useWebSocketContext();
 
 	const { data: userData, isLoading: isLoadingUser } = useFetchUserBasicInfo(
 		{ id: chatUserId || 0, extraQueryKey: "chat-view" },
@@ -82,6 +86,15 @@ export const ChatView = (props: ChatViewProps) => {
 			}
 		}
 	}, [messagesData, isFetchingNextPage]);
+
+	useEffect(() => {
+		if (chatUserId) {
+			sendWSMessage({
+				type: "CHAT_MESSAGE_READ",
+				data: { senderId: chatUserId, receiverId: currentUser?.id },
+			});
+		}
+	}, [messagesData]);
 
 	const user = userData?.user;
 	const messages = useMemo(() => {

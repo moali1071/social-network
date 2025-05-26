@@ -7,7 +7,7 @@ interface Params {
 	limit?: number;
 }
 
-type Chat = Pick<IChat, "id" | "message" | "isRead" | "createdAt"> & {
+type Chat = Pick<IChat, "id" | "message" | "senderId" | "isRead" | "createdAt"> & {
 	user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 };
 
@@ -15,7 +15,7 @@ interface ChatsResponse {
 	chats: Chat[];
 }
 
-interface Response {
+export interface Response {
 	pages: ChatsResponse[];
 	pageParams: number[];
 	totalCount: number;

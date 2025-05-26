@@ -109,6 +109,10 @@ func Reader(conn *websocket.Conn) {
 		case "CHAT_MESSAGE_READ":
 			chat_utils.MarkChatMessageRead(msg.Data)
 			utils.LogInfo("WS", "Received chat message read: %v", msg)
+			err := SendWSMessage(msg.Type, msg.Data)
+			if err != nil {
+				utils.LogInfo("WS", "Error sending message: %v", err)
+			}
 		case "CHAT_MESSAGE":
 			chat_utils.StoreChatMessage(msg.Data)
 			err := SendWSMessage(msg.Type, msg.Data)

@@ -7,9 +7,12 @@ import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useRef, useState } from "react";
 import { useFetchChats } from "@/api/endpoints/chats";
+import { useWebSocketContext } from "@/contexts/WebSocketContext";
 
 export default function Chats() {
 	const { user } = useAuth();
+
+	const { sendWSMessage } = useWebSocketContext();
 
 	const [chatUserId, setChatUserId] = useState<number | undefined>();
 
@@ -64,6 +67,15 @@ export default function Chats() {
 		}
 	}, [data]);
 
+	useEffect(() => {
+		if (chatUserId) {
+			sendWSMessage({
+				type: "CHAT_MESSAGE_READ",
+				data: { senderId: chatUserId, receiverId: user?.id },
+			});
+		}
+	}, [chatUserId]);
+
 	const chats = data?.pages.flatMap(page => page.chats);
 
 	return (
@@ -97,7 +109,7 @@ export default function Chats() {
 						{isSuccess &&
 							chats?.map((chat, index) => (
 								<div key={chat.id} onClick={() => setChatUserId(chat.user.id)}>
-									<Chat chat={chat} />
+									<Chat chat={chat} chatUserId={chatUserId} />
 
 									{index !== (chats.length || 0) - 1 && <Separator />}
 								</div>
