@@ -1,31 +1,18 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { CreatePostCard, PostCard } from "@/components/home";
+import { LogoutButton, Spinner } from "@/components/common";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/common";
-import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect } from "react";
 import { useFetchPosts } from "@/api/endpoints/posts/useFetchPosts";
 import { useInView } from "react-intersection-observer";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useLogout } from "@/api/endpoints/auth";
 import { UserCard } from "@/components/home/UserCard";
 
 export default function Home() {
-	const { logout, isLoggedIn, sessionId, user } = useAuth();
-
-	const { mutate, isPending } = useLogout({
-		onSuccess: () => {
-			toast.success("Logged out successfully");
-			logout();
-		},
-		onError: () => {
-			toast.error("Failed to logout");
-		},
-	});
+	const { isLoggedIn, user } = useAuth();
 
 	const { ref, inView } = useInView();
 
@@ -92,11 +79,7 @@ export default function Home() {
 				<div className="flex flex-col space-y-4">
 					<UserCard />
 
-					{isLoggedIn && (
-						<Button loading={isPending} onClick={() => mutate({ sessionId })}>
-							Logout
-						</Button>
-					)}
+					{isLoggedIn && <LogoutButton />}
 				</div>
 			)}
 		</div>

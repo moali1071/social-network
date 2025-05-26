@@ -4,6 +4,7 @@ import { EditProfileSheet } from "./EditProfileSheet";
 import { FollowButton } from "./FollowButton";
 import { FollowersDialog, FollowingsDialog } from "../home";
 import { IUser } from "@/api/types";
+import { LogoutButton, UserAvatar } from "../common";
 import { Skeleton } from "../ui/skeleton";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,8 +13,8 @@ import {
 	useFollowRequestAccept,
 	useFollowRequestReject,
 } from "@/api/endpoints/users/follows";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useQueryClient } from "@tanstack/react-query";
-import { UserAvatar } from "../common";
 
 interface ProfileHeaderProps {
 	user: IUser;
@@ -23,6 +24,8 @@ interface ProfileHeaderProps {
 export const ProfileHeader = (props: ProfileHeaderProps) => {
 	const { user, isLoading } = props;
 	const { user: currentUser } = useAuth();
+
+	const isMobile = useIsMobile();
 
 	const isCurrentUser = currentUser?.id === user.id;
 
@@ -85,7 +88,20 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 				</div>
 
 				{isCurrentUser ? (
-					<EditProfileSheet user={user} />
+					<div className="flex gap-2">
+						<EditProfileSheet user={user} />
+
+						{isMobile && (
+							<LogoutButton
+								buttonContent={
+									<div className="flex items-center gap-2">
+										<i className="fas fa-sign-out-alt"></i>
+										Logout
+									</div>
+								}
+							/>
+						)}
+					</div>
 				) : (
 					<div className="flex gap-2">
 						<FollowButton user={user} />
