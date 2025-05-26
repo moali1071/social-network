@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEffect } from "react";
 import { useFetchPosts } from "@/api/endpoints/posts/useFetchPosts";
 import { useInView } from "react-intersection-observer";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useLogout } from "@/api/endpoints/auth";
 import { UserCard } from "@/components/home/UserCard";
 
@@ -28,6 +29,8 @@ export default function Home() {
 
 	const { ref, inView } = useInView();
 
+	const isMobile = useIsMobile();
+
 	const {
 		data: postsData,
 		isLoading: isLoadingPosts,
@@ -43,9 +46,17 @@ export default function Home() {
 		}
 	}, [inView, fetchNextPage, hasNextPage]);
 
+	useEffect(() => {
+		document.body.style.overflowY = "hidden";
+
+		return () => {
+			document.body.style.overflowY = "initial";
+		};
+	}, []);
+
 	return (
-		<div className="flex gap-5 w-full h-full">
-			<div className="flex flex-col space-y-4 h-full flex-1">
+		<div className="flex gap-5 w-full h-screen">
+			<div className="flex flex-col space-y-4 overflow-y-auto w-full h-full pb-20">
 				<CreatePostCard />
 
 				<Separator />
@@ -77,15 +88,17 @@ export default function Home() {
 				</div>
 			</div>
 
-			<div className="flex flex-col space-y-4">
-				<UserCard />
+			{!isMobile && (
+				<div className="flex flex-col space-y-4">
+					<UserCard />
 
-				{isLoggedIn && (
-					<Button loading={isPending} onClick={() => mutate({ sessionId })}>
-						Logout
-					</Button>
-				)}
-			</div>
+					{isLoggedIn && (
+						<Button loading={isPending} onClick={() => mutate({ sessionId })}>
+							Logout
+						</Button>
+					)}
+				</div>
+			)}
 		</div>
 	);
 }
