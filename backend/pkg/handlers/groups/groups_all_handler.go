@@ -7,7 +7,7 @@ import (
 	"social-network/pkg/utils"
 )
 
-func GroupsHandler(w http.ResponseWriter, r *http.Request) {
+func GroupsAllHandler(w http.ResponseWriter, r *http.Request) {
 	userId := r.URL.Query().Get("user")
 	limit := r.URL.Query().Get("limit")
 	offset := r.URL.Query().Get("offset")
@@ -34,7 +34,7 @@ func GroupsHandler(w http.ResponseWriter, r *http.Request) {
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("GroupsHandler", err.Error())
+		utils.LogInfo("GroupsAllHandler", err.Error())
 		return
 	}
 	defer stmt.Close()
@@ -42,7 +42,7 @@ func GroupsHandler(w http.ResponseWriter, r *http.Request) {
 	rows, err := stmt.Query(userId, userId, limit, offset)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("GroupsHandler", err.Error())
+		utils.LogInfo("GroupsAllHandler", err.Error())
 		return
 	}
 	defer rows.Close()
@@ -52,7 +52,7 @@ func GroupsHandler(w http.ResponseWriter, r *http.Request) {
 		var group string
 		if err := rows.Scan(&group); err != nil {
 			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-			utils.LogInfo("GroupsHandler", err.Error())
+			utils.LogInfo("GroupsAllHandler", err.Error())
 			return
 		}
 		groups = append(groups, json.RawMessage(group))

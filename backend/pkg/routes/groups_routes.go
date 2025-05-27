@@ -6,8 +6,10 @@ import (
 )
 
 func GroupsRoutes() {
-	http.HandleFunc("GET /groups", groups.GroupsHandler)
-	http.HandleFunc("GET /groups/count", groups.GroupsCountHandler)
+	http.HandleFunc("GET /groups", groups.GroupsAllHandler)
+	http.HandleFunc("GET /groups/count", groups.GroupsAllCountHandler)
+	http.HandleFunc("GET /groups/joined", groups.GroupsJoinedHandler)
+	http.HandleFunc("GET /groups/joined/count", groups.GroupsJoinedCountHandler)
 	http.HandleFunc("POST /groups/create", groups.GroupsCreateHandler)
 	http.HandleFunc("GET /groups/{groupId}", groups.GroupsPostsHandler)
 	http.HandleFunc("GET /groups/{groupId}/posts/count", groups.GroupsPostsCountHandler)

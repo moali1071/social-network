@@ -51,7 +51,8 @@ export const CreateGroupDialog = (props: CreateGroupDialogProps) => {
 			toast.error("Failed to create group.");
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["groups", user?.id] });
+			queryClient.refetchQueries({ queryKey: ["groups", user?.id] });
+			queryClient.refetchQueries({ queryKey: ["groups", "joined", user?.id] });
 			toast.success("Group created successfully.");
 			setOpen(false);
 		},

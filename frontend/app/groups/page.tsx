@@ -5,7 +5,7 @@ import { Spinner } from "@/components/common";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useMemo } from "react";
-import { useFetchGroups } from "@/api/endpoints/groups/useFetchGroups";
+import { useFetchAllGroups, useFetchJoinedGroups } from "@/api/endpoints/groups";
 import { useInView } from "react-intersection-observer";
 import GroupCard from "@/components/groups/GroupCard";
 import GroupSkeleton from "@/components/groups/GroupSkeleton";
@@ -13,12 +13,26 @@ import GroupSkeleton from "@/components/groups/GroupSkeleton";
 export default function Groups() {
 	const { user } = useAuth();
 
-	const { data, isLoading, isSuccess, hasNextPage, isFetchingNextPage, fetchNextPage } = useFetchGroups({
+	const { data, isLoading, isSuccess, hasNextPage, isFetchingNextPage, fetchNextPage } = useFetchAllGroups({
+		userId: user?.id || 0,
+		limit: 15,
+	});
+
+	const {
+		data: joinedGroupsData,
+		isLoading: isLoadingJoinedGroups,
+		isSuccess: isSuccessJoinedGroups,
+		hasNextPage: joinedGroupsHasNextPage,
+		isFetchingNextPage: isFetchingNextPageJoined,
+		fetchNextPage: fetchNextPageJoined,
+	} = useFetchJoinedGroups({
 		userId: user?.id || 0,
 		limit: 15,
 	});
 
 	const { ref, inView } = useInView();
+
+	const { ref: joinedGroupsRef, inView: joinedGroupsInView } = useInView();
 
 	useEffect(() => {
 		if (inView && hasNextPage) {
@@ -26,8 +40,14 @@ export default function Groups() {
 		}
 	}, [inView, fetchNextPage, hasNextPage]);
 
+	useEffect(() => {
+		if (joinedGroupsInView && joinedGroupsHasNextPage) {
+			fetchNextPageJoined();
+		}
+	}, [joinedGroupsInView, fetchNextPageJoined, joinedGroupsHasNextPage]);
+
 	const allGroups = useMemo(() => data?.pages.flatMap(page => page.groups), [data]);
-	const myGroups = useMemo(() => allGroups?.filter(group => group.isMember), [allGroups]);
+	const myGroups = useMemo(() => joinedGroupsData?.pages.flatMap(page => page.groups), [joinedGroupsData]);
 
 	return (
 		<>
@@ -47,7 +67,7 @@ export default function Groups() {
 						) : (
 							isSuccess &&
 							allGroups?.map((group, index) => (
-								<div key={index} ref={index === (allGroups.length || 0) - 8 ? ref : null}>
+								<div key={index} ref={index === (allGroups.length || 0) - 3 ? ref : null}>
 									<GroupCard group={group} />
 								</div>
 							))
@@ -57,21 +77,21 @@ export default function Groups() {
 				</TabsContent>
 				<TabsContent value="joined">
 					<div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 3xl:grid-cols-5">
-						{isLoading ? (
+						{isLoadingJoinedGroups ? (
 							<>
 								{[...Array(8)].map((_, index) => (
 									<GroupSkeleton key={index} />
 								))}
 							</>
 						) : (
-							isSuccess &&
+							isSuccessJoinedGroups &&
 							myGroups?.map((group, index) => (
-								<div key={index} ref={index === (myGroups.length || 0) - 8 ? ref : null}>
+								<div key={index} ref={index === (myGroups.length || 0) - 3 ? joinedGroupsRef : null}>
 									<GroupCard group={group} />
 								</div>
 							))
 						)}
-						{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
+						{isFetchingNextPageJoined && <Spinner className="w-6 h-6 mx-auto" />}
 					</div>
 				</TabsContent>
 			</Tabs>

@@ -17,7 +17,7 @@ interface Response {
 	totalCount: number;
 }
 
-export function useFetchGroups({ userId, limit }: Params, options?: InfiniteQueryOptions<Response>) {
+export function useFetchAllGroups({ userId, limit }: Params, options?: InfiniteQueryOptions<Response>) {
 	const client = useAxios();
 	const queryKey = ["groups", userId];
 

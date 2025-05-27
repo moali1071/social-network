@@ -7,13 +7,13 @@ import (
 	"social-network/pkg/utils"
 )
 
-func GroupsCountHandler(w http.ResponseWriter, r *http.Request) {
+func GroupsAllCountHandler(w http.ResponseWriter, r *http.Request) {
 	query := `SELECT COUNT(*) FROM Groups;`
 
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("GroupsCountHandler", err.Error())
+		utils.LogInfo("GroupsAllCountHandler", err.Error())
 		return
 	}
 	defer stmt.Close()
@@ -22,7 +22,7 @@ func GroupsCountHandler(w http.ResponseWriter, r *http.Request) {
 	err = stmt.QueryRow().Scan(&count)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("GroupsCountHandler", err.Error())
+		utils.LogInfo("GroupsAllCountHandler", err.Error())
 		return
 	}
 
