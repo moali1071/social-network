@@ -7,12 +7,15 @@ import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useRef, useState } from "react";
 import { useFetchChats } from "@/api/endpoints/chats";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useWebSocketContext } from "@/contexts/WebSocketContext";
 
 export default function Chats() {
 	const { user } = useAuth();
 
 	const { sendWSMessage } = useWebSocketContext();
+
+	const isMobile = useIsMobile();
 
 	const [chatUserId, setChatUserId] = useState<number | undefined>();
 
@@ -79,53 +82,59 @@ export default function Chats() {
 	const chats = data?.pages.flatMap(page => page.chats);
 
 	return (
-		<div className="grid grid-cols-[2fr_auto_2fr] gap-2 h-full">
-			<div>
+		<div className="grid grid-cols-1 md:grid-cols-[2fr_auto_2fr] gap-2 h-full">
+			{chatUserId && isMobile ? (
 				<div>
-					<div className="flex items-center justify-between">
-						<div className="flex items-center gap-2">
-							<BackButton />
-							<h1 className="text-2xl p-5 pl-0">Messages</h1>
-						</div>
-
-						<NewChatDialog
-							buttonContent={<i className="fa-solid fa-pen-to-square fa-xl"></i>}
-							buttonProps={{ variant: "ghost", size: "icon" }}
-							setChatUserId={setChatUserId}
-						/>
-					</div>
-
-					<Separator className="h-[3px]" />
+					<ChatView chatUserId={chatUserId} setChatUserId={setChatUserId} />
 				</div>
-
-				{isLoading ? (
-					<>
-						{[...Array(8)].map((_, index) => (
-							<ChatSkeleton key={index} />
-						))}
-					</>
-				) : (
-					<div ref={chatContainerRef} className="overflow-y-auto h-[calc(100vh-100px)]">
-						{isSuccess &&
-							chats?.map((chat, index) => (
-								<div key={chat.id} onClick={() => setChatUserId(chat.user.id)}>
-									<Chat chat={chat} chatUserId={chatUserId} />
-
-									{index !== (chats.length || 0) - 1 && <Separator />}
+			) : (
+				<>
+					<div>
+						<div>
+							<div className="flex items-center justify-between">
+								<div className="flex items-center gap-2">
+									<BackButton />
+									<h1 className="text-2xl p-5 pl-0">Messages</h1>
 								</div>
-							))}
-						{isFetchingNextPage && (
-							<div className="flex justify-center items-center p-4">
-								<Spinner className="w-6 h-6 mx-auto" />
+								<NewChatDialog
+									buttonContent={<i className="fa-solid fa-pen-to-square fa-xl"></i>}
+									buttonProps={{ variant: "ghost", size: "icon" }}
+									setChatUserId={setChatUserId}
+								/>
+							</div>
+							<Separator className="h-[3px]" />
+						</div>
+						{isLoading ? (
+							<>
+								{[...Array(8)].map((_, index) => (
+									<ChatSkeleton key={index} />
+								))}
+							</>
+						) : (
+							<div ref={chatContainerRef} className="overflow-y-auto h-[calc(100vh-100px)] pb-20 md:pb-0">
+								{isSuccess &&
+									chats?.map((chat, index) => (
+										<div key={chat.id} onClick={() => setChatUserId(chat.user.id)}>
+											<Chat chat={chat} chatUserId={chatUserId} />
+											{index !== (chats.length || 0) - 1 && <Separator />}
+										</div>
+									))}
+								{isFetchingNextPage && (
+									<div className="flex justify-center items-center p-4">
+										<Spinner className="w-6 h-6 mx-auto" />
+									</div>
+								)}
 							</div>
 						)}
 					</div>
-				)}
-			</div>
-
-			<Separator className="h-full w-[1px] bg-gray-300" orientation="vertical" />
-
-			<ChatView chatUserId={chatUserId} setChatUserId={setChatUserId} />
+					{!isMobile && (
+						<>
+							<Separator className="h-full w-[1px] bg-gray-300" orientation="vertical" />
+							<ChatView chatUserId={chatUserId} setChatUserId={setChatUserId} />
+						</>
+					)}
+				</>
+			)}
 		</div>
 	);
 }

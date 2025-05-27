@@ -30,7 +30,7 @@ export const MobileTab = (props: TabsProps) => {
 		},
 		{
 			title: "Messages",
-			url: "#",
+			url: "/messages",
 		},
 	];
 

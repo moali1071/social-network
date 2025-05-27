@@ -1,6 +1,10 @@
 import { CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { IChat, IUser } from "@/api/types";
 import { UserAvatar } from "../common";
+import dayjs from "dayjs";
+import relativeTime from "dayjs/plugin/relativeTime";
+
+dayjs.extend(relativeTime);
 
 interface Props {
 	chat: Pick<IChat, "id" | "message" | "senderId" | "isRead" | "createdAt"> & {
@@ -24,7 +28,7 @@ export const Chat = ({ chat, chatUserId }: Props) => {
 						<CardDescription className="text-xs">{chat.user.nickname}</CardDescription>
 					</div>
 
-					<CardDescription className="text-xs">{chat.createdAt}</CardDescription>
+					<CardDescription className="text-xs">{dayjs(chat.createdAt).fromNow()}</CardDescription>
 				</div>
 			</CardHeader>
 			<div className="flex flex-row justify-between relative bottom-2 pb-1">

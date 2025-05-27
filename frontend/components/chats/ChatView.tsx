@@ -1,3 +1,4 @@
+import { BackButton, Spinner, UserAvatar } from "../common";
 import { Chat, useFetchUserMessages } from "@/api/endpoints/chats";
 import { ChatBubble } from "./ChatBubble";
 import { ChatInput } from "./ChatInput";
@@ -5,11 +6,11 @@ import { cn } from "@/lib/utils";
 import { Dispatch, SetStateAction, useEffect, useMemo, useRef } from "react";
 import { NewChatDialog } from "./NewChatDialog";
 import { Separator } from "@/components/ui/separator";
-import { Spinner, UserAvatar } from "../common";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 import { useWebSocketContext } from "@/contexts/WebSocketContext";
 
+import { useIsMobile } from "@/hooks/use-mobile";
 import dayjs from "dayjs";
 
 interface ChatViewProps {
@@ -23,6 +24,8 @@ export const ChatView = (props: ChatViewProps) => {
 	const { user: currentUser } = useAuth();
 
 	const { sendWSMessage } = useWebSocketContext();
+
+	const isMobile = useIsMobile();
 
 	const { data: userData, isLoading: isLoadingUser } = useFetchUserBasicInfo(
 		{ id: chatUserId || 0, extraQueryKey: "chat-view" },
@@ -137,19 +140,22 @@ export const ChatView = (props: ChatViewProps) => {
 		<>
 			{chatUserId ? (
 				<div>
-					<div className="p-3 flex items-center gap-4">
-						<UserAvatar
-							containerClassname="mx-0 my-0 w-12 h-12"
-							fallback={user?.name}
-							loading={isLoadingUser}
-							src={user?.profilePicture}
-						/>
+					<div className="flex items-center">
+						{isMobile && <BackButton onClick={() => setChatUserId(undefined)} />}
+						<div className="p-3 flex items-center gap-4">
+							<UserAvatar
+								containerClassname="mx-0 my-0 w-12 h-12"
+								fallback={user?.name}
+								loading={isLoadingUser}
+								src={user?.profilePicture}
+							/>
 
-						<div className="flex flex-col">
-							<span className="text-lg font-semibold">
-								{user?.name} {isCurrentUser && "(You)"}
-							</span>
-							{user?.nickname && <span className="text-sm text-gray-500">{user?.nickname}</span>}
+							<div className="flex flex-col">
+								<span className="text-lg font-semibold">
+									{user?.name} {isCurrentUser && "(You)"}
+								</span>
+								{user?.nickname && <span className="text-sm text-gray-500">{user?.nickname}</span>}
+							</div>
 						</div>
 					</div>
 
@@ -158,7 +164,7 @@ export const ChatView = (props: ChatViewProps) => {
 					<div className="relative">
 						<div
 							ref={chatContainerRef}
-							className="overflow-y-auto h-[calc(100vh-110px)] flex flex-col flex-1 gap-2 p-3 py-6"
+							className="overflow-y-auto h-[calc(100vh-110px)] flex flex-col flex-1 gap-2 p-3 pb-20"
 						>
 							{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 
