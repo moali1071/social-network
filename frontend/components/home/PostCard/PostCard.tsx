@@ -155,7 +155,7 @@ export const PostCard = ({ post, containerClassName, clickable = true }: PostPro
 				</div>
 			</CardHeader>
 			<CardContent className="ml-0 md:ml-[3.2rem]">
-				<p>{post.content}</p>
+				<p className="break-words whitespace-pre-wrap">{post.content}</p>
 				<div className="pt-2 pr-4">
 					<img className="object-contain max-h-[400px] w-auto" src={post.attachments || undefined} />
 				</div>

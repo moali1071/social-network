@@ -43,12 +43,12 @@ export default function Home() {
 
 	return (
 		<div className="flex gap-5 w-full h-screen">
-			<div className="flex flex-col space-y-4 overflow-y-auto w-full h-full pb-20">
+			<div className="flex flex-col space-y-3 overflow-y-auto w-full h-full pb-20 pr-5">
 				<CreatePostCard />
 
 				<Separator />
 
-				<div className="flex flex-col gap-5 flex-grow">
+				<div className="flex flex-col gap-2 flex-grow">
 					{!isLoadingPosts && postsData?.pages.flatMap(page => page.posts).length === 0 ? (
 						<span className="text-gray-500">No Posts</span>
 					) : isLoadingPosts ? (
