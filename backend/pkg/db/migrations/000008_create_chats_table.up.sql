@@ -1,7 +1,7 @@
 CREATE TABLE Chats(
     id INTEGER PRIMARY KEY,
     senderId INTEGER NOT NULL,
-    receiverId INTEGER NOT NULL,
+    receiverId INTEGER,
     groupId INTEGER,
     message TEXT NOT NULL,
     attachments TEXT,
