@@ -1,7 +1,7 @@
 export interface IChat {
 	id: number;
 	senderId: number;
-	receiverId: number;
+	receiverId?: number;
 	groupId: number;
 	message: string;
 	attachments: string;
