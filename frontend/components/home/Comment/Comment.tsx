@@ -3,13 +3,13 @@ import { formatDistanceToNow } from "date-fns";
 import { IComment, IUser } from "@/api/types";
 import { UserAvatar } from "@/components/common";
 
-interface Params {
+interface CommentProps {
 	comment: IComment & {
 		author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
 }
 
-export default function Comment({ comment }: Params) {
+export default function Comment({ comment }: CommentProps) {
 	return (
 		<div>
 			<CardHeader>
