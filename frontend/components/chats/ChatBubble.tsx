@@ -35,7 +35,7 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>((props, re
 							className="w-32 h-32 rounded-lg object-cover mb-2 cursor-pointer"
 							src={message.attachments}
 							onClick={() => {
-								window.open("https://i.ibb.co/6v1BW8t/TETRIS-01-13-2025-12-29-PM.png", "_blank");
+								window.open(message.attachments, "_blank");
 							}}
 							onError={e => {
 								(e.target as HTMLImageElement).style.display = "none";
