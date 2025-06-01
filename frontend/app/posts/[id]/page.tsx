@@ -18,10 +18,7 @@ export default function Post({ params }: { params: Promise<{ id: number }> }) {
 		data: postData,
 		isLoading: isLoadingPost,
 		isError: isPostError,
-	} = useFetchPostById({
-		postId: id,
-		userId: user?.id || 0,
-	});
+	} = useFetchPostById({ postId: id, userId: user?.id || 0 }, { enabled: !!user?.id });
 
 	const { ref, inView } = useInView();
 
@@ -32,7 +29,7 @@ export default function Post({ params }: { params: Promise<{ id: number }> }) {
 		hasNextPage,
 		isFetchingNextPage,
 		fetchNextPage,
-	} = useFetchComments({ postId: id, limit: 10, offset: 0 });
+	} = useFetchComments({ postId: id, limit: 10, offset: 0, userId: user?.id || 0 });
 
 	useEffect(() => {
 		if (inView && hasNextPage) {

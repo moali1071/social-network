@@ -4,12 +4,15 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 
 interface Params {
 	postId: number;
+	userId: number;
 	limit: number;
 	offset: number;
 }
 
 interface Comment extends IComment {
 	author: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
+	likesCount: number;
+	isLiked: boolean;
 }
 
 interface CommentsResponse {
@@ -22,7 +25,7 @@ interface Response {
 	totalCount: number;
 }
 
-export function useFetchComments({ postId, limit, offset }: Params, options?: InfiniteQueryOptions<Response>) {
+export function useFetchComments({ postId, limit, offset, userId }: Params, options?: InfiniteQueryOptions<Response>) {
 	const client = useAxios();
 	const queryKey = ["comments", postId];
 
@@ -36,6 +39,7 @@ export function useFetchComments({ postId, limit, offset }: Params, options?: In
 			params: {
 				limit: limit || 10,
 				offset: pageParam,
+				userId: userId || 0,
 			},
 		});
 
@@ -55,6 +59,7 @@ export function useFetchComments({ postId, limit, offset }: Params, options?: In
 			const nextOffset = allPages.length * (limit || 10);
 			return totalCount && nextOffset < totalCount ? nextOffset : undefined;
 		},
+		enabled: !!userId,
 		...options,
 	});
 }
