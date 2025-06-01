@@ -18,7 +18,7 @@ var upgrader = websocket.Upgrader{
 }
 
 type Message struct {
-	Type string      `json:"type"`
+	Type string         `json:"type"`
 	Data map[string]any `json:"data"`
 }
 
@@ -119,6 +119,19 @@ func Reader(conn *websocket.Conn) {
 			if err != nil {
 				utils.LogInfo("WS", "Error sending message: %v", err)
 			}
+		case "GROUP_CHAT":
+			groupId := int(msg.Data["groupId"].(float64))
+			chat_utils.StoreChatMessage(msg.Data)
+			groupMembersIds, err := chat_utils.GetGroupMembers(groupId)
+			if err != nil {
+				utils.LogInfo("WS", "Error getting group members: %v", err)
+				return
+			}
+			err = SendWSMessageToGroup(msg.Type, msg.Data, groupMembersIds)
+			if err != nil {
+				utils.LogInfo("WS", "Error sending group message: %v", err)
+			}
+
 		default:
 			utils.LogInfo("WS", "Unknown message type: %v", msg)
 		}
@@ -173,5 +186,30 @@ func SendWSMessageToAll(msgType string, msgData map[string]any) error {
 		}
 	}
 	mu.Unlock()
+	return nil
+}
+
+func SendWSMessageToGroup(msgType string, msgData map[string]any, userIds []int) error {
+	message := Message{
+		Type: msgType,
+		Data: msgData,
+	}
+
+	msg, err := json.Marshal(message)
+	if err != nil {
+		return err
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+
+	for _, userId := range userIds {
+		if conn, ok := onlineUsersMap[userId]; ok {
+			if err := conn.WriteMessage(websocket.TextMessage, msg); err != nil {
+				utils.LogInfo("WS", "Error sending group message to user %d: %v", userId, err)
+			}
+		}
+	}
+
 	return nil
 }
