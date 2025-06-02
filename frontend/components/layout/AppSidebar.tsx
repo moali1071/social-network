@@ -24,7 +24,7 @@ const items = [
 	},
 	{
 		title: "Notifications",
-		url: "#",
+		url: "/notifications",
 	},
 	{
 		title: "Messages",

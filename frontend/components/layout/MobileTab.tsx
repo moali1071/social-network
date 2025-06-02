@@ -32,6 +32,10 @@ export const MobileTab = (props: TabsProps) => {
 			title: "Messages",
 			url: "/messages",
 		},
+		{
+			title: "Notifications",
+			url: "/notifications",
+		},
 	];
 
 	const user = data?.user;
