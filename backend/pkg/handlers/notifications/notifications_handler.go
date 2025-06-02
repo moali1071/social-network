@@ -75,7 +75,7 @@ func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
             'groupRequest', json_object(
 				'id', grId,
 				'senderId', grSenderId,
-				'ReceiverId', grReceiverId,
+				'receiverId', grReceiverId,
 				'groupId', grGroupId,
                 'type', grType,
                 'status', grStatus,
