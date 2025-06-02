@@ -1,0 +1,121 @@
+package notifications
+
+import (
+	"encoding/json"
+	"net/http"
+	"social-network/pkg/db/sqlite"
+	"social-network/pkg/utils"
+)
+
+func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
+	params := r.URL.Query()
+	userId := params.Get("user")
+	limit := params.Get("limit")
+	offset := params.Get("offset")
+
+	query := `SELECT json_group_array(
+		json_object(
+			'id', id,
+			'receiverId', receiverId,
+			'createdAt', createdAt,
+			'updatedAt', updatedAt,
+			'type', type,
+			'chat', json_object(
+				'id', chatId,
+				'senderId', chatSenderId,
+				'receiverId', chatReceiverId,
+				'groupId', chatGroupId,
+				'message', chatMessage,
+				'attachments', chatAttachments,
+				'user', json_object(
+					'id', chatUserId,
+					'name', chatUserName,
+					'nickname', chatUserNickname,
+					'profilePicture', chatUserPfp
+				)
+			),
+			'comment', json_object(
+				'id', commentId,
+				'authorId', commentAuthorId,
+				'postId', commentPostId,
+				'content', commentContent,
+				'attachments', commentAttachments,
+				'user', json_object(
+					'id', commentUserId,
+					'name', commentUserName,
+					'nickname', commentUserNickname,
+					'profilePicture', commentUserPfp
+				)
+			),
+			'reaction', json_object(
+				'id', rId,
+				'authorId', rAuthorId,
+				'postId', rPostId,
+				'commentId', rCommentId,
+				'chatId', rChatId,
+				'reaction', reaction,
+				'user', json_object(
+					'id', reactionUserId,
+					'name', reactionUserName,
+					'nickname', reactionUserNickname,
+					'profilePicture', reactionUserPfp
+				)
+			),
+			'isRead', isRead
+		)
+	) AS notifications FROM (
+	SELECT n.*, 
+	c.id AS chatId, c.senderId AS chatSenderId, c.receiverId AS chatReceiverId, c.groupId AS chatGroupId, c.message AS chatMessage, c.attachments AS chatAttachments,
+	cm.id AS commentId, cm.authorId AS commentAuthorId, cm.postId AS commentPostId, cm.content AS commentContent, cm.attachments AS commentAttachments,
+	r.id AS rId, r.authorId AS rAuthorId, r.postId AS rPostId, r.commentId AS rCommentId, r.chatId AS rChatId, r.reaction,
+
+	chatUser.id AS chatUserId,
+	chatUser.firstName || ' ' || chatUser.lastName AS chatUserName,
+	chatUser.nickname AS chatUserNickname,
+	chatUser.profilePicture AS chatUserPfp,
+
+	commentUser.id AS commentUserId,
+	commentUser.firstName || ' ' || commentUser.lastName AS commentUserName,
+	commentUser.nickname AS commentUserNickname,
+	commentUser.profilePicture AS commentUserPfp,
+
+	reactionUser.id AS reactionUserId,
+	reactionUser.firstName || ' ' || reactionUser.lastName AS reactionUserName,
+	reactionUser.nickname AS reactionUserNickname,
+	reactionUser.profilePicture AS reactionUserPfp
+
+	FROM Notifications n
+	LEFT JOIN Chats c on n.chatId = c.id
+	LEFT JOIN Users chatUser on c.senderId = chatUser.id
+
+	LEFT JOIN Comments cm on n.commentId = cm.id
+	LEFT JOIN Users commentUser on cm.authorId = commentUser.id
+
+	LEFT JOIN Reactions r on n.reactionId = r.id
+	LEFT JOIN Users reactionUser on r.authorId = reactionUser.id
+
+	WHERE n.receiverId = ?
+	AND n.followsId is NULL AND n.groupRequestId is NULL
+	AND n.postId is NULL AND n.groupEventId IS NULL AND n.groupEventUserId IS NULL
+	ORDER BY updatedAt DESC
+	LIMIT ? OFFSET ?
+	)`
+
+	stmt, err := sqlite.GetDB().Prepare(query)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		utils.LogInfo("NotificationsHandler", err.Error())
+		return
+	}
+
+	var notifsJson string
+	err = stmt.QueryRow(userId, limit, offset).Scan(&notifsJson)
+	if err != nil || notifsJson == "" {
+		notifsJson = "[]" // Ensure empty array when no data
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"notifications": json.RawMessage(notifsJson),
+	})
+}
