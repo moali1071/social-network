@@ -4,7 +4,6 @@ import { formatDistanceToNow } from "date-fns";
 import { IComment, IUser } from "@/api/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCommentLikeReaction } from "@/api/endpoints/reactions";
-import { useQueryClient } from "@tanstack/react-query";
 import { UserAvatar } from "@/components/common";
 import { useState } from "react";
 
@@ -14,14 +13,13 @@ interface CommentProps {
 		isLiked: boolean;
 		likesCount: number;
 	};
+	refetch?: () => void;
 }
 
-export default function Comment({ comment }: CommentProps) {
+export default function Comment({ comment, refetch }: CommentProps) {
 	const { user } = useAuth();
 
 	const [animate, setAnimate] = useState(false);
-
-	const queryClient = useQueryClient();
 
 	const { mutate } = useCommentLikeReaction({
 		onError: error => {
@@ -30,27 +28,7 @@ export default function Comment({ comment }: CommentProps) {
 		onSuccess: () => {
 			setAnimate(true);
 			setTimeout(() => setAnimate(false), 300);
-			queryClient.setQueryData(
-				["comments", comment.postId],
-				(oldData: { pages: Array<{ comments: Array<CommentProps["comment"]> }>; pageParams: number }) => {
-					if (!oldData) return oldData;
-
-					const updatedComments = oldData.pages.map(page => ({
-						...page,
-						comments: page.comments.map(c => {
-							if (c.id !== comment.id) return c;
-
-							return {
-								...c,
-								isLiked: !c.isLiked,
-								likesCount: c.isLiked ? c.likesCount - 1 : c.likesCount + 1,
-							};
-						}),
-					}));
-
-					return { ...oldData, pages: updatedComments };
-				},
-			);
+			refetch?.();
 		},
 	});
 

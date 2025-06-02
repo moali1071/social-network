@@ -29,6 +29,7 @@ export default function Post({ params }: { params: Promise<{ id: number }> }) {
 		hasNextPage,
 		isFetchingNextPage,
 		fetchNextPage,
+		refetch: refetchComments,
 	} = useFetchComments({ postId: id, limit: 10, offset: 0, userId: user?.id || 0 });
 
 	useEffect(() => {
@@ -68,7 +69,7 @@ export default function Post({ params }: { params: Promise<{ id: number }> }) {
 								key={comment.id}
 								ref={index === (commentsData.pages.flatMap(page => page.comments).length || 0) - 5 ? ref : null}
 							>
-								<Comment comment={comment} />
+								<Comment comment={comment} refetch={refetchComments} />
 							</div>
 						))
 				)}
