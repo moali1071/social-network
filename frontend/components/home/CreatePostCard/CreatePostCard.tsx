@@ -77,6 +77,12 @@ export const CreatePostCard = ({ type = "Post", postId, onSubmit, groupId }: Cre
 			queryClient.invalidateQueries({
 				queryKey: ["user", "posts"],
 			});
+
+			if (groupId) {
+				queryClient.invalidateQueries({
+					queryKey: ["group", "posts", groupId],
+				});
+			}
 		},
 		onError: () => {
 			toast.error("Failed to create post.");
