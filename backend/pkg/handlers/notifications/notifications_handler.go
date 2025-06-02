@@ -61,6 +61,31 @@ func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
 					'profilePicture', reactionUserPfp
 				)
 			),
+            'follow', json_object(
+				'id', fId,
+				'followerId', fFollowerId,
+				'followingId', fFollowingId,
+				'user', json_object(
+					'id', followUserId,
+					'name', followUserName,
+					'nickname', followUserNickname,
+					'profilePicture', followUserPfp
+				)
+			),
+            'groupRequest', json_object(
+				'id', grId,
+				'senderId', grSenderId,
+				'ReceiverId', grReceiverId,
+				'groupId', grGroupId,
+                'type', grType,
+                'status', grStatus,
+                'user', json_object(
+					'id', grUserId,
+					'name', grUserName,
+					'nickname', grUserNickname,
+					'profilePicture', grUserPfp
+				)
+			),
 			'isRead', isRead
 		)
 	) AS notifications FROM (
@@ -68,6 +93,8 @@ func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
 	c.id AS chatId, c.senderId AS chatSenderId, c.receiverId AS chatReceiverId, c.groupId AS chatGroupId, c.message AS chatMessage, c.attachments AS chatAttachments,
 	cm.id AS commentId, cm.authorId AS commentAuthorId, cm.postId AS commentPostId, cm.content AS commentContent, cm.attachments AS commentAttachments,
 	r.id AS rId, r.authorId AS rAuthorId, r.postId AS rPostId, r.commentId AS rCommentId, r.chatId AS rChatId, r.reaction,
+    f.id AS fId, f.followerId AS fFollowerId, f.followingId AS fFollowingId,
+    gr.id AS grId, gr.senderId AS grSenderId, gr.receiverId AS grReceiverId, gr.groupId AS grGroupId, gr.type AS grType, gr.status as grStatus,
 
 	chatUser.id AS chatUserId,
 	chatUser.firstName || ' ' || chatUser.lastName AS chatUserName,
@@ -82,7 +109,17 @@ func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
 	reactionUser.id AS reactionUserId,
 	reactionUser.firstName || ' ' || reactionUser.lastName AS reactionUserName,
 	reactionUser.nickname AS reactionUserNickname,
-	reactionUser.profilePicture AS reactionUserPfp
+	reactionUser.profilePicture AS reactionUserPfp,
+
+    followUser.id AS followUserId,
+	followUser.firstName || ' ' || followUser.lastName AS followUserName,
+	followUser.nickname AS followUserNickname,
+	followUser.profilePicture AS followUserPfp,
+
+    grUser.id AS grUserId,
+	grUser.firstName || ' ' || grUser.lastName AS grUserName,
+	grUser.nickname AS grUserNickname,
+	grUser.profilePicture AS grUserPfp
 
 	FROM Notifications n
 	LEFT JOIN Chats c on n.chatId = c.id
@@ -94,10 +131,15 @@ func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
 	LEFT JOIN Reactions r on n.reactionId = r.id
 	LEFT JOIN Users reactionUser on r.authorId = reactionUser.id
 
+    LEFT JOIN Follows f on n.followsId = f.id
+    LEFT JOIN Users followUser on f.followerId = followUser.id
+
+    LEFT JOIN GroupRequests gr on n.groupRequestId = gr.id
+    LEFT JOIN Users grUser on gr.senderId = grUser.id
+
 	WHERE n.receiverId = ?
-	AND n.followsId is NULL AND n.groupRequestId is NULL
-	AND n.postId is NULL AND n.groupEventId IS NULL AND n.groupEventUserId IS NULL
-	ORDER BY updatedAt DESC
+	AND n.type IN ('follow_accepted', 'group_request_accepted', 'chat', 'comment', 'reaction')
+	ORDER BY n.createdAt DESC
 	LIMIT ? OFFSET ?
 	)`
 
