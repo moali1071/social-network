@@ -332,17 +332,17 @@ func seedDB() {
 (41, 29);
 `,
 
-		`INSERT INTO GroupEvents (groupId, title, description, startAt, endAt) VALUES
-(1, 'Sunset Mountain Hike', 'Join us for a scenic sunset hike.', '2025-05-12 17:00:00', '2025-05-12 20:00:00'),
-(2, 'Book Club: Crime Thrillers', 'Discuss gripping thriller novels.', '2025-04-30 18:00:00', '2025-04-30 20:00:00'),
-(3, 'AI & Tech Innovations Panel', 'Explore the latest advancements in AI.', '2025-06-10 13:00:00', '2025-06-10 16:00:00'),
-(4, 'Movie Night: Classic Sci-Fi', 'Watch and discuss legendary sci-fi films.', '2025-05-20 20:00:00', '2025-05-20 23:00:00'),
-(5, 'Multiplayer Gaming Marathon', 'Compete in various multiplayer games.', '2025-05-05 15:00:00', '2025-05-05 19:00:00'),
-(6, 'Beachside Fitness Challenge', 'High-intensity training at the beach.', '2025-05-02 07:30:00', '2025-05-02 09:30:00'),
-(7, 'Open Mic Music Night', 'Sing, play instruments, and share music.', '2025-06-07 19:00:00', '2025-06-07 22:00:00'),
-(8, 'Creative Digital Art Meetup', 'Share digital artwork and design tips.', '2025-06-22 14:00:00', '2025-06-22 17:00:00'),
-(9, 'Hackathon Challenge', 'Compete in coding challenges and app building.', '2025-05-28 08:00:00', '2025-05-29 08:00:00'),
-(10, 'Global Travel Meetup', 'Exchange travel stories and bucket lists.', '2025-06-15 11:00:00', '2025-06-15 14:00:00');
+		`INSERT INTO GroupEvents (groupId, title, description, startDate, endDate, authorId) VALUES
+(1, 'Sunset Mountain Hike', 'Join us for a scenic sunset hike.', '2025-05-12 17:00:00', '2025-05-12 20:00:00', 1),
+(2, 'Book Club: Crime Thrillers', 'Discuss gripping thriller novels.', '2025-04-30 18:00:00', '2025-04-30 20:00:00', 2),
+(3, 'AI & Tech Innovations Panel', 'Explore the latest advancements in AI.', '2025-06-10 13:00:00', '2025-06-10 16:00:00', 3),
+(4, 'Movie Night: Classic Sci-Fi', 'Watch and discuss legendary sci-fi films.', '2025-05-20 20:00:00', '2025-05-20 23:00:00', 4),
+(5, 'Multiplayer Gaming Marathon', 'Compete in various multiplayer games.', '2025-05-05 15:00:00', '2025-05-05 19:00:00', 5),
+(6, 'Beachside Fitness Challenge', 'High-intensity training at the beach.', '2025-05-02 07:30:00', '2025-05-02 09:30:00', 6),
+(7, 'Open Mic Music Night', 'Sing, play instruments, and share music.', '2025-06-07 19:00:00', '2025-06-07 22:00:00', 7),
+(8, 'Creative Digital Art Meetup', 'Share digital artwork and design tips.', '2025-06-22 14:00:00', '2025-06-22 17:00:00', 8),
+(9, 'Hackathon Challenge', 'Compete in coding challenges and app building.', '2025-05-28 08:00:00', '2025-05-29 08:00:00', 9),
+(10, 'Global Travel Meetup', 'Exchange travel stories and bucket lists.', '2025-06-15 11:00:00', '2025-06-15 14:00:00', 10);
 `,
 
 		`INSERT INTO GroupEventUsers (userId, groupEventId, status) VALUES
@@ -570,7 +570,6 @@ func seedDB() {
 (12, 1, NULL, 'Thanks I need a new book anyway', NULL, FALSE, '2025-05-06 14:07:00', '2025-05-06 14:07:00'),
 (1, 12, NULL, 'You got a favorite genre', NULL, FALSE, '2025-05-06 14:08:00', '2025-05-06 14:08:00'),
 (12, 1, NULL, 'Mostly fantasy or thrillers', NULL, FALSE, '2025-05-06 14:09:00', '2025-05-06 14:09:00');`,
-
 	}
 
 	// Insert initial data

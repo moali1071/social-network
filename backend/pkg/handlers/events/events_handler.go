@@ -24,13 +24,21 @@ func EventsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	query := `SELECT json_object(
-		'eventId', e.id,
+		'id', e.id,
 		'title', e.title,
 		'description', e.description,
-		'startAt', e.startAt,
-		'endAt', e.endAt,
+		'startDate', e.startDate,
+		'endDate', e.endDate,
 		'createdAt', e.createdAt,
 		'updatedAt', e.updatedAt,
+		'author', json_object(
+			'id', u.id,
+			'firstName', u.firstName,
+			'lastName', u.lastName,
+			'nickname', u.nickname,
+			'name', u.firstName || ' ' || u.lastName,
+			'profilePicture', u.profilePicture
+		),
 		'goingCount', (
 			SELECT COUNT(*) FROM GroupEventUsers geu WHERE geu.groupEventId = e.id AND geu.status = 'Going'
 		),
@@ -43,7 +51,8 @@ func EventsHandler(w http.ResponseWriter, r *http.Request) {
 				'firstName', u.firstName,
 				'lastName', u.lastName,
 				'nickname', u.nickname,
-				'profilePicture', COALESCE(u.profilePicture, ''),
+				'name', u.firstName || ' ' || u.lastName,
+				'profilePicture', u.profilePicture,
 				'status', geu.status
 			))
 			FROM GroupEventUsers geu
@@ -52,14 +61,15 @@ func EventsHandler(w http.ResponseWriter, r *http.Request) {
 		)
 	) AS event
 	FROM GroupEvents e
+	LEFT JOIN Users u ON e.authorId = u.id
 	WHERE e.groupId = ?
-	ORDER BY e.startAt DESC
+	ORDER BY e.startDate DESC
 	LIMIT ? OFFSET ?;`
 
 	rows, err := sqlite.GetDB().Query(query, groupId, limit, offset)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogFatal("EventsHandler", err.Error())
+		utils.LogInfo("EventsHandler", err.Error())
 		return
 	}
 	defer rows.Close()
@@ -69,7 +79,7 @@ func EventsHandler(w http.ResponseWriter, r *http.Request) {
 		var eventJson string
 		err := rows.Scan(&eventJson)
 		if err != nil {
-			utils.LogFatal("RowsScanError", err.Error())
+			utils.LogInfo("RowsScanError", err.Error())
 			http.Error(w, "Failed to fetch events", http.StatusInternalServerError)
 			return
 		}

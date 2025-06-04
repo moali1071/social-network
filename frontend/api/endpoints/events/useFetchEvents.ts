@@ -1,4 +1,5 @@
-import { InfiniteQueryOptions } from "@/api/types";
+import { IEvent } from "@/api/types/event";
+import { InfiniteQueryOptions, IUser } from "@/api/types";
 import { useAxios } from "@/api/hooks/useAxios";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
@@ -8,22 +9,11 @@ interface Params {
 	offset?: number;
 }
 
-interface Event {
-	eventId: number;
-	title: string;
-	description: string;
-	startAt: string;
-	endAt: string;
+interface Event extends IEvent {
+	author: IUser;
 	goingCount: number;
 	notGoingCount: number;
-	users: {
-		id: number;
-		firstName: string;
-		lastName: string;
-		nickname: string;
-		profilePicture: string;
-		status: string;
-	};
+	users: Array<IUser & { status: string }>;
 }
 
 interface EventsResponse {

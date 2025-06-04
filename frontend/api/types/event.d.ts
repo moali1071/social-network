@@ -3,8 +3,8 @@ export interface IEvent {
 	groupId: number;
 	title: string;
 	description: string;
-	startAt: string;
-	endAt: string;
+	startDate: string;
+	endDate: string;
 	createdAt: string;
 	updatedAt: string;
 }

@@ -1,15 +1,13 @@
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { CreateEventsCard } from "../events/CreateEventsCard";
+import { CreateEventCard } from "../events/CreateEventCard";
 import { SendInvitationCard } from "../invitations/SendInvitationsCard";
-import { Separator } from "@radix-ui/react-dropdown-menu";
 import { useState } from "react";
 
 export const EventsAndInvitationsTab = ({ groupId, senderId }: { groupId: number; senderId: number }) => {
 	const [activeTab, setActiveTab] = useState<"event" | "invitation">("event");
 
 	return (
-		<Card className="w-full max-w-lg flex flex-col text-center max-h-[384px] min-h-[384px]">
+		<Card className="w-full max-w-lg flex flex-col max-h-[384px] min-h-[384px]">
 			<CardHeader className="flex flex-col">
 				<div className="flex w-full rounded-lg overflow-hidden border border-gray-400">
 					<div
@@ -31,7 +29,7 @@ export const EventsAndInvitationsTab = ({ groupId, senderId }: { groupId: number
 			</CardHeader>
 			<CardContent className="w-full">
 				{activeTab === "event" ? (
-					<CreateEventsCard groupId={groupId} />
+					<CreateEventCard groupId={groupId} />
 				) : (
 					<SendInvitationCard groupId={groupId} senderId={senderId} />
 				)}
