@@ -7,4 +7,5 @@ import (
 
 func NotificationsRoutes() {
 	http.HandleFunc("GET /notifications", notifications.NotificationsHandler)
+	http.HandleFunc("GET /requests", notifications.RequestsHandler)
 }
