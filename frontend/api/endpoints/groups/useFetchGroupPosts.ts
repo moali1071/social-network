@@ -40,7 +40,7 @@ export function useFetchGroupPosts(
 	};
 
 	const request = async ({ pageParam = 0 }: { pageParam?: number }): Promise<Response> => {
-		const response = await client.get(`groups/${groupId}`, {
+		const response = await client.get(`groups/${groupId}/posts`, {
 			params: {
 				authorId: authorId,
 				limit: limit || 10,

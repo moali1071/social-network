@@ -3,7 +3,4 @@ export interface IGroup {
 	title: string;
 	description: string;
 	authorId: number;
-	authorName: string;
-	memberCount: number;
-	isMember: boolean;
 }
