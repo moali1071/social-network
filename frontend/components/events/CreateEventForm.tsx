@@ -69,7 +69,6 @@ export const CreateEventForm = (props: CreateEventFormProps) => {
 	};
 
 	const onSubmit: SubmitHandler<Omit<CreateEventBody, "groupId" | "authorId">> = async data => {
-		console.log("Payload:", typeof groupId);
 		mutate({
 			...data,
 			groupId: Number(groupId),
