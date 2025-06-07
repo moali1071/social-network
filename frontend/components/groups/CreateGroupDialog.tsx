@@ -85,7 +85,7 @@ export const CreateGroupDialog = (props: CreateGroupDialogProps) => {
 
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Create a Group</DialogTitle>
+					<DialogTitle>Create Group</DialogTitle>
 				</DialogHeader>
 
 				<Form {...form}>

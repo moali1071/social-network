@@ -8,6 +8,7 @@ export interface CreateEventBody {
 	description: string;
 	startDate: string;
 	endDate: string;
+	authorId: number;
 }
 
 export function useEventCreate(options?: MutationOptions<void, CreateEventBody>) {

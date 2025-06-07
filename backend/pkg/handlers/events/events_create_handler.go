@@ -14,6 +14,7 @@ type EventCreateBody struct {
 	Description string    `json:"description"`
 	StartDate   time.Time `json:"startDate"`
 	EndDate     time.Time `json:"endDate"`
+	AuthorId    int       `json:"authorId"`
 }
 
 func EventsCreateHandler(w http.ResponseWriter, r *http.Request) {
@@ -25,7 +26,7 @@ func EventsCreateHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	query := `INSERT INTO GroupEvents (groupId, title, description, startDate, endDate) VALUES (?, ?, ?, ?, ?)`
+	query := `INSERT INTO GroupEvents (groupId, title, description, startDate, endDate, authorId) VALUES (?, ?, ?, ?, ?, ?)`
 
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
@@ -35,7 +36,7 @@ func EventsCreateHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
-	result, err := stmt.Exec(body.GroupId, body.Title, body.Description, body.StartDate, body.EndDate)
+	result, err := stmt.Exec(body.GroupId, body.Title, body.Description, body.StartDate, body.EndDate, body.AuthorId)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		utils.LogInfo("EventCreateHandler", "Error executing query: %v", err)

@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { CreateEventCard } from "../events/CreateEventCard";
+import { CreateEventForm } from "../events/CreateEventForm";
 import { SendInvitationCard } from "../invitations/SendInvitationsCard";
 import { useState } from "react";
 
@@ -29,7 +29,7 @@ export const EventsAndInvitationsTab = ({ groupId, senderId }: { groupId: number
 			</CardHeader>
 			<CardContent className="w-full">
 				{activeTab === "event" ? (
-					<CreateEventCard groupId={groupId} />
+					<CreateEventForm groupId={groupId} />
 				) : (
 					<SendInvitationCard groupId={groupId} senderId={senderId} />
 				)}
