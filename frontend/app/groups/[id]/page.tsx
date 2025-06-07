@@ -1,10 +1,9 @@
 "use client";
 
 import { BackButton, Spinner } from "@/components/common";
-import { CreateEventDialog } from "@/components/events";
 import { CreatePostCard, PostCard } from "@/components/home";
 import { EventsAndInvitationsTab } from "@/components/groups/EventsAndInvitationsTab";
-import { EventsListCard } from "@/components/events/EventsListCard";
+import { EventsTab } from "@/components/groups/EventsTab";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { use, useEffect } from "react";
@@ -85,10 +84,7 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 					</div>
 				</TabsContent>
 				<TabsContent value="events">
-					<>
-						<EventsListCard groupId={id} />
-						<CreateEventDialog groupId={id} tooltipContentProps={{ side: "left" }} />
-					</>
+					<EventsTab groupId={id} />
 				</TabsContent>
 				<TabsContent value="invitations">
 					<EventsAndInvitationsTab groupId={id} senderId={user?.id || 0} />

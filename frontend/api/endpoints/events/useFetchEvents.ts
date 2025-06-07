@@ -9,7 +9,7 @@ interface Params {
 	offset?: number;
 }
 
-interface Event extends IEvent {
+export interface Event extends IEvent {
 	author: IUser;
 	goingCount: number;
 	notGoingCount: number;
