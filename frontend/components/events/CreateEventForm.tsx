@@ -64,8 +64,9 @@ export const CreateEventForm = (props: CreateEventFormProps) => {
 	const queryClient = useQueryClient();
 
 	const toRFC3339 = (value: string) => {
-		// value is "YYYY-MM-DDTHH:MM"
-		return value ? `${value}:00Z` : "";
+		if (!value) return "";
+		const date = new Date(value);
+		return date.toISOString();
 	};
 
 	const onSubmit: SubmitHandler<Omit<CreateEventBody, "groupId" | "authorId">> = async data => {
