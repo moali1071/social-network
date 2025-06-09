@@ -1,4 +1,4 @@
-package groupchats
+package chats
 
 import (
 	"encoding/json"

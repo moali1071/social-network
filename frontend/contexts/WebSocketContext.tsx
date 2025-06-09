@@ -98,6 +98,9 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 					break;
 				case "CHAT_MESSAGE_READ":
 					queryClient.refetchQueries({ queryKey: ["chats", data.data.receiverId] }); //TODO: update cache instead
+					break;
+				case "GROUP_CHAT":
+					queryClient.refetchQueries({ queryKey: ["chats", "group-messages", data.data.groupId] });
 			}
 		};
 
