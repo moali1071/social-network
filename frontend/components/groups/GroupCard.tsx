@@ -6,8 +6,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useRequestsToJoin } from "@/api/endpoints/invitations/useRequestsToJoin";
 import { useRouter } from "next/navigation";
 
+interface Group extends IGroup {
+	authorName: string;
+	memberCount: number;
+	isMember: boolean;
+}
+
 interface Props {
-	group: IGroup;
+	group: Group;
 }
 
 export default function GroupCard({ group }: Props) {

@@ -1,71 +1,32 @@
-import { InfiniteQueryOptions } from "@/api/types";
+import { IGroupRequest, IUser, QueryOptions } from "@/api/types";
 import { useAxios } from "@/api/hooks/useAxios";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 interface Params {
 	groupId: number;
-	limit?: number;
-	offset?: number;
 }
 
-interface Requests {
-	id: number;
-	senderId: number;
-	receiverId: number;
-	groupId: number;
-	type: string;
-	status: string;
-	createdAt: string;
-	sender: {
-		id: number;
-		firstName: string;
-		lastName: string;
-		nickname: string;
-		profilePicture: string;
-	};
-}
-
-interface RequestsResponse {
-	requests: Requests[];
+interface Requests extends IGroupRequest {
+	sender: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 }
 
 interface Response {
-	pages: RequestsResponse[];
-	pageParams: number[];
-	totalCount: number;
+	requests: Requests[];
 }
 
-export function useFetchRequests({ groupId, limit, offset }: Params, options?: InfiniteQueryOptions<Response>) {
+export function useFetchRequests({ groupId }: Params, options?: QueryOptions<Response>) {
 	const client = useAxios();
-	const queryKey = ["group", "invitrequestsations", groupId];
+	const queryKey = ["group", "requests", groupId];
 
-	const fetchTotalCount = async (): Promise<number> => {
-		const response = await client.get(`/requests/${groupId}/count`);
-		return response.data.eventsCount;
+	const request = async (): Promise<Response> => {
+		const response = await client.get(`/requests/${groupId}`);
+
+		return response?.data;
 	};
 
-	const request = async ({ pageParam = 0 }: { pageParam?: number }): Promise<Response> => {
-		const response = await client.get(`/requests/${groupId}`, {
-			params: {
-				limit: limit || 5,
-				offset: pageParam,
-			},
-		});
-		return response.data;
-	};
-	return useInfiniteQuery({
-		queryFn: async ({ pageParam = 0 }) => {
-			const data = await request({ pageParam: pageParam as number });
-			const totalCount = await fetchTotalCount();
-			return { ...data, totalCount };
-		},
+	return useQuery({
+		queryFn: request,
 		queryKey,
-		initialPageParam: 0,
-		getNextPageParam: (lastPage, allPages) => {
-			const { totalCount } = lastPage;
-			const nextOffset = allPages.length * (limit || 5);
-			return totalCount && nextOffset < totalCount ? nextOffset : undefined;
-		},
 		...options,
 	});
 }

@@ -5,35 +5,26 @@ import (
 	"net/http"
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/utils"
-	"strconv"
 )
 
 func RequestsHandler(w http.ResponseWriter, r *http.Request) {
 	groupId := r.PathValue("groupId")
-	limitStr := r.URL.Query().Get("limit")
-	offsetStr := r.URL.Query().Get("offset")
-
-	limit, err := strconv.Atoi(limitStr)
-	if err != nil {
-		utils.LogInfo("RequestsHandler", err.Error())
-		limit = 10
-	}
-
-	offset, err := strconv.Atoi(offsetStr)
-	if err != nil {
-		utils.LogInfo("RequestsHandler", err.Error())
-		offset = 0
-	}
 
 	query := `SELECT json_object(
-        'id', gr.id,
-    	'senderId', gr.senderId,
-    	'senderName', u.firstName || ' ' || u.lastName,
+      'id', gr.id,
     	'groupId', gr.groupId,
-    	'groupTitle', g.title,
+			'senderId', gr.senderId,
+			'receiverId', gr.receiverId,
+			'sender', json_object(
+				'id', u.id,
+				'firstName', u.firstName,
+				'lastName', u.lastName,
+				'nickname', u.nickname,
+				'name', u.firstName || ' ' || u.lastName,
+				'profilePicture', u.profilePicture
+			),
     	'status', gr.status,
-    	'createdAt', gr.createdAt,
-    	'updatedAt', gr.updatedAt
+    	'createdAt', gr.createdAt
 	) AS request
 	FROM GroupRequests gr
 	JOIN Users u ON gr.senderId = u.id
@@ -41,7 +32,6 @@ func RequestsHandler(w http.ResponseWriter, r *http.Request) {
 	WHERE gr.groupId = ? 
 	AND gr.status = 'Pending'
 	ORDER BY gr.createdAt DESC
-	LIMIT ? OFFSET ?;
 	`
 
 	stmt, err := sqlite.GetDB().Prepare(query)
@@ -52,7 +42,7 @@ func RequestsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
-	rows, err := stmt.Query(groupId, limit, offset)
+	rows, err := stmt.Query(groupId)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		utils.LogFatal("RequestsQuery", err.Error())

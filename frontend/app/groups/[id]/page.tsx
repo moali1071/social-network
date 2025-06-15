@@ -2,8 +2,8 @@
 
 import { BackButton, Spinner } from "@/components/common";
 import { CreatePostCard, PostCard } from "@/components/home";
-import { EventsAndInvitationsTab } from "@/components/groups/EventsAndInvitationsTab";
 import { EventsTab } from "@/components/groups/EventsTab";
+import { InvitationsAndRequestsTab } from "@/components/groups";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { use, useEffect } from "react";
@@ -62,7 +62,7 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 				<TabsList>
 					<TabsTrigger value="posts">Posts</TabsTrigger>
 					<TabsTrigger value="events">Events</TabsTrigger>
-					<TabsTrigger value="invitations">Invitations</TabsTrigger>
+					<TabsTrigger value="invitationsandrequests">Invitations & Requests</TabsTrigger>
 				</TabsList>
 				<TabsContent value="posts">
 					<div className="flex flex-col gap-4">
@@ -86,8 +86,8 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 				<TabsContent value="events">
 					<EventsTab groupId={id} />
 				</TabsContent>
-				<TabsContent value="invitations">
-					<EventsAndInvitationsTab groupId={id} senderId={user?.id || 0} />
+				<TabsContent value="invitationsandrequests">
+					<InvitationsAndRequestsTab groupId={id} userId={user?.id || 0} />
 				</TabsContent>
 			</Tabs>
 		</div>
