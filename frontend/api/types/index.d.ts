@@ -24,3 +24,5 @@ export * from "./reaction";
 export * from "./group";
 export * from "./group-request";
 export * from "./chat";
+export * from "./notification";
+export * from "./follow";
