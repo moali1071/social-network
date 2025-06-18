@@ -2,17 +2,20 @@ import { MutationOptions } from "@/api/types";
 import { useAxios } from "@/api/hooks/useAxios";
 import { useMutation } from "@tanstack/react-query";
 
-interface EventsGoingBody {
+interface Params {
 	eventId: number;
+}
+
+interface EventsGoingBody {
 	userId: number;
 }
 
-export function useEventsGoing(options?: MutationOptions<void, EventsGoingBody>) {
+export function useGroupEventGoing(params: Params, options?: MutationOptions<void, EventsGoingBody>) {
 	const client = useAxios();
-	const mutationKey = ["event", "going"];
+	const mutationKey = ["group", "event", "going"];
 
 	const mutationFn = async (body: EventsGoingBody) => {
-		const response = await client.post("/events/going", body);
+		const response = await client.post(`/groups/events/${params.eventId}/going`, body);
 		return response?.data;
 	};
 

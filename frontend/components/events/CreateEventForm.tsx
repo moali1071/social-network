@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { CreateEventBody, useEventCreate } from "@/api/endpoints/events/useEventCreate";
+import { CreateGroupEventBody, useGroupEventCreate } from "@/api/endpoints/groups/events/useGroupEventCreate";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -37,7 +37,7 @@ export const CreateEventForm = (props: CreateEventFormProps) => {
 
 	const { user } = useAuth();
 
-	const form = useForm<Omit<CreateEventBody, "groupId" | "authorId">>({
+	const form = useForm<Omit<CreateGroupEventBody, "groupId" | "authorId">>({
 		resolver: zodResolver(formSchema),
 		defaultValues: {
 			title: "",
@@ -47,19 +47,22 @@ export const CreateEventForm = (props: CreateEventFormProps) => {
 		},
 	});
 
-	const { mutate, isPending } = useEventCreate({
-		onError: () => {
-			toast.error("Failed to create event.");
+	const { mutate, isPending } = useGroupEventCreate(
+		{ groupId: Number(groupId) },
+		{
+			onError: () => {
+				toast.error("Failed to create event.");
+			},
+			onSuccess: () => {
+				toast.success("Event created successfully.");
+				form.reset();
+				queryClient.invalidateQueries({
+					queryKey: ["group", "events", groupId],
+				});
+				onSuccess?.();
+			},
 		},
-		onSuccess: () => {
-			toast.success("Event created successfully.");
-			form.reset();
-			queryClient.invalidateQueries({
-				queryKey: ["group", "events", groupId],
-			});
-			onSuccess?.();
-		},
-	});
+	);
 
 	const queryClient = useQueryClient();
 
@@ -69,10 +72,9 @@ export const CreateEventForm = (props: CreateEventFormProps) => {
 		return date.toISOString();
 	};
 
-	const onSubmit: SubmitHandler<Omit<CreateEventBody, "groupId" | "authorId">> = async data => {
+	const onSubmit: SubmitHandler<Omit<CreateGroupEventBody, "groupId" | "authorId">> = async data => {
 		mutate({
 			...data,
-			groupId: Number(groupId),
 			authorId: user?.id || 0,
 			startDate: toRFC3339(data.startDate),
 			endDate: toRFC3339(data.endDate),

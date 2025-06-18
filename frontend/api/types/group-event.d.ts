@@ -1,4 +1,4 @@
-export interface IEvent {
+export interface IGroupEvent {
 	id: number;
 	groupId: number;
 	title: string;

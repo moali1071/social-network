@@ -1,7 +1,7 @@
 import { CreateEventDialog, EventCard } from "../events";
 import { Spinner } from "../common";
 import { useEffect } from "react";
-import { useFetchEvents } from "@/api/endpoints/events";
+import { useFetchGroupEvents } from "@/api/endpoints/groups/events";
 import { useInView } from "react-intersection-observer";
 
 interface EventsTabProps {
@@ -17,7 +17,7 @@ export const EventsTab = (props: EventsTabProps) => {
 		isLoading,
 		isFetchingNextPage,
 		fetchNextPage,
-	} = useFetchEvents({ groupId, limit: 10, offset: 0 });
+	} = useFetchGroupEvents({ groupId, limit: 10, offset: 0 });
 
 	const { ref, inView } = useInView();
 

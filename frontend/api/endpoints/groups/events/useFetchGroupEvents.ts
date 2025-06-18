@@ -1,4 +1,4 @@
-import { IEvent } from "@/api/types/event";
+import { IGroupEvent } from "@/api/types/group-event";
 import { InfiniteQueryOptions, IUser } from "@/api/types";
 import { useAxios } from "@/api/hooks/useAxios";
 import { useInfiniteQuery } from "@tanstack/react-query";
@@ -9,7 +9,7 @@ interface Params {
 	offset?: number;
 }
 
-export interface Event extends IEvent {
+export interface GroupEvent extends IGroupEvent {
 	author: IUser;
 	goingCount: number;
 	notGoingCount: number;
@@ -17,7 +17,7 @@ export interface Event extends IEvent {
 }
 
 interface EventsResponse {
-	events: Event[];
+	events: GroupEvent[];
 }
 
 interface Response {
@@ -26,7 +26,7 @@ interface Response {
 	totalCount: number;
 }
 
-export function useFetchEvents({ groupId, limit, offset }: Params, options?: InfiniteQueryOptions<Response>) {
+export function useFetchGroupEvents({ groupId, limit, offset }: Params, options?: InfiniteQueryOptions<Response>) {
 	const client = useAxios();
 	const queryKey = ["group", "events", groupId];
 

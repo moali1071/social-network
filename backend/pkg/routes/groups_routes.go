@@ -3,6 +3,7 @@ package routes
 import (
 	"net/http"
 	"social-network/pkg/handlers/groups"
+	groupevents "social-network/pkg/handlers/groups/events"
 )
 
 func GroupsRoutes() {
@@ -12,8 +13,16 @@ func GroupsRoutes() {
 	http.HandleFunc("GET /groups/joined", groups.GroupsJoinedHandler)
 	http.HandleFunc("GET /groups/joined/count", groups.GroupsJoinedCountHandler)
 	http.HandleFunc("POST /groups/create", groups.GroupsCreateHandler)
+
 	http.HandleFunc("GET /groups/{groupId}/posts", groups.GroupsPostsHandler)
 	http.HandleFunc("GET /groups/{groupId}/posts/count", groups.GroupsPostsCountHandler)
+
 	http.HandleFunc("GET /groups/{groupId}/members", groups.GroupsMembersHandler)
 	http.HandleFunc("GET /groups/{groupId}/members/count", groups.GroupsMembersCountHandler)
+
+	http.HandleFunc("GET /groups/{groupId}/events", groupevents.GroupEventsHandler)
+	http.HandleFunc("GET /groups/{groupId}/events/count", groupevents.GroupEventsCountHandler)
+	http.HandleFunc("POST /groups/events/{eventId}/going", groupevents.GroupEventGoingHandler)
+	http.HandleFunc("POST /groups/events/{eventId}/not-going", groupevents.GroupEventNotGoingHandler)
+	http.HandleFunc("POST /groups/{groupId}/events/create", groupevents.EventsCreateHandler)
 }

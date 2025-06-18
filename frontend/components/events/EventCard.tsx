@@ -7,7 +7,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
-import { Event, useEventsGoing, useEventsNotGoing } from "@/api/endpoints/events";
+import { GroupEvent, useGroupEventGoing, useGroupEventNotGoing } from "@/api/endpoints/groups/events";
 import { Separator } from "../ui/separator";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -17,7 +17,7 @@ import { useState } from "react";
 import dayjs from "dayjs";
 
 interface EventCardProps {
-	event: Event;
+	event: GroupEvent;
 }
 
 export const EventCard = (props: EventCardProps) => {
@@ -27,25 +27,31 @@ export const EventCard = (props: EventCardProps) => {
 
 	const queryClient = useQueryClient();
 
-	const { mutate: markGoing } = useEventsGoing({
-		onError: () => {
-			toast.error("Failed to mark as going");
+	const { mutate: markGoing } = useGroupEventGoing(
+		{ eventId: event.id },
+		{
+			onError: () => {
+				toast.error("Failed to mark as going");
+			},
+			onSuccess: () => {
+				queryClient.invalidateQueries({ queryKey: ["group", "events"] });
+				toast.success("Marked as going!");
+			},
 		},
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["group", "events"] });
-			toast.success("Marked as going!");
-		},
-	});
+	);
 
-	const { mutate: markNotGoing } = useEventsNotGoing({
-		onError: () => {
-			toast.error("Failed to mark as not going");
+	const { mutate: markNotGoing } = useGroupEventNotGoing(
+		{ eventId: event.id },
+		{
+			onError: () => {
+				toast.error("Failed to mark as not going");
+			},
+			onSuccess: () => {
+				queryClient.invalidateQueries({ queryKey: ["group", "events"] });
+				toast.success("Marked as not going!");
+			},
 		},
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["group", "events"] });
-			toast.success("Marked as not going!");
-		},
-	});
+	);
 
 	const [open, setOpen] = useState(false);
 
@@ -152,7 +158,7 @@ export const EventCard = (props: EventCardProps) => {
 						<Button
 							className="rounded-br-none rounded-tr-none min-w-28 max-w-28"
 							variant="blue"
-							onClick={() => markGoing({ eventId: event.id, userId: user?.id || 0 })}
+							onClick={() => markGoing({ userId: user?.id || 0 })}
 						>
 							Going
 						</Button>
@@ -160,7 +166,7 @@ export const EventCard = (props: EventCardProps) => {
 						<Button
 							className="rounded-bl-none rounded-tl-none min-w-28 max-w-28"
 							variant="destructive"
-							onClick={() => markNotGoing({ eventId: event.id, userId: user?.id || 0 })}
+							onClick={() => markNotGoing({ userId: user?.id || 0 })}
 						>
 							Not Going
 						</Button>

@@ -32,7 +32,6 @@ func main() {
 	routes.MiscRoutes()
 	routes.GroupsRoutes()
 	routes.InvitationsRoutes()
-	routes.EventsRoutes()
 	routes.ChatsRoutes()
 	routes.NotificationsRoutes()
 

@@ -1,4 +1,4 @@
-package events
+package groupevents
 
 import (
 	"encoding/json"
@@ -9,7 +9,6 @@ import (
 )
 
 type EventCreateBody struct {
-	GroupId     int       `json:"groupId"`
 	Title       string    `json:"title"`
 	Description string    `json:"description"`
 	StartDate   time.Time `json:"startDate"`
@@ -18,6 +17,8 @@ type EventCreateBody struct {
 }
 
 func EventsCreateHandler(w http.ResponseWriter, r *http.Request) {
+	groupId := r.PathValue("groupId")
+
 	var body EventCreateBody
 	err := json.NewDecoder(r.Body).Decode(&body)
 	if err != nil {
@@ -36,7 +37,7 @@ func EventsCreateHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
-	result, err := stmt.Exec(body.GroupId, body.Title, body.Description, body.StartDate, body.EndDate, body.AuthorId)
+	result, err := stmt.Exec(groupId, body.Title, body.Description, body.StartDate, body.EndDate, body.AuthorId)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		utils.LogInfo("EventCreateHandler", "Error executing query: %v", err)

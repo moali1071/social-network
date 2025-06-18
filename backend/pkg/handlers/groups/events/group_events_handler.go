@@ -1,4 +1,4 @@
-package events
+package groupevents
 
 import (
 	"encoding/json"
@@ -8,7 +8,7 @@ import (
 	"strconv"
 )
 
-func EventsHandler(w http.ResponseWriter, r *http.Request) {
+func GroupEventsHandler(w http.ResponseWriter, r *http.Request) {
 	groupId := r.PathValue("groupId")
 	limitStr := r.URL.Query().Get("limit")
 	offsetStr := r.URL.Query().Get("offset")

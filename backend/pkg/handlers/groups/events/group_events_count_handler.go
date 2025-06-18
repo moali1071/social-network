@@ -1,4 +1,4 @@
-package events
+package groupevents
 
 import (
 	"encoding/json"
@@ -7,7 +7,7 @@ import (
 	"social-network/pkg/utils"
 )
 
-func EventsCountHandler(w http.ResponseWriter, r *http.Request) {
+func GroupEventsCountHandler(w http.ResponseWriter, r *http.Request) {
 	groupId := r.PathValue("groupId")
 
 	query := `SELECT COUNT(*) FROM GroupEvents WHERE groupId = ?;`
@@ -15,7 +15,7 @@ func EventsCountHandler(w http.ResponseWriter, r *http.Request) {
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("EventsCountHandler", err.Error())
+		utils.LogInfo("GroupEventsCountHandler", err.Error())
 		return
 	}
 	defer stmt.Close()
@@ -24,7 +24,7 @@ func EventsCountHandler(w http.ResponseWriter, r *http.Request) {
 	err = stmt.QueryRow(groupId).Scan(&count)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("EventsCountHandler", err.Error())
+		utils.LogInfo("GroupEventsCountHandler", err.Error())
 		return
 	}
 

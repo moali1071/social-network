@@ -1,4 +1,4 @@
-package events
+package groupevents
 
 import (
 	"encoding/json"
@@ -8,32 +8,33 @@ import (
 )
 
 type EventNotGoingBody struct {
-	EventId int `json:"eventId"`
-	UserId  int `json:"userId"`
+	UserId int `json:"userId"`
 }
 
-func EventsNotGoingHandler(w http.ResponseWriter, r *http.Request) {
+func GroupEventNotGoingHandler(w http.ResponseWriter, r *http.Request) {
+	eventId := r.PathValue("eventId")
+
 	var body EventNotGoingBody
 	err := json.NewDecoder(r.Body).Decode(&body)
 	if err != nil {
-		utils.LogInfo("EventsNotGoingHandler", "Error decoding request body: %v", err)
+		utils.LogInfo("GroupEventNotGoingHandler", "Error decoding request body: %v", err)
 		http.Error(w, "Bad Request", http.StatusBadRequest)
 		return
 	}
 
 	queryDelete := `DELETE FROM GroupEventUsers WHERE userId = ? AND groupEventId = ?;`
-	_, err = sqlite.GetDB().Exec(queryDelete, body.UserId, body.EventId)
+	_, err = sqlite.GetDB().Exec(queryDelete, body.UserId, eventId)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("EventsNotGoingHandler", "Error Deleting previous query: %v", err)
+		utils.LogInfo("GroupEventNotGoingHandler", "Error Deleting previous query: %v", err)
 		return
 	}
 
 	queryInsert := `INSERT INTO GroupEventUsers (userId, groupEventId, status) VALUES (?, ?, 'Not Going');`
-	_, err = sqlite.GetDB().Exec(queryInsert, body.UserId, body.EventId)
+	_, err = sqlite.GetDB().Exec(queryInsert, body.UserId, eventId)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("EventsNotGoingHandler", "Error inserting query: %v", err)
+		utils.LogInfo("GroupEventNotGoingHandler", "Error inserting query: %v", err)
 		return
 	}
 
