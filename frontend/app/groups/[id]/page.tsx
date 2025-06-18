@@ -45,6 +45,7 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 
 	const group = data?.group;
 	const posts = postsData?.pages.flatMap(page => page.posts) || [];
+	const isAuthor = user?.id === group?.authorId;
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -87,7 +88,7 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 					<EventsTab groupId={id} />
 				</TabsContent>
 				<TabsContent value="invitationsandrequests">
-					<InvitationsAndRequestsTab groupId={id} userId={user?.id || 0} />
+					<InvitationsAndRequestsTab groupId={id} isAuthor={isAuthor} userId={user?.id || 0} />
 				</TabsContent>
 			</Tabs>
 		</div>

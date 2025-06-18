@@ -31,12 +31,12 @@ export function useFetchGroupEvents({ groupId, limit, offset }: Params, options?
 	const queryKey = ["group", "events", groupId];
 
 	const fetchTotalCount = async (): Promise<number> => {
-		const response = await client.get(`/events/${groupId}/count`);
+		const response = await client.get(`/groups/${groupId}/events/count`);
 		return response.data.eventsCount;
 	};
 
 	const request = async ({ pageParam = 0 }: { pageParam?: number }): Promise<Response> => {
-		const response = await client.get(`/events/${groupId}`, {
+		const response = await client.get(`/groups/${groupId}/events`, {
 			params: {
 				limit: limit || 10,
 				offset: pageParam,

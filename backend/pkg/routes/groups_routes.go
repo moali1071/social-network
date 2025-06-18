@@ -24,6 +24,8 @@ func GroupsRoutes() {
 	http.HandleFunc("GET /groups/{groupId}/requests", grouprequests.GroupRequestsHandler)
 	http.HandleFunc("GET /groups/{groupId}/requests/count", grouprequests.GroupRequestsCountHandler)
 	http.HandleFunc("POST /groups/{groupId}/requests", grouprequests.GroupRequestToJoinHandler)
+	http.HandleFunc("POST /groups/requests/{requestId}/accept", grouprequests.GroupRequestAcceptHandler)
+	http.HandleFunc("POST /groups/requests/{requestId}/reject", grouprequests.GroupRequestRejectHandler)
 
 	http.HandleFunc("GET /groups/{groupId}/events", groupevents.GroupEventsHandler)
 	http.HandleFunc("GET /groups/{groupId}/events/count", groupevents.GroupEventsCountHandler)
