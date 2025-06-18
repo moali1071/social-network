@@ -9,7 +9,7 @@ import (
 
 func RequestsHandler(w http.ResponseWriter, r *http.Request) {
 	params := r.URL.Query()
-	userId := params.Get("user")
+	userId := r.PathValue("userId")
 	limit := params.Get("limit")
 	offset := params.Get("offset")
 
