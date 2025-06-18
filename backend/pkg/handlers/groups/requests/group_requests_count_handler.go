@@ -1,4 +1,4 @@
-package invitations
+package grouprequests
 
 import (
 	"encoding/json"
@@ -7,7 +7,7 @@ import (
 	"social-network/pkg/utils"
 )
 
-func RequestsCountHandler(w http.ResponseWriter, r *http.Request) {
+func GroupRequestsCountHandler(w http.ResponseWriter, r *http.Request) {
 	groupId := r.PathValue("groupId")
 
 	query := `SELECT COUNT(*) AS requestCount
@@ -19,7 +19,7 @@ func RequestsCountHandler(w http.ResponseWriter, r *http.Request) {
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("RequestsCountHandler", err.Error())
+		utils.LogInfo("GroupRequestsCountHandler", err.Error())
 		return
 	}
 	defer stmt.Close()
@@ -28,7 +28,7 @@ func RequestsCountHandler(w http.ResponseWriter, r *http.Request) {
 	err = stmt.QueryRow(groupId).Scan(&count)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("RequestsCountHandler", err.Error())
+		utils.LogInfo("GroupRequestsCountHandler", err.Error())
 		return
 	}
 

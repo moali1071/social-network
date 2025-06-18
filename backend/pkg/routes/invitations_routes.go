@@ -1,16 +1,11 @@
 package routes
 
-import (
-	"net/http"
-	"social-network/pkg/handlers/invitations"
-)
-
 func InvitationsRoutes() {
 	// http.HandleFunc("GET /invitations/{userId}", invitations.InvitationsHandler)
 	// http.HandleFunc("GET /invitations/{userId}/count", invitations.InvitationsCountHandler)
-	http.HandleFunc("GET /requests/{groupId}", invitations.RequestsHandler)
-	http.HandleFunc("GET /requests/{groupId}/count", invitations.RequestsCountHandler)
-	http.HandleFunc("POST /requests/user", invitations.RequestsToJoinHandler)
+	// http.HandleFunc("GET /requests/{groupId}", grouprequests.GroupRequestsHandler)
+	// http.HandleFunc("GET /requests/{groupId}/count", grouprequests.GroupRequestsCountHandler)
+	// http.HandleFunc("POST /requests/user", grouprequests.GroupRequestToJoinHandler)
 	// http.HandleFunc("POST /invitations/sent", invitations.InvitationSentHandler)
 	// http.HandleFunc("POST /invitations/accept/user", invitations.InvitationAcceptedByUserHandler)
 	// http.HandleFunc("POST /invitations/reject/user", invitations.InvitationRejectedByUserHandler)

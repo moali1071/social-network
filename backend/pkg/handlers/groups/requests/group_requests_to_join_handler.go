@@ -1,4 +1,4 @@
-package invitations
+package grouprequests
 
 import (
 	"encoding/json"
@@ -7,16 +7,17 @@ import (
 	"social-network/pkg/utils"
 )
 
-type RequestCreateBody struct {
+type GroupRequestToJoinBody struct {
 	SenderId int `json:"senderId"`
-	GroupId  int `json:"groupId"`
 }
 
-func RequestsToJoinHandler(w http.ResponseWriter, r *http.Request) {
-	var body RequestCreateBody
+func GroupRequestToJoinHandler(w http.ResponseWriter, r *http.Request) {
+	groupId := r.PathValue("groupId")
+
+	var body GroupRequestToJoinBody
 	err := json.NewDecoder(r.Body).Decode(&body)
 	if err != nil {
-		utils.LogInfo("RequestToJoinHandler", "Error decoding request body: %v", err)
+		utils.LogInfo("GroupRequestToJoinHandler", "Error decoding request body: %v", err)
 		http.Error(w, "Bad Request", http.StatusBadRequest)
 		return
 	}
@@ -27,15 +28,15 @@ func RequestsToJoinHandler(w http.ResponseWriter, r *http.Request) {
 		WHERE senderId = ? AND groupId = ? AND status = 'Pending'
 	)`
 
-	err = sqlite.GetDB().QueryRow(checkQuery, body.SenderId, body.GroupId).Scan(&exists)
+	err = sqlite.GetDB().QueryRow(checkQuery, body.SenderId, groupId).Scan(&exists)
 	if err != nil {
-		utils.LogInfo("RequestToJoinHandler", "Error checking existing request: %v", err)
+		utils.LogInfo("GroupRequestToJoinHandler", "Error checking existing request: %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
 	if exists {
-		utils.LogInfo("RequestToJoinHandler", "Duplicate request found for user %d, group %d", body.SenderId, body.GroupId)
+		utils.LogInfo("GroupRequestToJoinHandler", "Duplicate request found for user %d, group %s", body.SenderId, groupId)
 		http.Error(w, "Request already pending", http.StatusConflict)
 		return
 	}
@@ -43,9 +44,9 @@ func RequestsToJoinHandler(w http.ResponseWriter, r *http.Request) {
 	// Get authorId for the group
 	var authorId int
 	authorQuery := `SELECT authorId FROM Groups WHERE id = ?`
-	err = sqlite.GetDB().QueryRow(authorQuery, body.GroupId).Scan(&authorId)
+	err = sqlite.GetDB().QueryRow(authorQuery, groupId).Scan(&authorId)
 	if err != nil {
-		utils.LogInfo("RequestToJoinHandler", "Error fetching authorId for group %d: %v", body.GroupId, err)
+		utils.LogInfo("GroupRequestToJoinHandler", "Error fetching authorId for group %s: %v", groupId, err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
@@ -55,22 +56,22 @@ func RequestsToJoinHandler(w http.ResponseWriter, r *http.Request) {
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("RequestToJoinHandler", "Error preparing query: %v", err)
+		utils.LogInfo("GroupRequestToJoinHandler", "Error preparing query: %v", err)
 		return
 	}
 	defer stmt.Close()
 
-	result, err := stmt.Exec(body.SenderId, authorId, body.GroupId)
+	result, err := stmt.Exec(body.SenderId, authorId, groupId)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("RequestToJoinHandler", "Error executing query: %v", err)
+		utils.LogInfo("GroupRequestToJoinHandler", "Error executing query: %v", err)
 		return
 	}
 
 	requestId, err := result.LastInsertId()
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("RequestToJoinHandler", "Error getting last insert id: %v", err)
+		utils.LogInfo("GroupRequestToJoinHandler", "Error getting last insert id: %v", err)
 		return
 	}
 

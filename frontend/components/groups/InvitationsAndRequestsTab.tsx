@@ -1,6 +1,6 @@
 import { Button } from "../ui/button";
 import { Spinner, UserAvatar } from "../common";
-import { useFetchRequests } from "@/api/endpoints/invitations";
+import { useFetchGroupRequests } from "@/api/endpoints/groups/requests";
 import dayjs from "dayjs";
 
 interface InvitationsAndRequestsTabProps {
@@ -11,7 +11,7 @@ interface InvitationsAndRequestsTabProps {
 export const InvitationsAndRequestsTab = (props: InvitationsAndRequestsTabProps) => {
 	const { groupId, userId } = props;
 
-	const { data, isLoading } = useFetchRequests({ groupId });
+	const { data, isLoading } = useFetchGroupRequests({ groupId });
 
 	return (
 		<div className="grid grid-cols-1 md:grid-cols-[1fr_1fr] gap-4">

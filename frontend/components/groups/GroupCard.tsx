@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { IGroup } from "@/api/types";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { useRequestsToJoin } from "@/api/endpoints/invitations/useRequestsToJoin";
+import { useGroupRequestToJoin } from "@/api/endpoints/groups/requests/useGroupRequestToJoin";
 import { useRouter } from "next/navigation";
 
 interface Group extends IGroup {
@@ -19,21 +19,21 @@ interface Props {
 export default function GroupCard({ group }: Props) {
 	const { user } = useAuth();
 	const router = useRouter();
-	const { mutate, isError, isSuccess } = useRequestsToJoin();
+	const { mutate, isError, isSuccess } = useGroupRequestToJoin({ groupId: group.id });
 
 	const handleToJoinRequest = () => {
-		if (user?.id) {
-			mutate(
-				{ senderId: user.id, groupId: group.id },
-				{
-					onError: error => {
-						if (error) {
-							toast.error("You have already sent a request to join this group.");
-						}
-					},
+		if (!user?.id) return;
+
+		mutate(
+			{ senderId: user.id },
+			{
+				onError: error => {
+					if (error) {
+						toast.error("You have already sent a request to join this group.");
+					}
 				},
-			);
-		}
+			},
+		);
 	};
 
 	return (

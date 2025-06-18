@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"social-network/pkg/handlers/groups"
 	groupevents "social-network/pkg/handlers/groups/events"
+	grouprequests "social-network/pkg/handlers/groups/requests"
 )
 
 func GroupsRoutes() {
@@ -19,6 +20,10 @@ func GroupsRoutes() {
 
 	http.HandleFunc("GET /groups/{groupId}/members", groups.GroupsMembersHandler)
 	http.HandleFunc("GET /groups/{groupId}/members/count", groups.GroupsMembersCountHandler)
+
+	http.HandleFunc("GET /groups/{groupId}/requests", grouprequests.GroupRequestsHandler)
+	http.HandleFunc("GET /groups/{groupId}/requests/count", grouprequests.GroupRequestsCountHandler)
+	http.HandleFunc("POST /groups/{groupId}/requests", grouprequests.GroupRequestToJoinHandler)
 
 	http.HandleFunc("GET /groups/{groupId}/events", groupevents.GroupEventsHandler)
 	http.HandleFunc("GET /groups/{groupId}/events/count", groupevents.GroupEventsCountHandler)

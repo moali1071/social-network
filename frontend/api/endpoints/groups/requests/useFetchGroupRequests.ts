@@ -14,12 +14,12 @@ interface Response {
 	requests: Requests[];
 }
 
-export function useFetchRequests({ groupId }: Params, options?: QueryOptions<Response>) {
+export function useFetchGroupRequests(params: Params, options?: QueryOptions<Response>) {
 	const client = useAxios();
-	const queryKey = ["group", "requests", groupId];
+	const queryKey = ["group", "requests", params.groupId];
 
 	const request = async (): Promise<Response> => {
-		const response = await client.get(`/requests/${groupId}`);
+		const response = await client.get(`/groups/${params.groupId}/requests`);
 
 		return response?.data;
 	};

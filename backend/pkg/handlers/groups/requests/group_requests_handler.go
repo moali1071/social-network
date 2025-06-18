@@ -1,4 +1,4 @@
-package invitations
+package grouprequests
 
 import (
 	"encoding/json"
@@ -7,7 +7,7 @@ import (
 	"social-network/pkg/utils"
 )
 
-func RequestsHandler(w http.ResponseWriter, r *http.Request) {
+func GroupRequestsHandler(w http.ResponseWriter, r *http.Request) {
 	groupId := r.PathValue("groupId")
 
 	query := `SELECT json_object(
@@ -37,7 +37,7 @@ func RequestsHandler(w http.ResponseWriter, r *http.Request) {
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("RequestsHandler", err.Error())
+		utils.LogInfo("GroupRequestsHandler", err.Error())
 		return
 	}
 	defer stmt.Close()
@@ -45,7 +45,7 @@ func RequestsHandler(w http.ResponseWriter, r *http.Request) {
 	rows, err := stmt.Query(groupId)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogFatal("RequestsQuery", err.Error())
+		utils.LogInfo("GroupRequestsHandler", err.Error())
 		return
 	}
 	defer rows.Close()
@@ -55,8 +55,8 @@ func RequestsHandler(w http.ResponseWriter, r *http.Request) {
 		var requestJson string
 		err := rows.Scan(&requestJson)
 		if err != nil {
-			utils.LogFatal("RowsScanError", err.Error())
-			http.Error(w, "Failed to fetch requests", http.StatusInternalServerError)
+			utils.LogInfo("GroupRequestsHandler", "RowsScanError: %v", err)
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 			return
 		}
 		requests = append(requests, json.RawMessage(requestJson))
