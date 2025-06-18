@@ -69,7 +69,7 @@ func GroupEventsHandler(w http.ResponseWriter, r *http.Request) {
 	rows, err := sqlite.GetDB().Query(query, groupId, limit, offset)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("EventsHandler", err.Error())
+		utils.LogInfo("GroupEventsHandler", err.Error())
 		return
 	}
 	defer rows.Close()
@@ -79,8 +79,8 @@ func GroupEventsHandler(w http.ResponseWriter, r *http.Request) {
 		var eventJson string
 		err := rows.Scan(&eventJson)
 		if err != nil {
-			utils.LogInfo("RowsScanError", err.Error())
-			http.Error(w, "Failed to fetch events", http.StatusInternalServerError)
+			utils.LogInfo("GroupEventsHandler", "Error scanning row: %v", err)
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 			return
 		}
 		events = append(events, json.RawMessage(eventJson))

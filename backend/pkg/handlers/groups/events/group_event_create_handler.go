@@ -16,13 +16,13 @@ type EventCreateBody struct {
 	AuthorId    int       `json:"authorId"`
 }
 
-func EventsCreateHandler(w http.ResponseWriter, r *http.Request) {
+func GroupEventCreateHandler(w http.ResponseWriter, r *http.Request) {
 	groupId := r.PathValue("groupId")
 
 	var body EventCreateBody
 	err := json.NewDecoder(r.Body).Decode(&body)
 	if err != nil {
-		utils.LogInfo("EventsCreateHandler", "Error decoding request body: %v", err)
+		utils.LogInfo("GroupEventCreateHandler", "Error decoding request body: %v", err)
 		http.Error(w, "Bad Request", http.StatusBadRequest)
 		return
 	}
@@ -32,7 +32,7 @@ func EventsCreateHandler(w http.ResponseWriter, r *http.Request) {
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("EventCreateHandler", "Error preparing query: %v", err)
+		utils.LogInfo("GroupEventCreateHandler", "Error preparing query: %v", err)
 		return
 	}
 	defer stmt.Close()
@@ -40,14 +40,14 @@ func EventsCreateHandler(w http.ResponseWriter, r *http.Request) {
 	result, err := stmt.Exec(groupId, body.Title, body.Description, body.StartDate, body.EndDate, body.AuthorId)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("EventCreateHandler", "Error executing query: %v", err)
+		utils.LogInfo("GroupEventCreateHandler", "Error executing query: %v", err)
 		return
 	}
 
 	eventId, err := result.LastInsertId()
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		utils.LogInfo("EventCreateHandler", "Error getting last insert id: %v", err)
+		utils.LogInfo("GroupEventCreateHandler", "Error getting last insert id: %v", err)
 		return
 	}
 
