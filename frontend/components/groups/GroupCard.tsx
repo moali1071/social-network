@@ -24,9 +24,9 @@ export default function GroupCard({ group }: Props) {
 	const handleToJoinRequest = () => {
 		if (user?.id) {
 			mutate(
-				{ userId: user.id, receiverId: user.id, groupId: group.id },
+				{ senderId: user.id, groupId: group.id },
 				{
-					onError: (error: any) => {
+					onError: error => {
 						if (error) {
 							toast.error("You have already sent a request to join this group.");
 						}

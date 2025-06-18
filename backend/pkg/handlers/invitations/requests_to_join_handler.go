@@ -8,9 +8,8 @@ import (
 )
 
 type RequestCreateBody struct {
-	UserId     int `json:"userId"`
-	ReceiverId int `json:"receiverId"`
-	GroupId    int `json:"groupId"`
+	SenderId int `json:"senderId"`
+	GroupId  int `json:"groupId"`
 }
 
 func RequestsToJoinHandler(w http.ResponseWriter, r *http.Request) {
@@ -28,18 +27,28 @@ func RequestsToJoinHandler(w http.ResponseWriter, r *http.Request) {
 		WHERE senderId = ? AND groupId = ? AND status = 'Pending'
 	)`
 
-	err = sqlite.GetDB().QueryRow(checkQuery, body.UserId, body.GroupId).Scan(&exists)
+	err = sqlite.GetDB().QueryRow(checkQuery, body.SenderId, body.GroupId).Scan(&exists)
 	if err != nil {
 		utils.LogInfo("RequestToJoinHandler", "Error checking existing request: %v", err)
-        http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-        return
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
 	}
 
 	if exists {
-        utils.LogInfo("RequestToJoinHandler", "Duplicate request found for user %d, group %d", body.UserId, body.GroupId)
-        http.Error(w, "Request already pending", http.StatusConflict)
-        return
-    }
+		utils.LogInfo("RequestToJoinHandler", "Duplicate request found for user %d, group %d", body.SenderId, body.GroupId)
+		http.Error(w, "Request already pending", http.StatusConflict)
+		return
+	}
+
+	// Get authorId for the group
+	var authorId int
+	authorQuery := `SELECT authorId FROM Groups WHERE id = ?`
+	err = sqlite.GetDB().QueryRow(authorQuery, body.GroupId).Scan(&authorId)
+	if err != nil {
+		utils.LogInfo("RequestToJoinHandler", "Error fetching authorId for group %d: %v", body.GroupId, err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
 
 	query := `INSERT INTO GroupRequests (senderId, receiverId, groupId, type, status) VALUES (?, ?, ?, 'Request', 'Pending')`
 
@@ -51,7 +60,7 @@ func RequestsToJoinHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
-	result, err := stmt.Exec(body.UserId, body.ReceiverId, body.GroupId)
+	result, err := stmt.Exec(body.SenderId, authorId, body.GroupId)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		utils.LogInfo("RequestToJoinHandler", "Error executing query: %v", err)
