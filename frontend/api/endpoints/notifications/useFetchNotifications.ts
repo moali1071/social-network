@@ -8,7 +8,10 @@ interface Params {
 	offset?: number;
 }
 
-type Notification = Pick<INotification, "id" | "receiverId" | "createdAt" | "updatedAt" | "type" | "isRead"> & {
+export type NotificationStruct = Pick<
+	INotification,
+	"id" | "receiverId" | "createdAt" | "updatedAt" | "type" | "isRead"
+> & {
 	chat: Pick<IChat, "id" | "senderId" | "receiverId" | "groupId" | "message" | "attachments"> & {
 		user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
@@ -31,7 +34,7 @@ type Notification = Pick<INotification, "id" | "receiverId" | "createdAt" | "upd
 };
 
 interface NotificationsResponse {
-	notifications: Notification[];
+	notifications: NotificationStruct[];
 }
 
 interface Response {
