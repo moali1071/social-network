@@ -20,7 +20,7 @@ func RequestsHandler(w http.ResponseWriter, r *http.Request) {
 			'createdAt', createdAt,
 			'updatedAt', updatedAt,
 			'type', type,
-            'follow', json_object(
+            'follow_pending', json_object(
 				'id', fId,
 				'followerId', fFollowerId,
 				'followingId', fFollowingId,
@@ -31,7 +31,7 @@ func RequestsHandler(w http.ResponseWriter, r *http.Request) {
 					'profilePicture', followUserPfp
 				)
 			),
-            'groupRequest', json_object(
+            'group_request_pending', json_object(
 				'id', grId,
 				'senderId', grSenderId,
 				'receiverId', grReceiverId,

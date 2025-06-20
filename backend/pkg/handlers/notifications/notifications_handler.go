@@ -61,7 +61,7 @@ func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
 					'profilePicture', reactionUserPfp
 				)
 			),
-            'follow', json_object(
+            'follow_accepted', json_object(
 				'id', fId,
 				'followerId', fFollowerId,
 				'followingId', fFollowingId,
@@ -72,7 +72,7 @@ func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
 					'profilePicture', followUserPfp
 				)
 			),
-            'groupRequest', json_object(
+            'group_request_accepted', json_object(
 				'id', grId,
 				'senderId', grSenderId,
 				'receiverId', grReceiverId,

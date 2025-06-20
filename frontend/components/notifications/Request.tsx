@@ -1,0 +1,48 @@
+import { CardDescription } from "@/components/ui/card";
+import { RequestStruct } from "@/api/endpoints/notifications/useFetchRequests";
+import { UserAvatar } from "@/components/common";
+import dayjs from "dayjs";
+import Link from "next/link";
+import relativeTime from "dayjs/plugin/relativeTime";
+dayjs.extend(relativeTime);
+
+interface Props {
+	request: RequestStruct;
+}
+
+export const Request = ({ request }: Props) => {
+	const content = request[request.type as "follow_pending" | "group_request_pending"];
+	const user = {
+		id: content.user.id,
+		name: content.user.name,
+		nickname: content.user.nickname || "",
+		profilePicture: content.user.profilePicture || "",
+	};
+
+	return (
+		<div className="flex flex-row items-center py-3 px-2 hover:bg-gray-50 hover:dark:bg-[rgb(11,11,13)]">
+			<UserAvatar containerClassname="m-1 size-7" fallback={user.name} src={user.profilePicture} />
+			<div className="flex flex-row items-center justify-between w-full">
+				{request.type === "follow_pending" ? (
+					<p className="pl-2">
+						<Link className="font-bold hover:text-gray-400" href={`/profile/${user.id}`}>
+							{user.name}
+						</Link>{" "}
+						wants to follow you.
+					</p>
+				) : (
+					<p className="pl-2">
+						<Link className="font-bold decoration-gray-400" href={`/profile/${user.id}`}>
+							{user.name}
+						</Link>{" "}
+						has requested to join your{" "}
+						<Link className="italic hover:text-gray-400" href={`/groups/${request.group_request_pending.groupId}`}>
+							group.
+						</Link>
+					</p>
+				)}
+				<CardDescription className="text-xs">{dayjs(request.createdAt).fromNow()}</CardDescription>
+			</div>
+		</div>
+	);
+};

@@ -14,8 +14,8 @@ interface Props {
 export const Notification = ({ notification }: Props) => {
 	const router = useRouter();
 
-	const content = notification[notification.type as "chat" | "comment" | "follow" | "reaction" | "groupRequest"];
-	console.log("Notification content:", content);
+	const content =
+		notification[notification.type as "chat" | "comment" | "follow_accepted" | "reaction" | "group_request_accepted"];
 	const user = {
 		id: content.user.id,
 		name: content.user.name,
@@ -54,11 +54,13 @@ export const Notification = ({ notification }: Props) => {
 				link = "/messages";
 			}
 			break;
-		case "follow":
+		case "follow_accepted":
 			msg = `${user.name} started following you.`;
-			link = `/${user.id}`;
+			link = `/profile/${user.id}`;
 			break;
-		// case "groupRequest":
+		// case "group_request_accepted":
+		default:
+			return null;
 	}
 
 	return (

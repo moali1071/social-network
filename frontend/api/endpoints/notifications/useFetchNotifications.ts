@@ -24,11 +24,11 @@ export type NotificationStruct = Pick<
 		user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
 } & {
-	follow: Pick<IFollow, "id" | "followerId" | "followingId"> & {
+	follow_accepted: Pick<IFollow, "id" | "followerId" | "followingId"> & {
 		user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
 } & {
-	groupRequest: Pick<IGroupRequest, "id" | "senderId" | "receiverId" | "groupId" | "type" | "status"> & {
+	group_request_accepted: Pick<IGroupRequest, "id" | "senderId" | "receiverId" | "groupId" | "type" | "status"> & {
 		user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
 };
@@ -43,7 +43,7 @@ interface Response {
 	totalCount: number;
 }
 
-export function useFetchNotifications({ userId, limit = 10 }: Params, options?: InfiniteQueryOptions<Response>) {
+export function useFetchNotifications({ userId, limit = 15 }: Params, options?: InfiniteQueryOptions<Response>) {
 	const client = useAxios();
 	const queryKey = ["notifications", userId];
 
@@ -71,7 +71,7 @@ export function useFetchNotifications({ userId, limit = 10 }: Params, options?: 
 		initialPageParam: 0,
 		getNextPageParam: (lastPage, allPages) => {
 			const { totalCount } = lastPage;
-			const nextOffset = allPages.length * (limit || 10);
+			const nextOffset = allPages.length * (limit || 15);
 			return totalCount && nextOffset < totalCount ? nextOffset : undefined;
 		},
 		...options,
