@@ -40,6 +40,9 @@ export const EventCard = (props: EventCardProps) => {
 			},
 			onSuccess: () => {
 				queryClient.invalidateQueries({ queryKey: ["group", "events"] });
+				queryClient.invalidateQueries({
+					queryKey: ["group", "event", "user-status"],
+				});
 				toast.success("Marked as going!");
 			},
 		},
@@ -53,6 +56,9 @@ export const EventCard = (props: EventCardProps) => {
 			},
 			onSuccess: () => {
 				queryClient.invalidateQueries({ queryKey: ["group", "events"] });
+				queryClient.invalidateQueries({
+					queryKey: ["group", "event", "user-status"],
+				});
 				toast.success("Marked as not going!");
 			},
 		},
