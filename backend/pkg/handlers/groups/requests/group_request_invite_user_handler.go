@@ -8,8 +8,8 @@ import (
 )
 
 type GroupRequestInviteUserBody struct {
-	SenderId   string `json:"senderId"`
-	ReceiverId string `json:"receiverId"`
+	SenderId   int `json:"senderId"`
+	ReceiverId int `json:"receiverId"`
 }
 
 func GroupRequestInviteUserHandler(w http.ResponseWriter, r *http.Request) {

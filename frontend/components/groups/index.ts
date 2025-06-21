@@ -5,3 +5,5 @@ export * from "./EventsTab";
 export * from "./InvitationsAndRequestsTab";
 export * from "./PendingRequestCard";
 export * from "./PendingInviteCard";
+export * from "./GroupInviteUserDialog";
+export * from "./GroupInviteUser";

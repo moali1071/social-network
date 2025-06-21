@@ -2,9 +2,9 @@ import { Dispatch, SetStateAction, useState } from "react";
 import { Input } from "./ui/input";
 import { Skeleton } from "./ui/skeleton";
 import { useDebouncedCallback } from "use-debounce";
+import { useFetchSearchUsers } from "@/api/endpoints/misc/useFetchSearchUsers";
 import { UserAvatar } from "./common";
 import { useRouter } from "next/navigation";
-import { useSearchUsers } from "@/api/endpoints/misc/useSearchUsers";
 
 interface SearchUserDropdownProps {
 	setOpenDropdown: Dispatch<SetStateAction<boolean>>;
@@ -21,7 +21,7 @@ export const SearchUserDropdown = (props: SearchUserDropdownProps) => {
 		setSearch(q);
 	}, 1000);
 
-	const { data: searchData, isLoading } = useSearchUsers(
+	const { data: searchData, isLoading } = useFetchSearchUsers(
 		{ search, limit: 5, offset: 0 },
 		{ enabled: search.length > 0 },
 	);

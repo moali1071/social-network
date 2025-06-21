@@ -6,7 +6,7 @@ import { useDebouncedCallback } from "use-debounce";
 import { useEffect, useRef, useState } from "react";
 import { UserAvatar } from "@/components/common";
 import { useRouter } from "next/navigation";
-import { useSearchUsers } from "@/api/endpoints/misc/useSearchUsers";
+import { useFetchSearchUsers } from "@/api/endpoints/misc/useFetchSearchUsers";
 
 export default function Search() {
 	const [search, setSearch] = useState("");
@@ -18,7 +18,7 @@ export default function Search() {
 		setSearch(q);
 	}, 1000);
 
-	const { data: searchData, isLoading } = useSearchUsers(
+	const { data: searchData, isLoading } = useFetchSearchUsers(
 		{ search, limit: 5, offset: 0 },
 		{ enabled: search.length > 0 },
 	);

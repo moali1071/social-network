@@ -3,6 +3,7 @@ import { Spinner } from "../common";
 import { useEffect } from "react";
 import { useFetchGroupEvents } from "@/api/endpoints/groups/events";
 import { useInView } from "react-intersection-observer";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface EventsTabProps {
 	groupId: number;
@@ -10,6 +11,8 @@ interface EventsTabProps {
 
 export const EventsTab = (props: EventsTabProps) => {
 	const { groupId } = props;
+
+	const isMobile = useIsMobile();
 
 	const {
 		data: eventsData,
@@ -39,6 +42,19 @@ export const EventsTab = (props: EventsTabProps) => {
 
 	return (
 		<div>
+			{isMobile && (
+				<CreateEventDialog
+					buttonContent={
+						<div className="flex items-center gap-2">
+							<i className="fa-solid fa-plus"></i>
+							<span>Create Event</span>
+						</div>
+					}
+					buttonProps={{ className: "w-full mb-4" }}
+					groupId={groupId}
+				/>
+			)}
+
 			<div className="flex flex-col gap-4">
 				{eventsData?.pages.flatMap(page => page.events).length === 0 ? (
 					<p className="text-gray-400">No events available</p>
@@ -55,7 +71,7 @@ export const EventsTab = (props: EventsTabProps) => {
 
 			{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 
-			<CreateEventDialog groupId={groupId} tooltipContentProps={{ side: "left" }} />
+			{!isMobile && <CreateEventDialog groupId={groupId} tooltipContentProps={{ side: "left" }} />}
 		</div>
 	);
 };
