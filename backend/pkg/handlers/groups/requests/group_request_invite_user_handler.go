@@ -36,7 +36,7 @@ func GroupRequestInviteUserHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if exists {
-		utils.LogInfo("GroupRequestInviteUserHandler", "Duplicate request found for user %s, group %s", body.ReceiverId, groupId)
+		utils.LogInfo("GroupRequestInviteUserHandler", "Duplicate request found for user %v, group %s", body.ReceiverId, groupId)
 		http.Error(w, "Request already pending", http.StatusConflict)
 		return
 	}
@@ -56,7 +56,7 @@ func GroupRequestInviteUserHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !isMember {
-		utils.LogInfo("GroupRequestInviteUserHandler", "Sender %s is not a member of group %s", body.SenderId, groupId)
+		utils.LogInfo("GroupRequestInviteUserHandler", "Sender %v is not a member of group %v", body.SenderId, groupId)
 		http.Error(w, "Sender is not a member of the group", http.StatusForbidden)
 		return
 	}
