@@ -7,7 +7,12 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
-import { GroupEvent, useGroupEventGoing, useGroupEventNotGoing } from "@/api/endpoints/groups/events";
+import {
+	GroupEvent,
+	useFetchGroupEventUserStatus,
+	useGroupEventGoing,
+	useGroupEventNotGoing,
+} from "@/api/endpoints/groups/events";
 import { Separator } from "../ui/separator";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -52,6 +57,8 @@ export const EventCard = (props: EventCardProps) => {
 			},
 		},
 	);
+
+	const { data: userEventStatusData } = useFetchGroupEventUserStatus({ eventId: event.id, userId: user?.id || 0 });
 
 	const [open, setOpen] = useState(false);
 
@@ -157,6 +164,7 @@ export const EventCard = (props: EventCardProps) => {
 					<div className="flex items-center py-2">
 						<Button
 							className="rounded-br-none rounded-tr-none min-w-28 max-w-28"
+							disabled={userEventStatusData?.status === "Going"}
 							variant="blue"
 							onClick={() => markGoing({ userId: user?.id || 0 })}
 						>
@@ -165,6 +173,7 @@ export const EventCard = (props: EventCardProps) => {
 
 						<Button
 							className="rounded-bl-none rounded-tl-none min-w-28 max-w-28"
+							disabled={userEventStatusData?.status === "Not Going"}
 							variant="destructive"
 							onClick={() => markNotGoing({ userId: user?.id || 0 })}
 						>
