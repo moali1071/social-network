@@ -71,7 +71,7 @@ export const EventsTab = (props: EventsTabProps) => {
 
 			{isFetchingNextPage && <Spinner className="w-6 h-6 mx-auto" />}
 
-			{!isMobile && <CreateEventDialog groupId={groupId} tooltipContentProps={{ side: "left" }} />}
+			{!isMobile && <CreateEventDialog groupId={groupId} tooltipContentProps={{ side: "right" }} />}
 		</div>
 	);
 };

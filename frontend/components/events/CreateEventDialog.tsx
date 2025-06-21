@@ -23,7 +23,7 @@ export const CreateEventDialog = (props: CreateEventDialogProps) => {
 				<TooltipTrigger asChild>
 					<DialogTrigger asChild>
 						<Button
-							className="fixed bottom-4 right-4 z-10 w-14 h-14 rounded-full flex items-center justify-center"
+							className="fixed bottom-4 left-[17rem] z-10 w-14 h-14 rounded-full flex items-center justify-center"
 							{...buttonProps}
 						>
 							{buttonContent || <i className="fa-solid fa-plus"></i>}
