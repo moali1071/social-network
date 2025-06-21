@@ -27,6 +27,11 @@ func GroupsRoutes() {
 	http.HandleFunc("POST /groups/requests/{requestId}/accept", grouprequests.GroupRequestAcceptHandler)
 	http.HandleFunc("POST /groups/requests/{requestId}/reject", grouprequests.GroupRequestRejectHandler)
 
+	http.HandleFunc("GET /groups/{groupId}/requests/invites", grouprequests.GroupRequestInvitesHandler)
+	http.HandleFunc("POST /groups/{groupId}/requests/invite", grouprequests.GroupRequestInviteUserHandler)
+	http.HandleFunc("POST /groups/requests/invites/{requestId}/accept", grouprequests.GroupRequestInviteAcceptHandler)
+	http.HandleFunc("POST /groups/requests/invites/{requestId}/reject", grouprequests.GroupRequestInviteRejectHandler)
+
 	http.HandleFunc("GET /groups/{groupId}/events", groupevents.GroupEventsHandler)
 	http.HandleFunc("GET /groups/{groupId}/events/count", groupevents.GroupEventsCountHandler)
 	http.HandleFunc("POST /groups/events/{eventId}/going", groupevents.GroupEventGoingHandler)

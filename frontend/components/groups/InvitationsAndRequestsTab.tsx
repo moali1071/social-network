@@ -1,8 +1,9 @@
 import { Alert, AlertTitle } from "../ui/alert";
 import { CircleAlertIcon } from "lucide-react";
+import { PendingInviteCard } from "./PendingInviteCard";
 import { PendingRequestCard } from "./PendingRequestCard";
 import { Spinner } from "../common";
-import { useFetchGroupRequests } from "@/api/endpoints/groups/requests";
+import { useFetchGroupRequestInvites, useFetchGroupRequests } from "@/api/endpoints/groups/requests";
 
 interface InvitationsAndRequestsTabProps {
 	groupId: number;
@@ -14,12 +15,28 @@ export const InvitationsAndRequestsTab = (props: InvitationsAndRequestsTabProps)
 	const { groupId, userId, isAuthor } = props;
 
 	const { data, isLoading } = useFetchGroupRequests({ groupId }, { enabled: isAuthor });
+	const { data: invitationsData, isLoading: isLoadingInvitations } = useFetchGroupRequestInvites({ groupId });
 
 	return (
 		<div className="grid grid-cols-1 md:grid-cols-[1fr_1fr] gap-4">
-			<div>
+			<div className="flex flex-col gap-4">
 				<h3 className="text-lg font-semibold">Pending Invitations</h3>
-				{/* Render invitations here */}
+				{invitationsData?.invites && invitationsData.invites.length > 0 ? (
+					<ul className="space-y-2">
+						{invitationsData.invites.map(invite => (
+							<PendingInviteCard key={invite.id} invite={invite} />
+						))}
+					</ul>
+				) : isLoadingInvitations ? (
+					<Spinner className="h-10 w-10 mx-auto" />
+				) : (
+					<Alert variant="info">
+						<div className="flex items-center gap-2">
+							<CircleAlertIcon className="text-blue-500 dark:text-blue-400" />
+							<AlertTitle>No pending invitations found for this group.</AlertTitle>
+						</div>
+					</Alert>
+				)}
 			</div>
 
 			<div className="flex flex-col gap-4">

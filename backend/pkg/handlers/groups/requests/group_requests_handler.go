@@ -30,6 +30,7 @@ func GroupRequestsHandler(w http.ResponseWriter, r *http.Request) {
 	JOIN Users u ON gr.senderId = u.id
 	JOIN Groups g ON gr.groupId = g.id
 	WHERE gr.groupId = ? 
+	AND gr.type = 'Request'
 	AND gr.status = 'Pending'
 	ORDER BY gr.createdAt DESC
 	`
