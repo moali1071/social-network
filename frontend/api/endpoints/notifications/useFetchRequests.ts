@@ -16,6 +16,10 @@ export type RequestStruct = Pick<INotification, "id" | "receiverId" | "createdAt
 	group_request_pending: Pick<IGroupRequest, "id" | "senderId" | "receiverId" | "groupId" | "type" | "status"> & {
 		user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
+} & {
+	group_invite_pending: Pick<IGroupRequest, "id" | "senderId" | "receiverId" | "groupId" | "type" | "status"> & {
+		user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
+	};
 };
 
 interface RequestsResponse {

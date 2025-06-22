@@ -70,7 +70,7 @@ func RequestsHandler(w http.ResponseWriter, r *http.Request) {
     LEFT JOIN Users grUser on gr.senderId = grUser.id
 
 	WHERE n.receiverId = ?
-	AND n.type IN ('follow_pending', 'group_request_pending')
+	AND n.type IN ('follow_pending', 'group_request_pending', 'group_invite_pending')
 	ORDER BY n.createdAt DESC
 	LIMIT ? OFFSET ?
 	)`

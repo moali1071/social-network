@@ -12,7 +12,7 @@ interface Props {
 }
 
 export const Request = ({ request }: Props) => {
-	const content = request[request.type as "follow_pending" | "group_request_pending"];
+	const content = request[request.type as "follow_pending" | "group_request_pending" | "group_invite_pending"];
 	const user = {
 		id: content.user.id,
 		name: content.user.name,
@@ -31,13 +31,23 @@ export const Request = ({ request }: Props) => {
 						</Link>{" "}
 						wants to follow you.
 					</p>
-				) : (
+				) : request.type === "group_request_pending" ? (
 					<p className="pl-2">
 						<Link className="font-bold hover:text-gray-400" href={`/profile/${user.id}`}>
 							{user.name}
 						</Link>{" "}
 						has requested to join your{" "}
 						<Link className="italic hover:text-gray-400" href={`/groups/${request.group_request_pending.groupId}`}>
+							group.
+						</Link>
+					</p>
+				) : (
+					<p className="pl-2">
+						<Link className="font-bold hover:text-gray-400" href={`/profile/${user.id}`}>
+							{user.name}
+						</Link>{" "}
+						has invited you to join their{" "}
+						<Link className="italic hover:text-gray-400" href={`/groups/${request.group_invite_pending.groupId}`}>
 							group.
 						</Link>
 					</p>

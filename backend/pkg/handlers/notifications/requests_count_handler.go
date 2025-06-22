@@ -11,7 +11,7 @@ func RequestsCountHandler(w http.ResponseWriter, r *http.Request) {
 	userId := r.PathValue("userId")
 
 	query := `SELECT COUNT(*) AS count FROM notifications
-	WHERE receiverId = ? AND type IN ('follow_pending', 'group_request_pending')`
+	WHERE receiverId = ? AND type IN ('follow_pending', 'group_request_pending', 'group_invite_pending')`
 
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
