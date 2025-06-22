@@ -1,4 +1,5 @@
 import { CardDescription } from "@/components/ui/card";
+import { RequestButton } from "./RequestButton";
 import { RequestStruct } from "@/api/endpoints/notifications/useFetchRequests";
 import { UserAvatar } from "@/components/common";
 import dayjs from "dayjs";
@@ -32,7 +33,7 @@ export const Request = ({ request }: Props) => {
 					</p>
 				) : (
 					<p className="pl-2">
-						<Link className="font-bold decoration-gray-400" href={`/profile/${user.id}`}>
+						<Link className="font-bold hover:text-gray-400" href={`/profile/${user.id}`}>
 							{user.name}
 						</Link>{" "}
 						has requested to join your{" "}
@@ -41,7 +42,11 @@ export const Request = ({ request }: Props) => {
 						</Link>
 					</p>
 				)}
-				<CardDescription className="text-xs">{dayjs(request.createdAt).fromNow()}</CardDescription>
+				<div className="flex flex-row items-center gap-2">
+					<RequestButton type="accept" />
+					<RequestButton type="reject" />
+					<CardDescription className="text-xs pl-2">{dayjs(request.createdAt).fromNow()}</CardDescription>
+				</div>
 			</div>
 		</div>
 	);
