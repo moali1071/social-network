@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"social-network/pkg/db/sqlite"
+	"social-network/pkg/handlers/notifications"
 	"social-network/pkg/utils"
 )
 
@@ -44,17 +45,42 @@ func FollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 
 	followQuery := "INSERT INTO follows (followerId, followingId, status) VALUES (?, ?, ?)"
 	status := "Accepted"
+	notificationsType := "follow_accepted"
 
 	if isPublic == "false" {
 		status = "Pending"
+		notificationsType = "follow_pending"
+
 	}
 
-	err = sqlite.PrepareAndExecute(followQuery, currentUserId, body.UserId, status)
+	stmt, err = sqlite.GetDB().Prepare(followQuery)
 	if err != nil {
-		utils.LogInfo("FollowRequestHandler", "Error adding follow request: %v", err)
+		utils.LogInfo("FollowRequestHandler", "Error preparing query: %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
-
+	defer stmt.Close()
+	
+	result, err := stmt.Exec(currentUserId, body.UserId, status)
+	if err != nil {
+		utils.LogInfo("FollowRequestHandler", "Error executing follow query: %v", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	
 	w.WriteHeader(http.StatusOK)
+
+	// create a notification
+	insertedID, err := result.LastInsertId()
+	if err != nil {
+		utils.LogInfo("FollowRequestHandler", "Error getting last insert ID: %v", err)
+		return
+	}
+
+	notifications.NotificationCreateHandler(notifications.NotificationBody{
+		ReceiverId: body.UserId,
+		Type:       notificationsType,
+		FollowsId:  int(insertedID),
+		IsRead:     false,
+	})
 }
