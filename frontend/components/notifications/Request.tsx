@@ -26,28 +26,28 @@ export const Request = ({ request }: Props) => {
 			<div className="flex flex-row items-center justify-between w-full">
 				{request.type === "follow_pending" ? (
 					<p className="pl-2">
-						<Link className="font-bold hover:text-gray-400" href={`/profile/${user.id}`}>
+						<Link className="font-bold hover:text-blue-400" href={`/profile/${user.id}`}>
 							{user.name}
 						</Link>{" "}
 						wants to follow you.
 					</p>
 				) : request.type === "group_request_pending" ? (
 					<p className="pl-2">
-						<Link className="font-bold hover:text-gray-400" href={`/profile/${user.id}`}>
+						<Link className="font-bold hover:text-blue-400" href={`/profile/${user.id}`}>
 							{user.name}
 						</Link>{" "}
 						has requested to join your{" "}
-						<Link className="italic hover:text-gray-400" href={`/groups/${request.group_request_pending.groupId}`}>
+						<Link className="italic hover:text-blue-400" href={`/groups/${request.group_request_pending.groupId}`}>
 							group.
 						</Link>
 					</p>
 				) : (
 					<p className="pl-2">
-						<Link className="font-bold hover:text-gray-400" href={`/profile/${user.id}`}>
+						<Link className="font-bold hover:text-blue-400" href={`/profile/${user.id}`}>
 							{user.name}
 						</Link>{" "}
 						has invited you to join their{" "}
-						<Link className="italic hover:text-gray-400" href={`/groups/${request.group_invite_pending.groupId}`}>
+						<Link className="italic hover:text-blue-400" href={`/groups/${request.group_invite_pending.groupId}`}>
 							group.
 						</Link>
 					</p>
