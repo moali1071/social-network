@@ -65,6 +65,10 @@ func CommentCreateHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if body.UserID == postAuthorId {
+		// If the comment is made by the post author, we don't need to create a notification
+		return
+	}
 	notifications.NotificationCreateHandler(notifications.NotificationBody{
 		ReceiverId: postAuthorId,
 		Type:       "comment",
