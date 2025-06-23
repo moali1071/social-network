@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/utils"
+	"social-network/pkg/ws"
 )
 
 type NotificationBody struct {
@@ -44,4 +45,16 @@ func NotificationCreateHandler(notif NotificationBody) {
 		return
 	}
 
+	var msgType string
+	switch notif.Type {
+	case "follow_pending", "group_request_pending", "group_invite_pending":
+		msgType = "NEW_REQUEST"
+	default:
+		msgType = "NEW_NOTIFICATION"
+	}
+		
+	ws.SendWSMessage(msgType, map[string]any{
+		"receiverId": float64(notif.ReceiverId),
+		"type": notif.Type,
+	})
 }
