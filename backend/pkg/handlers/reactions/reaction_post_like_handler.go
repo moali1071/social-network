@@ -1,6 +1,7 @@
 package reactions
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"social-network/pkg/db/sqlite"
@@ -24,38 +25,23 @@ func ReactionPostLikeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer r.Body.Close()
 
+	// ? dislike feature is not implemented yet
 	// Check if the user has already disliked the post
 	// If yes, remove the dislike
-
-	dislikeQuery := `DELETE FROM Reactions WHERE postId = ? AND authorId = ? AND reaction = ?`
-	err = sqlite.PrepareAndExecute(dislikeQuery, postId, body.UserId, "Dislike")
-	if err != nil {
-		utils.LogInfo("ReactionPostLikeHandler", "Error removing dislike: %v", err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		return
-	}
+	// dislikeQuery := `DELETE FROM Reactions WHERE postId = ? AND authorId = ? AND reaction = ?`
+	// err = sqlite.PrepareAndExecute(dislikeQuery, postId, body.UserId, "Dislike")
+	// if err != nil {
+	// 	utils.LogInfo("ReactionPostLikeHandler", "Error removing dislike: %v", err)
+	// 	http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+	// 	return
+	// }
 
 	// Check if the user has already liked the post
-	likesExistsQuery:= `SELECT EXISTS (SELECT 1 FROM Reactions WHERE authorId = ? AND postId = ? AND reaction = ?)`
-	var exists bool
-	err = sqlite.GetDB().QueryRow(likesExistsQuery, body.UserId, postId, "Like").Scan(&exists)
-	if err != nil {
-		utils.LogInfo("ReactionPostLikeHandler", "Error checking like: %v", err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		return
-	}
-
-	if exists {
-		// If yes, remove the like
-		likeQuery := `DELETE FROM Reactions WHERE postId = ? AND authorId = ? AND reaction = ?`
-		err = sqlite.PrepareAndExecute(likeQuery, postId, body.UserId, "Like")
-		if err != nil {
-			utils.LogInfo("ReactionPostLikeHandler", "Error removing like: %v", err)
-			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-			return
-		}
-	} else {
-		// Insert the like
+	likedIdQuery:= `SELECT id FROM Reactions WHERE authorId = ? AND postId = ? AND reaction = ?`
+	var reactionId int
+	err = sqlite.GetDB().QueryRow(likedIdQuery, body.UserId, postId, "Like").Scan(&reactionId)
+	if err == sql.ErrNoRows {
+		// If doesn't exist, insert the like
 		insertLikeQuery := `INSERT INTO Reactions (postId, authorId, reaction) VALUES (?, ?, ?)`
 		stmt, err := sqlite.GetDB().Prepare(insertLikeQuery)
 		if err != nil {
@@ -96,12 +82,33 @@ func ReactionPostLikeHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		notifications.NotificationCreateHandler(notifications.NotificationBody{
-			ReceiverId:     postAuthorId,
-			Type:           "reaction",
-			ReactionId: 	int(insertedID),
-			IsRead:         false,
-		})
+		if postAuthorId != body.UserId {
+			notifications.NotificationCreateHandler(notifications.NotificationBody{
+				ReceiverId:     postAuthorId,
+				Type:           "reaction",
+				ReactionId: 	int(insertedID),
+				IsRead:         false,
+				
+			})
+		}
+	} else {
+		// If exists, remove the like
+		likeQuery := `DELETE FROM Reactions WHERE postId = ? AND authorId = ? AND reaction = ?`
+		err = sqlite.PrepareAndExecute(likeQuery, postId, body.UserId, "Like")
+		if err != nil {
+			utils.LogInfo("ReactionPostLikeHandler", "Error removing like: %v", err)
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			return
+		}
+
+		// Delete the notification for the like
+		deleteNotificationQuery := `DELETE FROM Notifications WHERE type = 'reaction' AND reactionId = ?`
+		_, err = sqlite.GetDB().Exec(deleteNotificationQuery, reactionId)
+		if err != nil {
+			utils.LogInfo("ReactionPostLikeHandler", "Error deleting notification: %v", err)
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			return
+		}
 	}
 
 	w.WriteHeader(http.StatusOK)
