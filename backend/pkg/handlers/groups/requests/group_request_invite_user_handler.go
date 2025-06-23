@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"social-network/pkg/db/sqlite"
+	"social-network/pkg/handlers/notifications"
 	"social-network/pkg/utils"
 )
 
@@ -87,5 +88,13 @@ func GroupRequestInviteUserHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"requestId": requestId,
+	})
+
+	// Create a notification for the receiver
+	notifications.NotificationCreateHandler(notifications.NotificationBody{
+		ReceiverId:     body.ReceiverId,
+		Type:           "group_invite_pending",
+		GroupRequestId: int(requestId),
+		IsRead:         false,
 	})
 }

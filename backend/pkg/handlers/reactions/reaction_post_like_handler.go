@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"social-network/pkg/db/sqlite"
+	"social-network/pkg/handlers/notifications"
 	"social-network/pkg/utils"
 )
 
@@ -56,12 +57,51 @@ func ReactionPostLikeHandler(w http.ResponseWriter, r *http.Request) {
 	} else {
 		// Insert the like
 		insertLikeQuery := `INSERT INTO Reactions (postId, authorId, reaction) VALUES (?, ?, ?)`
-		err = sqlite.PrepareAndExecute(insertLikeQuery, postId, body.UserId, "Like")
+		stmt, err := sqlite.GetDB().Prepare(insertLikeQuery)
 		if err != nil {
-			utils.LogInfo("ReactionPostLikeHandler", "Error inserting like: %v", err)
+			utils.LogInfo("ReactionPostLikeHandler", "Prepare error: %v", err)
 			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 			return
 		}
+		defer stmt.Close()
+		
+		result, err := stmt.Exec(postId, body.UserId, "Like")
+		if err != nil {
+			utils.LogInfo("ReactionPostLikeHandler", "Exec error: %v", err)
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			return
+		}
+		
+		insertedID, err := result.LastInsertId()
+		if err != nil {
+			utils.LogInfo("ReactionPostLikeHandler", "LastInsertId error: %v", err)
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			return
+		}
+
+		// Create a notification for the like
+		postQuery := `SELECT authorId FROM posts WHERE id = ?`
+		stmt, err = sqlite.GetDB().Prepare(postQuery)
+		if err != nil {
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			utils.LogInfo("CommentCreateHandler", err.Error())
+			return
+		}
+	
+		var postAuthorId int
+		err = stmt.QueryRow(postId).Scan(&postAuthorId)
+		if err != nil {
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			utils.LogInfo("CommentCreateHandler", err.Error())
+			return
+		}
+
+		notifications.NotificationCreateHandler(notifications.NotificationBody{
+			ReceiverId:     postAuthorId,
+			Type:           "reaction",
+			ReactionId: 	int(insertedID),
+			IsRead:         false,
+		})
 	}
 
 	w.WriteHeader(http.StatusOK)

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"social-network/pkg/db/sqlite"
+	"social-network/pkg/handlers/notifications"
 	"social-network/pkg/utils"
 )
 
@@ -80,4 +81,11 @@ func GroupRequestToJoinHandler(w http.ResponseWriter, r *http.Request) {
 		"requestId": requestId,
 	})
 
+	// Create a notification for the receiver
+	notifications.NotificationCreateHandler(notifications.NotificationBody{
+		ReceiverId:     authorId,
+		Type:           "group_request_pending",
+		GroupRequestId: int(requestId),
+		IsRead:         false,
+	})
 }

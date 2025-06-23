@@ -26,7 +26,7 @@ func NotificationCreateHandler(notif NotificationBody) {
 		query = fmt.Sprintf(`INSERT INTO Notifications (receiverId, type, isRead, followsId) VALUES (?, ?, ?, %d)`, notif.FollowsId)
 	case "comment":
 		query = fmt.Sprintf(`INSERT INTO Notifications (receiverId, type, isRead, commentId) VALUES (?, ?, ?, %d)`, notif.CommentId)
-	case "group_request_accepted", "group_request_pending":
+	case "group_request_accepted", "group_request_pending", "group_invite_accepted", "group_invite_pending":
 		query = fmt.Sprintf(`INSERT INTO Notifications (receiverId, type, isRead, groupRequestId) VALUES (?, ?, ?, %d)`, notif.GroupRequestId)
 	case "reaction":
 		query = fmt.Sprintf(`INSERT INTO Notifications (receiverId, type, isRead, reactionId) VALUES (?, ?, ?, %d)`, notif.ReactionId)
