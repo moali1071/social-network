@@ -23,6 +23,25 @@ func UnfollowHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// get followsId to delete the notification
+	followsIdQuery := `SELECT id FROM follows WHERE followerId = ? AND followingId = ?`
+	stmt, err := sqlite.GetDB().Prepare(followsIdQuery)
+	if err != nil {
+		utils.LogInfo("UnfollowHandler", "Error preparing query: %v", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	defer stmt.Close()
+
+	var followsId int
+	err = stmt.QueryRow(currentUserId, body.UserId).Scan(&followsId)
+	if err != nil {
+		utils.LogInfo("UnfollowHandler", "Error finding follow relationship: %v", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	
+	// delete the relationship from the follows table
 	query := `
 		DELETE FROM follows
 		WHERE followerId = ? AND followingId = ?
@@ -30,6 +49,15 @@ func UnfollowHandler(w http.ResponseWriter, r *http.Request) {
 	err = sqlite.PrepareAndExecute(query, currentUserId, body.UserId)
 	if err != nil {
 		utils.LogInfo("UnfollowHandler", "Error unfollowing user: %v", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	// delete the follow notification
+	notificationQuery := `DELETE FROM Notifications WHERE followsId = ?`
+	err = sqlite.PrepareAndExecute(notificationQuery, followsId)
+	if err != nil {
+		utils.LogInfo("UnfollowHandler", "Error deleting notification: %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
