@@ -95,9 +95,22 @@ export default function Login() {
 										</FormItem>
 									)}
 								/>
-								<Button loading={isPending} type="submit">
-									Login
-								</Button>
+
+								<div className="flex flex-col gap-4">
+									<Button className="w-full" loading={isPending} type="submit">
+										Login
+									</Button>
+									<Button
+										className="w-full"
+										variant="secondary"
+										onClick={e => {
+											e.preventDefault();
+											router.push("/auth/register");
+										}}
+									>
+										Register
+									</Button>
+								</div>
 							</form>
 						</Form>
 					</CardContent>
