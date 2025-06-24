@@ -8,22 +8,28 @@ interface Params {
 	offset?: number;
 }
 
-export type RequestStruct = Pick<INotification, "id" | "receiverId" | "createdAt" | "updatedAt" | "type" | "isRead"> & {
-	follow_pending: Pick<IFollow, "id" | "followerId" | "followingId"> & {
-		user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
-	};
-} & {
-	group_request_pending: Pick<IGroupRequest, "id" | "senderId" | "receiverId" | "groupId" | "type" | "status"> & {
-		user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
-	};
-} & {
-	group_invite_pending: Pick<IGroupRequest, "id" | "senderId" | "receiverId" | "groupId" | "type" | "status"> & {
-		user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
-	};
-};
+interface FollowPending extends Pick<IFollow, "id" | "followerId" | "followingId"> {
+	user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
+}
+
+interface GroupRequestPending
+	extends Pick<IGroupRequest, "id" | "senderId" | "receiverId" | "groupId" | "type" | "status"> {
+	user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
+}
+
+interface GroupInvitePending
+	extends Pick<IGroupRequest, "id" | "senderId" | "receiverId" | "groupId" | "type" | "status"> {
+	user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
+}
+
+export interface IRequest extends INotification {
+	follow_pending: FollowPending;
+	group_request_pending: GroupRequestPending;
+	group_invite_pending: GroupInvitePending;
+}
 
 interface RequestsResponse {
-	requests: RequestStruct[];
+	requests: IRequest[];
 }
 
 interface Response {

@@ -5,3 +5,5 @@ export * from "./useGroupRequestReject";
 export * from "./useFetchGroupRequestInvites";
 export * from "./useGroupRequestInviteUser";
 export * from "./useFetchGroupRequestUsersForInvites";
+export * from "./useGroupRequestInviteAccept";
+export * from "./useGroupRequestInviteReject";
