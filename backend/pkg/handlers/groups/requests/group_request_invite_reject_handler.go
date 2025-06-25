@@ -25,5 +25,22 @@ func GroupRequestInviteRejectHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// delete notification related to this invite
+	notificationQuery := `DELETE FROM Notifications WHERE groupRequestId = ? AND type = 'group_invite_pending'`
+	notificationStmt, err := sqlite.GetDB().Prepare(notificationQuery)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		utils.LogInfo("GroupRequestInviteRejectHandler", "Error preparing notification delete query: %v", err)
+		return
+	}
+	defer notificationStmt.Close()
+
+	_, err = notificationStmt.Exec(requestId)
+	if err != nil {
+		utils.LogInfo("GroupRequestInviteRejectHandler", "Error deleting notifications for request %s: %v", requestId, err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
 	w.WriteHeader(http.StatusOK)
 }

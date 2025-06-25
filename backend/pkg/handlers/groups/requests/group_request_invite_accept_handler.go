@@ -30,6 +30,14 @@ func GroupRequestInviteAcceptHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
+	// ? execute the query to update the request status
+	_, err = stmt.Exec(requestId)
+	if err != nil {
+		utils.LogInfo("GroupRequestInviteAcceptHandler", "Error updating invite status: %v", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
 	// add user to group members
 	addMemberQuery := `INSERT INTO GroupMembers (userId, groupId) VALUES (?, ?)`
 	stmt, err = sqlite.GetDB().Prepare(addMemberQuery)
@@ -43,6 +51,23 @@ func GroupRequestInviteAcceptHandler(w http.ResponseWriter, r *http.Request) {
 	_, err = stmt.Exec(receiverId, groupId)
 	if err != nil {
 		utils.LogInfo("GroupRequestInviteAcceptHandler", "Error adding user %d to group %d: %v", receiverId, groupId, err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	// delete notification related to this invite
+	query = `DELETE FROM Notifications WHERE groupRequestId = ? AND type = 'group_invite_pending'`
+	stmt, err = sqlite.GetDB().Prepare(query)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		utils.LogInfo("GroupRequestInviteAcceptHandler", "Error preparing query: %v", err)
+		return
+	}
+	defer stmt.Close()
+
+	_, err = stmt.Exec(requestId)
+	if err != nil {
+		utils.LogInfo("GroupRequestInviteAcceptHandler", "Error updating notifications table: %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}

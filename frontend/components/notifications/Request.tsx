@@ -1,6 +1,7 @@
 import { CardDescription } from "@/components/ui/card";
 import { IRequest } from "@/api/endpoints/notifications/useFetchRequests";
 import { RequestButton } from "./RequestButton";
+import { useFetchGroup } from "@/api/endpoints/groups/useFetchGroup";
 import { UserAvatar } from "@/components/common";
 import dayjs from "dayjs";
 import Link from "next/link";
@@ -18,6 +19,15 @@ const RequestContent = ({
 	type: string;
 	content: IRequest["follow_pending"] | IRequest["group_invite_pending"] | IRequest["group_request_pending"];
 }) => {
+	const { data } = useFetchGroup(
+		{
+			groupId: (content as IRequest["group_invite_pending"] | IRequest["group_request_pending"]).groupId,
+		},
+		{
+			enabled: type.startsWith("group"),
+		},
+	);
+
 	switch (type) {
 		case "follow_pending":
 			return (
@@ -34,12 +44,12 @@ const RequestContent = ({
 					<Link className="font-bold hover:text-blue-400" href={`/profile/${content.user.id}`}>
 						{content.user.name}
 					</Link>{" "}
-					has requested to join your{" "}
+					has requested to join your group:{" "}
 					<Link
 						className="italic hover:text-blue-400"
 						href={`/groups/${(content as IRequest["group_invite_pending"]).groupId}`}
 					>
-						group.
+						{data?.group.title}
 					</Link>
 				</p>
 			);
@@ -49,13 +59,7 @@ const RequestContent = ({
 					<Link className="font-bold hover:text-blue-400" href={`/profile/${content.user.id}`}>
 						{content.user.name}
 					</Link>{" "}
-					has invited you to join their{" "}
-					<Link
-						className="italic hover:text-blue-400"
-						href={`/groups/${(content as IRequest["group_invite_pending"]).groupId}`}
-					>
-						group.
-					</Link>
+					has invited you to join their group: {data?.group.title}
 				</p>
 			);
 		default:
@@ -79,7 +83,7 @@ export const Request = ({ request }: Props) => {
 			<div className="flex flex-row items-center justify-between w-full">
 				<RequestContent content={content} type={request.type} />
 
-				<div className="flex flex-row items-center gap-2">
+				<div className="flex flex-row items-center gap-2 pl-5">
 					<RequestButton
 						receiverId={request.receiverId}
 						requestId={request.groupRequestId}
