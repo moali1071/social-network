@@ -1,7 +1,12 @@
 import { Button } from "../ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFollowRequestAccept, useFollowRequestReject } from "@/api/endpoints/users/follows";
-import { useGroupRequestInviteAccept, useGroupRequestInviteReject } from "@/api/endpoints/groups/requests";
+import {
+	useGroupRequestAccept,
+	useGroupRequestInviteAccept,
+	useGroupRequestInviteReject,
+	useGroupRequestReject,
+} from "@/api/endpoints/groups/requests";
 
 interface RequestButtonProps {
 	requestType: string;
@@ -15,8 +20,13 @@ export const RequestButton = (props: RequestButtonProps) => {
 
 	const { user: currentUser } = useAuth();
 
-	const { mutate: requestInviteAccept, isPending: isPendingRequestInviteAccept } = useGroupRequestInviteAccept();
-	const { mutate: requestInviteReject, isPending: isPendingRequestInviteReject } = useGroupRequestInviteReject();
+	const { mutate: groupRequestInviteAccept, isPending: isPendingGroupRequestInviteAccept } =
+		useGroupRequestInviteAccept();
+	const { mutate: groupRequestInviteReject, isPending: isPendingGroupRequestInviteReject } =
+		useGroupRequestInviteReject();
+
+	const { mutate: groupRequestReject, isPending: isPendingGroupRequestReject } = useGroupRequestAccept();
+	const { mutate: groupRequestAccept, isPending: isPendingGroupRequestAccept } = useGroupRequestReject();
 
 	const { mutate: followRequestAccept, isPending: isPendingFollowRequestAccept } = useFollowRequestAccept();
 	const { mutate: followRequestReject, isPending: isPendingFollowRequestReject } = useFollowRequestReject();
@@ -27,10 +37,10 @@ export const RequestButton = (props: RequestButtonProps) => {
 				if (!requestId) return;
 
 				if (type === "accept") {
-					requestInviteAccept({ requestId });
+					groupRequestInviteAccept({ requestId });
 				}
 				if (type === "reject") {
-					requestInviteReject({ requestId });
+					groupRequestInviteReject({ requestId });
 				}
 				break;
 			case "follow_request_pending":
@@ -44,15 +54,27 @@ export const RequestButton = (props: RequestButtonProps) => {
 					followRequestReject({ userId: receiverId, id: currentUser?.id || 0 });
 				}
 				break;
+			case "group_request_pending":
+				if (!requestId) return;
+
+				if (type === "accept") {
+					groupRequestAccept({ requestId, userId: currentUser?.id || 0 });
+				}
+				if (type === "reject") {
+					groupRequestReject({ requestId, userId: currentUser?.id || 0 });
+				}
+				break;
 		}
 	};
 
 	const isLoading = (() => {
 		switch (requestType) {
 			case "group_invite_pending":
-				return type === "accept" ? isPendingRequestInviteAccept : isPendingRequestInviteReject;
+				return type === "accept" ? isPendingGroupRequestInviteAccept : isPendingGroupRequestInviteReject;
 			case "follow_request_pending":
 				return type === "accept" ? isPendingFollowRequestAccept : isPendingFollowRequestReject;
+			case "group_request_pending":
+				return type === "accept" ? isPendingGroupRequestAccept : isPendingGroupRequestReject;
 			default:
 				return false;
 		}
