@@ -5,13 +5,22 @@ import (
 	"net/http"
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/utils"
+	"strconv"
 )
 
 func GroupchatsMessagesHandler(w http.ResponseWriter, r *http.Request) {
 	params := r.URL.Query()
 	groupId := r.PathValue("groupId")
-	limit := params.Get("limit")
-	offset := params.Get("offset")
+
+	limit, err := strconv.Atoi(params.Get("limit"))
+	if err != nil || limit <= 0 {
+		limit = 20
+	}
+
+	offset, err := strconv.Atoi(params.Get("offset"))
+	if err != nil || offset < 0 {
+		offset = 0
+	}
 
 	query := `SELECT json_group_array(
 	json_object(
@@ -31,11 +40,14 @@ func GroupchatsMessagesHandler(w http.ResponseWriter, r *http.Request) {
 		)
 	)
 	) AS messages
+	FROM (
+	SELECT *
 	FROM Chats
-	LEFT JOIN Users ON Users.id = Chats.senderId
 	WHERE Chats.groupId = ?
 	ORDER BY Chats.updatedAt DESC
-	LIMIT ? OFFSET ?;`
+	LIMIT ? OFFSET ?
+	) AS Chats
+	LEFT JOIN Users ON Users.id = Chats.senderId;`
 
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
@@ -50,8 +62,15 @@ func GroupchatsMessagesHandler(w http.ResponseWriter, r *http.Request) {
 		messagesJson = "[]" // Ensure empty array when no data
 	}
 
+	var messages json.RawMessage
+	if err := json.Unmarshal([]byte(messagesJson), &messages); err != nil {
+		http.Error(w, "Invalid JSON data", http.StatusInternalServerError)
+		utils.LogInfo("GroupchatsMessagesHandler", err.Error())
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
-		"messages": json.RawMessage(messagesJson),
+		"messages": messages,
 	})
 }

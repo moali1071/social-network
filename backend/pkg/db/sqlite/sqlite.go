@@ -329,7 +329,8 @@ func seedDB() {
 (23, 6),
 (30, 17),
 (33, 20),
-(41, 29);
+(41, 29),
+(42, 29);
 `,
 
 		`INSERT INTO GroupEvents (groupId, title, description, startDate, endDate, authorId) VALUES

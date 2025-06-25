@@ -24,7 +24,7 @@ type Message struct {
 
 var (
 	onlineUsersMap = make(map[int]*websocket.Conn)
-	msgChan        = make(chan Message)
+	msgChan        = make(chan Message) // this is not being used anywhere btw..
 	mu             sync.Mutex
 )
 

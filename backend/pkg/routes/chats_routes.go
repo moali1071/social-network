@@ -15,7 +15,7 @@ func ChatsRoutes() {
 	http.HandleFunc("GET /messages", chats.MessagesHandler)
 	http.HandleFunc("GET /messages/count", chats.MessagesCountHandler)
 
-	http.HandleFunc("GET /group/{groupId}/messages", chats.GroupchatsMessagesHandler)
-	http.HandleFunc("GET /group/{groupId}/messages/count", chats.GroupchatsMessagesCountHandler)
+	http.HandleFunc("GET /chats/{groupId}/messages", chats.GroupchatsMessagesHandler)
+	http.HandleFunc("GET /chats/{groupId}/messages/count", chats.GroupchatsMessagesCountHandler)
 
 }
