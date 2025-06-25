@@ -80,7 +80,12 @@ export const Request = ({ request }: Props) => {
 				<RequestContent content={content} type={request.type} />
 
 				<div className="flex flex-row items-center gap-2">
-					<RequestButton requestId={request.groupRequestId} requestType={request.type} type="accept" />
+					<RequestButton
+						receiverId={request.receiverId}
+						requestId={request.groupRequestId}
+						requestType={request.type}
+						type="accept"
+					/>
 					<RequestButton requestId={request.groupRequestId} requestType={request.type} type="reject" />
 
 					<CardDescription className="text-xs pl-2">{dayjs(request.createdAt).fromNow()}</CardDescription>

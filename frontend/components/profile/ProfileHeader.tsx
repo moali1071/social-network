@@ -36,39 +36,33 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 		{ enabled: !!currentUser?.id && !isCurrentUser },
 	);
 
-	const { mutate: followRequestAcceptMutate, isPending: isLoadingFollowRequestAccept } = useFollowRequestAccept(
-		{ id: user.id || 0 },
-		{
-			onError: () => {
-				toast.error("Failed to accept follow request");
-			},
-			onSuccess: () => {
-				queryClient.invalidateQueries({
-					queryKey: ["follows", "followings"],
-				});
-				queryClient.invalidateQueries({
-					queryKey: ["follows", "followings", "count"],
-				});
-				queryClient.invalidateQueries({
-					queryKey: ["follows", "is-pending-follow-request"],
-				});
-			},
+	const { mutate: followRequestAcceptMutate, isPending: isLoadingFollowRequestAccept } = useFollowRequestAccept({
+		onError: () => {
+			toast.error("Failed to accept follow request");
 		},
-	);
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: ["follows", "followings"],
+			});
+			queryClient.invalidateQueries({
+				queryKey: ["follows", "followings", "count"],
+			});
+			queryClient.invalidateQueries({
+				queryKey: ["follows", "is-pending-follow-request"],
+			});
+		},
+	});
 
-	const { mutate: followRequestRejectMutate, isPending: isLoadingFollowRequestReject } = useFollowRequestReject(
-		{ id: user.id || 0 },
-		{
-			onError: () => {
-				toast.error("Failed to reject follow request");
-			},
-			onSuccess: () => {
-				queryClient.invalidateQueries({
-					queryKey: ["follows", "is-pending-follow-request"],
-				});
-			},
+	const { mutate: followRequestRejectMutate, isPending: isLoadingFollowRequestReject } = useFollowRequestReject({
+		onError: () => {
+			toast.error("Failed to reject follow request");
 		},
-	);
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: ["follows", "is-pending-follow-request"],
+			});
+		},
+	});
 
 	return (
 		<div>
@@ -147,7 +141,7 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 								<Button
 									loading={isLoadingFollowRequestAccept}
 									size="sm"
-									onClick={() => followRequestAcceptMutate({ userId: currentUser?.id || 0 })}
+									onClick={() => followRequestAcceptMutate({ userId: currentUser?.id || 0, id: user.id || 0 })}
 								>
 									Accept
 								</Button>
@@ -155,7 +149,7 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 									loading={isLoadingFollowRequestReject}
 									size="sm"
 									variant="destructive"
-									onClick={() => followRequestRejectMutate({ userId: currentUser?.id || 0 })}
+									onClick={() => followRequestRejectMutate({ userId: currentUser?.id || 0, id: user.id || 0 })}
 								>
 									Decline
 								</Button>

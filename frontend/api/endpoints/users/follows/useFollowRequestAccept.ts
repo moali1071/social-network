@@ -2,20 +2,17 @@ import { MutationOptions } from "@/api/types";
 import { useAxios } from "@/api/hooks/useAxios";
 import { useMutation } from "@tanstack/react-query";
 
-interface Params {
-	id: number;
-}
-
 interface FollowRequestAcceptBody {
+	id: number;
 	userId: number;
 }
 
-export function useFollowRequestAccept(params: Params, options?: MutationOptions<void, FollowRequestAcceptBody>) {
+export function useFollowRequestAccept(options?: MutationOptions<void, FollowRequestAcceptBody>) {
 	const client = useAxios();
-	const mutationKey = ["follows", "follow", "accept", params.id];
+	const mutationKey = ["follows", "follow", "accept"];
 
 	const mutationFn = async (body: FollowRequestAcceptBody) => {
-		const response = await client.put(`/users/${params.id}/follow-request-accept`, body);
+		const response = await client.put(`/users/${body.id}/follow-request-accept`, body);
 
 		return response?.data;
 	};

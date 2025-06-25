@@ -1,17 +1,25 @@
 import { Button } from "../ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { useFollowRequestAccept, useFollowRequestReject } from "@/api/endpoints/users/follows";
 import { useGroupRequestInviteAccept, useGroupRequestInviteReject } from "@/api/endpoints/groups/requests";
 
 interface RequestButtonProps {
 	requestType: string;
 	type: "accept" | "reject";
-	requestId?: number; // Optional, only needed for group invite actions
+	requestId?: number;
+	receiverId?: number;
 }
 
 export const RequestButton = (props: RequestButtonProps) => {
-	const { requestType, type, requestId } = props;
+	const { requestType, type, requestId, receiverId } = props;
+
+	const { user: currentUser } = useAuth();
 
 	const { mutate: requestInviteAccept, isPending: isPendingRequestInviteAccept } = useGroupRequestInviteAccept();
 	const { mutate: requestInviteReject, isPending: isPendingRequestInviteReject } = useGroupRequestInviteReject();
+
+	const { mutate: followRequestAccept, isPending: isPendingFollowRequestAccept } = useFollowRequestAccept();
+	const { mutate: followRequestReject, isPending: isPendingFollowRequestReject } = useFollowRequestReject();
 
 	const handleClick = () => {
 		switch (requestType) {
@@ -25,6 +33,17 @@ export const RequestButton = (props: RequestButtonProps) => {
 					requestInviteReject({ requestId });
 				}
 				break;
+			case "follow_request_pending":
+				if (!receiverId) return;
+
+				if (type === "accept") {
+					followRequestAccept({ userId: receiverId, id: currentUser?.id || 0 });
+				}
+
+				if (type === "reject") {
+					followRequestReject({ userId: receiverId, id: currentUser?.id || 0 });
+				}
+				break;
 		}
 	};
 
@@ -32,6 +51,8 @@ export const RequestButton = (props: RequestButtonProps) => {
 		switch (requestType) {
 			case "group_invite_pending":
 				return type === "accept" ? isPendingRequestInviteAccept : isPendingRequestInviteReject;
+			case "follow_request_pending":
+				return type === "accept" ? isPendingFollowRequestAccept : isPendingFollowRequestReject;
 			default:
 				return false;
 		}
