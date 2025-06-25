@@ -59,7 +59,7 @@ func GroupchatsMessagesHandler(w http.ResponseWriter, r *http.Request) {
 	var messagesJson string
 	err = stmt.QueryRow(groupId, limit, offset).Scan(&messagesJson)
 	if err != nil || messagesJson == "" {
-		messagesJson = "[]" // Ensure empty array when no data
+		messagesJson = "[]"
 	}
 
 	var messages json.RawMessage
