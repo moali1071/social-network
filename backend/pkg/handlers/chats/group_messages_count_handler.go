@@ -32,5 +32,3 @@ func GroupchatsMessagesCountHandler(w http.ResponseWriter, r *http.Request) {
 		"count": count,
 	})
 }
-
-// just updating for stashing

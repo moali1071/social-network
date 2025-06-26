@@ -32,5 +32,3 @@ func GetGroupMembers(groupId int) ([]int, error) {
 	}
 	return userIds, nil
 }
-
-//comment for stash update

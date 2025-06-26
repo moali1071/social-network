@@ -2,10 +2,10 @@ import { Button } from "@/components/ui/button";
 import { EmojiPicker } from "../common";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useUpload } from "@/api/endpoints/uploads";
 import { useWebSocketContext } from "@/contexts/WebSocketContext";
-import { QueryClient, useQueryClient } from "@tanstack/react-query";
 
 export const GroupMessageInput = ({ groupId }: { groupId: number }) => {
 	const [message, setMessage] = useState("");

@@ -1,9 +1,9 @@
 import { Chat } from "@/api/endpoints/chats";
 import { cn } from "@/lib/utils";
 import { forwardRef } from "react";
+import { GroupChat } from "@/api/endpoints/chats/useFetchGroupMessages";
 import { UserAvatar } from "../common";
 import dayjs from "dayjs";
-import { GroupChat } from "@/api/endpoints/chats/useFetchGroupMessages";
 
 interface ChatBubbleProps {
 	message: Chat | GroupChat;

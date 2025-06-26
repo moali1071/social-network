@@ -56,7 +56,6 @@ export function useFetchGroupMessages(params: Params, options?: InfiniteQueryOpt
 		getNextPageParam: (lastPage, allPages) => {
 			const { totalCount } = lastPage;
 			const nextOffset = allPages.length * (params.limit || 10);
-			console.log("Last page:", lastPage, "Next offset:", nextOffset);
 			return totalCount && nextOffset < totalCount ? nextOffset : undefined;
 		},
 		enabled: !!params.groupId,
