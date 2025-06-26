@@ -10,6 +10,7 @@ import { useWebSocketContext } from "@/contexts/WebSocketContext";
 interface ChatInputProps {
 	userId?: number;
 	chatUserId?: number;
+	groupId?: number;
 }
 
 export const ChatInput = (props: ChatInputProps) => {

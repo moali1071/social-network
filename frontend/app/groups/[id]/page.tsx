@@ -3,6 +3,7 @@
 import { BackButton, Spinner } from "@/components/common";
 import { CreatePostCard, PostCard } from "@/components/home";
 import { EventsTab } from "@/components/groups/EventsTab";
+import { GroupChatBox } from "@/components/groups/GroupChatBox";
 import { InvitationsAndRequestsTab } from "@/components/groups";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -10,6 +11,7 @@ import { use, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetchGroup } from "@/api/endpoints/groups";
 import { useFetchGroupPosts } from "@/api/endpoints/groups/useFetchGroupPosts";
+import { useFetchGroupsIsMember } from "@/api/endpoints/groups/useFetchGroupsIsMember";
 import { useInView } from "react-intersection-observer";
 
 export default function GroupPage({ params }: { params: Promise<{ id: number }> }) {
@@ -21,13 +23,20 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 
 	const { ref, inView } = useInView();
 
+	const { data: isMember, isLoading } = useFetchGroupsIsMember({ userId: user?.id || 0, groupId: id });
+
 	const {
 		data: postsData,
 		isLoading: isLoadingPosts,
 		hasNextPage,
 		isFetchingNextPage,
 		fetchNextPage,
-	} = useFetchGroupPosts({ groupId: id, authorId: id, limit: 10, offset: 0 });
+	} = useFetchGroupPosts(
+		{ groupId: id, authorId: id, limit: 10, offset: 0 },
+		{
+			enabled: isMember?.isMember || false,
+		},
+	);
 
 	useEffect(() => {
 		if (inView && hasNextPage) {
@@ -42,6 +51,15 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 			</div>
 		);
 	}
+
+	if (!isLoading && !isMember?.isMember) {
+		return (
+			<div className="flex justify-center items-center h-screen">
+				<div className="text-lg font-semibold text-gray-600">You are not a member of this group.</div>
+			</div>
+		);
+	}
+	console.log("isMember", isMember?.isMember);
 
 	const group = data?.group;
 	const posts = postsData?.pages.flatMap(page => page.posts) || [];
@@ -91,6 +109,7 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 					<InvitationsAndRequestsTab groupId={id} isAuthor={isAuthor} userId={user?.id || 0} />
 				</TabsContent>
 			</Tabs>
+			<GroupChatBox groupId={id} />
 		</div>
 	);
 }

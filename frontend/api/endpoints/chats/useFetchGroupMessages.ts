@@ -30,7 +30,7 @@ export function useFetchGroupMessages(params: Params, options?: InfiniteQueryOpt
 				group: params.groupId,
 			},
 		});
-		return response.data.messagesCount;
+		return response.data.count;
 	};
 
 	const request = async ({ pageParam = 0 }: { pageParam?: number }): Promise<Response> => {
@@ -48,6 +48,7 @@ export function useFetchGroupMessages(params: Params, options?: InfiniteQueryOpt
 		queryFn: async ({ pageParam = 0 }) => {
 			const data = await request({ pageParam: pageParam as number });
 			const totalCount = await fetchTotalCount();
+			console.log("Fethed group messages:", data, "Total count:", totalCount);
 			return { ...data, totalCount };
 		},
 		queryKey,
@@ -55,6 +56,7 @@ export function useFetchGroupMessages(params: Params, options?: InfiniteQueryOpt
 		getNextPageParam: (lastPage, allPages) => {
 			const { totalCount } = lastPage;
 			const nextOffset = allPages.length * (params.limit || 10);
+			console.log("Last page:", lastPage, "Next offset:", nextOffset);
 			return totalCount && nextOffset < totalCount ? nextOffset : undefined;
 		},
 		enabled: !!params.groupId,
