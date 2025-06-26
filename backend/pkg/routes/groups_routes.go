@@ -20,6 +20,7 @@ func GroupsRoutes() {
 
 	http.HandleFunc("GET /groups/{groupId}/members", groups.GroupsMembersHandler)
 	http.HandleFunc("GET /groups/{groupId}/members/count", groups.GroupsMembersCountHandler)
+	http.HandleFunc("GET /groups/{groupId}/is-member", groups.GroupsIsMemberHandler)
 
 	http.HandleFunc("GET /groups/{groupId}/requests", grouprequests.GroupRequestsHandler)
 	http.HandleFunc("GET /groups/{groupId}/requests/count", grouprequests.GroupRequestsCountHandler)
