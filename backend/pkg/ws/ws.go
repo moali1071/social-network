@@ -154,7 +154,15 @@ func SendWSMessage(msgType string, msgData map[string]any) error {
 		Data: msgData,
 	}
 
-	receiverId := int(msgData["receiverId"].(float64))
+	var receiverId int
+	switch msgData["receiverId"].(type) {
+	case int:
+		receiverId = msgData["receiverId"].(int)
+	default:
+		// Convert float64 to int
+		receiverId = int(msgData["receiverId"].(float64))
+	}
+
 	receiverConn := onlineUsersMap[receiverId]
 	if receiverConn == nil {
 		return nil
