@@ -23,7 +23,10 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 
 	const { ref, inView } = useInView();
 
-	const { data: isMember, isLoading } = useFetchGroupsIsMember({ userId: user?.id || 0, groupId: id });
+	const { data: isMember, isLoading: isLoadingMember } = useFetchGroupsIsMember(
+		{ userId: user?.id || 0, groupId: id },
+		{ enabled: !!user?.id },
+	);
 
 	const {
 		data: postsData,
@@ -44,22 +47,19 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 		}
 	}, [inView, hasNextPage, fetchNextPage]);
 
-	if (isLoadingGroup || isLoadingPosts) {
+	if (isLoadingMember || isLoadingGroup || isMember === undefined) {
 		return (
 			<div className="flex justify-center items-center h-screen">
 				<Spinner />
 			</div>
 		);
-	}
-
-	if (!isLoading && !isMember?.isMember) {
+	} else if (!isMember?.isMember) {
 		return (
 			<div className="flex justify-center items-center h-screen">
 				<div className="text-lg font-semibold text-gray-600">You are not a member of this group.</div>
 			</div>
 		);
 	}
-	console.log("isMember", isMember?.isMember);
 
 	const group = data?.group;
 	const posts = postsData?.pages.flatMap(page => page.posts) || [];
