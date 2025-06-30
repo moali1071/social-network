@@ -14,7 +14,7 @@ export type QueryOptions<Response> = Omit<
 
 export type InfiniteQueryOptions<Response> = Omit<
 	UseInfiniteQueryOptions<Response, AxiosError<APIError>, Response, Response, any>,
-	"queryFn" | "queryKey"
+	"queryFn" | "queryKey" | "getNextPageParam" | "getPreviousPageParam" | "initialPageParam"
 >;
 
 export * from "./user";
