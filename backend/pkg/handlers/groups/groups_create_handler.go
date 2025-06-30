@@ -22,7 +22,7 @@ func GroupsCreateHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	query := `INSERT INTO Groups (title, description, authorId) VALUES (?, ?, (SELECT id FROM Users WHERE id = ?))`
+	query := `INSERT INTO Groups (title, description, authorId) VALUES (?, ?, ?)`
 
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
@@ -43,6 +43,23 @@ func GroupsCreateHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		utils.LogInfo("GroupsCreateHandler", "Error getting last insert id: %v", err)
+		return
+	}
+
+	groupMemberQuery := `INSERT INTO GroupMembers (userId, groupId) VALUES (?, ?)`
+
+	stmt, err = sqlite.GetDB().Prepare(groupMemberQuery)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		utils.LogInfo("GroupsCreateHandler", "Error preparing query: %v", err)
+		return
+	}
+	defer stmt.Close()
+
+	_, err = stmt.Exec(body.AuthorId, groupId)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		utils.LogInfo("GroupsCreateHandler", "Error executing query: %v", err)
 		return
 	}
 

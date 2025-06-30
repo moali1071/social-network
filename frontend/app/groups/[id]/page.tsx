@@ -68,7 +68,7 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="flex items-start gap-2">
-				<BackButton />
+				<BackButton route="/groups" />
 				<div className="flex flex-col">
 					<h2 className="text-2xl font-bold mb-4">{group?.title}</h2>
 					<span className="text-gray-500">{group?.description}</span>
