@@ -27,7 +27,6 @@ export function useFetchJoinedGroups({ userId, limit }: Params, options?: Infini
 				user: userId,
 			},
 		});
-		console.log(response.data.groupsCount);
 		return response.data.groupsCount;
 	};
 

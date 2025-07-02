@@ -17,7 +17,6 @@ export function MarkChatAsRead(currentUserId: number, chatUserId: number) {
 			})),
 		};
 	});
-	// console.log("chats query", queryClient.getQueryData(["chats", currentUser?.id]));
 
 	// Update messages cache
 	queryClient.setQueryData(["chats", "user-messages", currentUserId, chatUserId], (oldData: any) => {
@@ -33,5 +32,4 @@ export function MarkChatAsRead(currentUserId: number, chatUserId: number) {
 			})),
 		};
 	});
-	// console.log("msgs query", queryClient.getQueryData(["chats", "user-messages", currentUser?.id, chatUserId]));
 }
