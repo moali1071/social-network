@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/utils"
+	"social-network/pkg/ws"
 )
 
 func GroupRequestInviteAcceptHandler(w http.ResponseWriter, r *http.Request) {
@@ -68,6 +69,13 @@ func GroupRequestInviteAcceptHandler(w http.ResponseWriter, r *http.Request) {
 	_, err = stmt.Exec(requestId)
 	if err != nil {
 		utils.LogInfo("GroupRequestInviteAcceptHandler", "Error updating notifications table: %v", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	err = ws.SendWSMessage("REQUEST_UPDATE", map[string]interface{}{"receiverId": receiverId})
+	if err != nil {
+		utils.LogInfo("GroupRequestInviteAcceptHandler", "Error sending WebSocket message: %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
