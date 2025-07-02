@@ -23,6 +23,16 @@ export const Notification = ({ notification }: Props) => {
 		profilePicture: content.user.profilePicture || "",
 	};
 
+	// TODO: Fetch group data to display group name in notifications
+	// const { data } = useFetchGroup(
+	// 	{
+	// 		groupId: (content as IRequest["group_invite_accepted"]).groupId,
+	// 	},
+	// 	{
+	// 		enabled: notification.type.startsWith("group"),
+	// 	},
+	// );
+
 	let msg = "";
 	let link = "";
 	switch (notification.type) {
@@ -58,7 +68,10 @@ export const Notification = ({ notification }: Props) => {
 			msg = `${user.name} started following you.`;
 			link = `/profile/${user.id}`;
 			break;
-		// case "group_request_accepted":
+		case "group_request_accepted":
+			msg = "Your group request was accepted.";
+			link = `/groups/${notification.group_request_accepted.groupId}`;
+			break;
 		default:
 			return null;
 	}
