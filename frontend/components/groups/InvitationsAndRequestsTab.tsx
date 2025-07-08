@@ -5,7 +5,6 @@ import { PendingInviteCard } from "./PendingInviteCard";
 import { PendingRequestCard } from "./PendingRequestCard";
 import { Spinner } from "../common";
 import { useFetchGroupRequestInvites, useFetchGroupRequests } from "@/api/endpoints/groups/requests";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 interface InvitationsAndRequestsTabProps {
 	groupId: number;
@@ -16,8 +15,6 @@ interface InvitationsAndRequestsTabProps {
 export const InvitationsAndRequestsTab = (props: InvitationsAndRequestsTabProps) => {
 	const { groupId, userId, isAuthor } = props;
 
-	const isMobile = useIsMobile();
-
 	const { data, isLoading } = useFetchGroupRequests({ groupId }, { enabled: isAuthor });
 	const { data: invitationsData, isLoading: isLoadingInvitations } = useFetchGroupRequestInvites({ groupId });
 
@@ -26,13 +23,12 @@ export const InvitationsAndRequestsTab = (props: InvitationsAndRequestsTabProps)
 			<div className="flex flex-col gap-4">
 				<div className="flex items-center justify-between">
 					<h3 className="text-lg font-semibold">Pending Invitations</h3>
-					{isMobile && (
-						<GroupInviteUserDialog
-							buttonContent={<i className="fa-solid fa-plus"></i>}
-							buttonProps={{ className: "w-8 h-8 p-0" }}
-							groupId={groupId}
-						/>
-					)}
+
+					<GroupInviteUserDialog
+						buttonContent={<i className="fa-solid fa-plus"></i>}
+						buttonProps={{ className: "w-8 h-8 p-0" }}
+						groupId={groupId}
+					/>
 				</div>
 				{invitationsData?.invites && invitationsData.invites.length > 0 ? (
 					<ul className="space-y-2">
@@ -51,8 +47,6 @@ export const InvitationsAndRequestsTab = (props: InvitationsAndRequestsTabProps)
 					</Alert>
 				)}
 			</div>
-
-			{!isMobile && <GroupInviteUserDialog groupId={groupId} />}
 
 			<div className="flex flex-col gap-4">
 				<h3 className="text-lg font-semibold">Pending Requests</h3>

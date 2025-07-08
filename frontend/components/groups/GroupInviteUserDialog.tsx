@@ -42,7 +42,7 @@ export const GroupInviteUserDialog = (props: GroupInviteUserDialogProps) => {
 						</Button>
 					</DialogTrigger>
 				</TooltipTrigger>
-				<TooltipContent side="right">
+				<TooltipContent side="left">
 					<p>Invite a user to the group</p>
 				</TooltipContent>
 			</Tooltip>
