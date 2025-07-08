@@ -89,7 +89,7 @@ export const GroupMessageInput = ({ groupId }: { groupId: number }) => {
 			)}
 			<div className="relative w-full">
 				<EmojiPicker
-					className="absolute left-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-500 hover:text-gray-700"
+					className="absolute left-3 top-5 transform -translate-y-1/2 cursor-pointer text-gray-500 hover:text-gray-700"
 					onChange={handleEmojiSelect}
 				/>
 				<textarea
@@ -111,7 +111,7 @@ export const GroupMessageInput = ({ groupId }: { groupId: number }) => {
 				{!isUploading && !image && !message.trim() && (
 					<>
 						<button
-							className="fa-solid fa-image text-gray-500 absolute right-2 top-1/2 transform -translate-y-1/2 cursor-pointer hover:text-gray-700"
+							className="fa-solid fa-image text-gray-500 absolute right-2 top-5 transform -translate-y-1/2 cursor-pointer hover:text-gray-700"
 							type="button"
 							onClick={handleIconClick}
 						/>
@@ -120,11 +120,7 @@ export const GroupMessageInput = ({ groupId }: { groupId: number }) => {
 				)}
 				{/* Show send button if there is a message or image */}
 				{(!!message.trim() || !!image) && (
-					<Button
-						className="absolute right-2 top-1/2 -translate-y-1/2 h-8 px-3 py-1"
-						type="button"
-						onClick={handleSend}
-					>
+					<Button className="absolute right-2 top-5 -translate-y-1/2 h-8 px-3 py-1" type="button" onClick={handleSend}>
 						Send
 					</Button>
 				)}
