@@ -17,8 +17,8 @@ func RequestsHandler(w http.ResponseWriter, r *http.Request) {
 	json_object(
 		'id', id,
 		'receiverId', receiverId,
-		'createdAt', createdAt,
-		'updatedAt', updatedAt,
+		'createdAt', strftime('%Y-%m-%dT%H:%M:%SZ', createdAt),
+		'updatedAt', strftime('%Y-%m-%dT%H:%M:%SZ', updatedAt),
 		'type', type,
 		'follow_pending', CASE WHEN type = 'follow_pending' THEN json_object(
 		'id', fId,

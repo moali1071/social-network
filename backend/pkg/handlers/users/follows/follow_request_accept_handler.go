@@ -44,7 +44,7 @@ func FollowRequestAcceptHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	query = `UPDATE Notifications SET type = 'follow_accepted' WHERE followsId = ? AND type = 'follow_pending'`
+	query = `UPDATE Notifications SET type = 'follow_accepted', updatedAt = CURRENT_TIMESTAMP WHERE followsId = ? AND type = 'follow_pending'`
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
 		utils.LogInfo("FollowRequestAcceptHandler", "Error preparing update notification query: %v	", err)

@@ -84,7 +84,8 @@ func GroupRequestAcceptHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// uodate notification related to this invite
-	query = `UPDATE Notifications SET type = 'group_request_accepted', receiverId = ? WHERE groupRequestId = ? AND type = 'group_request_pending'`
+	query = `UPDATE Notifications SET type = 'group_request_accepted', receiverId = ?, updatedAt = CURRENT_TIMESTAMP
+	WHERE groupRequestId = ? AND type = 'group_request_pending'`
 	stmt, err = sqlite.GetDB().Prepare(query)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)

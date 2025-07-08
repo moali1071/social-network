@@ -81,7 +81,7 @@ export const Notification = ({ notification }: Props) => {
 			<UserAvatar containerClassname="m-1 size-7" fallback={user.name} src={user.profilePicture} />
 			<div className="flex flex-row items-center justify-between w-full" onClick={() => router.push(link)}>
 				<p className="pl-2"> {msg} </p>
-				<CardDescription className="text-xs">{dayjs(notification.createdAt).fromNow()}</CardDescription>
+				<CardDescription className="text-xs">{dayjs(notification.updatedAt).fromNow()}</CardDescription>
 			</div>
 		</div>
 	);

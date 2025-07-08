@@ -87,7 +87,7 @@ export const Request = ({ request }: Props) => {
 					<RequestButton requestId={content.id} requestType={request.type} senderId={user.id} type="accept" />
 					<RequestButton requestId={content.id} requestType={request.type} senderId={user.id} type="reject" />
 
-					<CardDescription className="text-xs pl-2">{dayjs(request.createdAt).fromNow()}</CardDescription>
+					<CardDescription className="text-xs pl-2">{dayjs(request.updatedAt).fromNow()}</CardDescription>
 				</div>
 			</div>
 		</div>
