@@ -81,6 +81,10 @@ export const CreateEventForm = (props: CreateEventFormProps) => {
 		});
 	};
 
+	const todayISOString = new Date().toISOString().slice(0, 16);
+
+	const startDate = form.watch("startDate");
+
 	return (
 		<Form {...form}>
 			<form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
@@ -119,7 +123,7 @@ export const CreateEventForm = (props: CreateEventFormProps) => {
 						<FormItem>
 							<FormLabel>Start Date</FormLabel>
 							<FormControl>
-								<Input type="datetime-local" {...field} />
+								<Input type="datetime-local" {...field} min={todayISOString} />
 							</FormControl>
 							<FormMessage />
 						</FormItem>
@@ -133,7 +137,7 @@ export const CreateEventForm = (props: CreateEventFormProps) => {
 						<FormItem>
 							<FormLabel>End Date</FormLabel>
 							<FormControl>
-								<Input type="datetime-local" {...field} />
+								<Input type="datetime-local" {...field} min={startDate || todayISOString} />
 							</FormControl>
 							<FormMessage />
 						</FormItem>
