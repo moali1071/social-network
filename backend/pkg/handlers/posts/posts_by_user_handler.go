@@ -64,7 +64,7 @@ func PostsByUserHandler(w http.ResponseWriter, r *http.Request) {
 			FROM posts p
 			LEFT JOIN users u ON p.authorId = u.id
 			WHERE p.authorId = ?
-            AND p.groupId IS NULL
+			AND (p.groupId IS NULL OR p.groupId = 0)
 			ORDER BY p.createdAt DESC
 			LIMIT ? OFFSET ?
 			);`
