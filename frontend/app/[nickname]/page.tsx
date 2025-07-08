@@ -38,7 +38,7 @@ export default function Profile({ params }: { params: Promise<{ nickname: string
 
 			<Separator />
 
-			{(!isPrivate && isFollowing) || isCurrentUser ? <ProfilePosts user={user} /> : <ProfilePrivate />}
+			{!isPrivate || isCurrentUser || (isPrivate && isFollowing) ? <ProfilePosts user={user} /> : <ProfilePrivate />}
 		</div>
 	);
 }
