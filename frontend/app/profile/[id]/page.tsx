@@ -5,6 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/common";
 import { use } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useFetchIsFollowing } from "@/api/endpoints/users/follows";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
 
 export default function Profile({ params }: { params: Promise<{ id: number }> }) {
@@ -15,6 +16,11 @@ export default function Profile({ params }: { params: Promise<{ id: number }> })
 		id,
 		extraQueryKey: "profile",
 	});
+
+	const { data: isFollowingData } = useFetchIsFollowing(
+		{ id: currentUser?.id || 0, userId: id || 0 },
+		{ enabled: !!currentUser?.id && id === currentUser?.id },
+	);
 
 	if (isLoading) {
 		return (
@@ -30,6 +36,7 @@ export default function Profile({ params }: { params: Promise<{ id: number }> })
 
 	const isPrivate = user?.isPublic === "true" ? false : true;
 	const isCurrentUser = currentUser?.id === user?.id;
+	const isFollowing = isFollowingData?.isFollowing;
 
 	return (
 		<div className="p-6 flex flex-col gap-6 sm:px-10 md:px-20 lg:px-32 xl:px-40">
@@ -37,7 +44,7 @@ export default function Profile({ params }: { params: Promise<{ id: number }> })
 
 			<Separator />
 
-			{!isPrivate || isCurrentUser ? <ProfilePosts user={user} /> : <ProfilePrivate />}
+			{(!isPrivate && isFollowing) || isCurrentUser ? <ProfilePosts user={user} /> : <ProfilePrivate />}
 		</div>
 	);
 }
