@@ -59,6 +59,18 @@ export const ChatInput = (props: ChatInputProps) => {
 		setCursorPosition(cursorPosition + emoji.native.length);
 	};
 
+	const handleSend = () => {
+		sendWSMessage({
+			type: "CHAT_MESSAGE",
+			data: { senderId: userId, receiverId: chatUserId, message: message },
+		});
+		setMessage("");
+		queryClient.refetchQueries({
+			queryKey: ["chats", "user-messages", userId, chatUserId],
+		});
+		queryClient.invalidateQueries({ queryKey: ["chats", userId] });
+	};
+
 	return (
 		<div className="bg-white dark:bg-black">
 			{isUploading && (
@@ -90,6 +102,12 @@ export const ChatInput = (props: ChatInputProps) => {
 					placeholder="Type a message..."
 					value={message}
 					onChange={e => setMessage(e.target.value)}
+					onKeyDown={e => {
+						if (e.key === "Enter" && !e.shiftKey) {
+							e.preventDefault();
+							handleSend();
+						}
+					}}
 					onSelect={e => setCursorPosition((e.target as HTMLInputElement).selectionStart as number)}
 				/>
 
@@ -97,17 +115,7 @@ export const ChatInput = (props: ChatInputProps) => {
 					<button
 						className="fa-solid fa-paper-plane text-gray-500 absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer hover:text-gray-700"
 						type="button"
-						onClick={() => {
-							sendWSMessage({
-								type: "CHAT_MESSAGE",
-								data: { senderId: userId, receiverId: chatUserId, message: message },
-							});
-							setMessage("");
-							queryClient.refetchQueries({
-								queryKey: ["chats", "user-messages", userId, chatUserId],
-							});
-							queryClient.invalidateQueries({ queryKey: ["chats", userId] });
-						}}
+						onClick={() => handleSend()}
 					/>
 				) : !image && !isUploading ? (
 					<>
