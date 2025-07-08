@@ -1,6 +1,6 @@
 "use client";
 
-import { AvatarUpload, DatePicker } from "@/components/common";
+import { AvatarUpload } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -164,10 +164,7 @@ export default function Register() {
 											<FormItem>
 												<FormLabel>Date of Birth</FormLabel>
 												<FormControl>
-													<DatePicker
-														required
-														onChange={(date: Date) => field.onChange(dayjs(date).format("YYYY-MM-DD"))}
-													/>
+													<Input type="date" {...field} max={dayjs().format("YYYY-MM-DD")} />
 												</FormControl>
 												<FormMessage />
 											</FormItem>
