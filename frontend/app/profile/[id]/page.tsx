@@ -17,10 +17,7 @@ export default function Profile({ params }: { params: Promise<{ id: number }> })
 		extraQueryKey: "profile",
 	});
 
-	const { data: isFollowingData } = useFetchIsFollowing(
-		{ id: currentUser?.id || 0, userId: id || 0 },
-		{ enabled: !!currentUser?.id && id === currentUser?.id },
-	);
+	const { data: isFollowingData } = useFetchIsFollowing({ id: currentUser?.id || 0, userId: id || 0 });
 
 	if (isLoading) {
 		return (

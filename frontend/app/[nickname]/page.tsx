@@ -14,10 +14,7 @@ export default function Profile({ params }: { params: Promise<{ nickname: string
 
 	const { data, isLoading } = useFetchUserByNickname({ nickname });
 
-	const { data: isFollowingData } = useFetchIsFollowing(
-		{ id: currentUser?.id || 0, userId: data?.user.id || 0 },
-		{ enabled: !!currentUser?.id && data?.user.id === currentUser?.id },
-	);
+	const { data: isFollowingData } = useFetchIsFollowing({ id: currentUser?.id || 0, userId: data?.user.id || 0 });
 
 	if (isLoading) {
 		return (
