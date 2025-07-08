@@ -35,9 +35,9 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 		isFetchingNextPage,
 		fetchNextPage,
 	} = useFetchGroupPosts(
-		{ groupId: id, authorId: id, limit: 10, offset: 0 },
+		{ groupId: id, authorId: user?.id || 0, limit: 10, offset: 0 },
 		{
-			enabled: isMember?.isMember || false,
+			enabled: (isMember?.isMember || false) && !!user?.id,
 		},
 	);
 
@@ -87,7 +87,9 @@ export default function GroupPage({ params }: { params: Promise<{ id: number }> 
 					<div className="flex flex-col gap-4">
 						<CreatePostCard groupId={id} />
 
-						{!posts || posts.length === 0 ? (
+						{isLoadingPosts ? (
+							<Spinner className="w-6 h-6" />
+						) : !posts || posts.length === 0 ? (
 							<div className="flex justify-center items-center h-40 text-lg font-semibold text-gray-600">
 								No posts found for this group
 							</div>

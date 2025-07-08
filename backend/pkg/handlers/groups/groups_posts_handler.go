@@ -74,7 +74,7 @@ func GroupsPostsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
-	rows, err := stmt.Query(groupId, authorId, limit, offset)
+	rows, err := stmt.Query(authorId, groupId, limit, offset)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		utils.LogFatal("GroupsPostsQuery", err.Error())
