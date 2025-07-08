@@ -75,17 +75,17 @@ func GroupRequestToJoinHandler(w http.ResponseWriter, r *http.Request) {
 		utils.LogInfo("GroupRequestToJoinHandler", "Error getting last insert id: %v", err)
 		return
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]interface{}{
-		"requestId": requestId,
-	})
-
+	
 	// Create a notification for the receiver
 	notifications.NotificationCreateHandler(notifications.NotificationBody{
 		ReceiverId:     authorId,
 		Type:           "group_request_pending",
 		GroupRequestId: int(requestId),
 		IsRead:         false,
+	})
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"requestId": requestId,
 	})
 }

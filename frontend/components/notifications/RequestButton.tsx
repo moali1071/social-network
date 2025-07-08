@@ -25,8 +25,8 @@ export const RequestButton = (props: RequestButtonProps) => {
 	const { mutate: groupRequestInviteReject, isPending: isPendingGroupRequestInviteReject } =
 		useGroupRequestInviteReject();
 
-	const { mutate: groupRequestReject, isPending: isPendingGroupRequestReject } = useGroupRequestAccept();
-	const { mutate: groupRequestAccept, isPending: isPendingGroupRequestAccept } = useGroupRequestReject();
+	const { mutate: groupRequestAccept, isPending: isPendingGroupRequestReject } = useGroupRequestAccept();
+	const { mutate: groupRequestReject, isPending: isPendingGroupRequestAccept } = useGroupRequestReject();
 
 	const { mutate: followRequestAccept, isPending: isPendingFollowRequestAccept } = useFollowRequestAccept();
 	const { mutate: followRequestReject, isPending: isPendingFollowRequestReject } = useFollowRequestReject();
@@ -55,7 +55,6 @@ export const RequestButton = (props: RequestButtonProps) => {
 				}
 				break;
 			case "group_request_pending":
-				console.log("group request", requestId, currentUser?.id);
 				if (!requestId) return;
 
 				if (type === "accept") {

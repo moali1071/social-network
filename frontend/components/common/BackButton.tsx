@@ -3,15 +3,18 @@ import { useRouter } from "next/navigation";
 
 interface BackButtonProps extends ButtonProps {
 	buttonText?: string;
+	route?: string;
 }
 
 export const BackButton = (props: BackButtonProps) => {
-	const { buttonText, ...rest } = props;
+	const { buttonText, route, ...rest } = props;
 
 	const router = useRouter();
 
 	const handleBack = () => {
-		if (document.referrer) {
+		if (route) {
+			router.push(route);
+		} else if (document.referrer) {
 			window.history.back();
 		} else {
 			router.push("/");

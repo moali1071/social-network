@@ -55,7 +55,7 @@ func NotificationCreateHandler(notif NotificationBody) {
 		
 	err = ws.SendWSMessage(msgType, map[string]any{
 		"receiverId": float64(notif.ReceiverId),
-		"type": notif.Type,
+		"type": msgType,
 	})
 	if err != nil {
 		utils.LogInfo("NotificationCreateHandler", "Error sending WebSocket message: %v", err)

@@ -4,12 +4,27 @@ import (
 	"net/http"
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/utils"
+	"social-network/pkg/ws"
 )
 
 func GroupRequestInviteRejectHandler(w http.ResponseWriter, r *http.Request) {
 	requestId := r.PathValue("requestId")
 
-	query := `UPDATE GroupRequests SET status = 'Rejected' WHERE id = ? AND status = 'Pending'`
+	// Fetch the receiverId from the GroupRequests table to send the WebSocket message later
+	receiverIdQuery := `SELECT receiverId FROM GroupRequests WHERE id = ?`
+
+	var receiverId int
+
+	err := sqlite.GetDB().QueryRow(receiverIdQuery, requestId).Scan(&receiverId)
+	if err != nil {
+		utils.LogInfo("GroupRequestInviteRejectHandler", "Error fetching receiverId for request %s: %v", requestId, err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	// query := `UPDATE GroupRequests SET status = 'Rejected' WHERE id = ? AND status = 'Pending'`
+	query := `DELETE FROM GroupRequests WHERE id = ? AND status = 'Pending'`
+
 	stmt, err := sqlite.GetDB().Prepare(query)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
@@ -38,6 +53,13 @@ func GroupRequestInviteRejectHandler(w http.ResponseWriter, r *http.Request) {
 	_, err = notificationStmt.Exec(requestId)
 	if err != nil {
 		utils.LogInfo("GroupRequestInviteRejectHandler", "Error deleting notifications for request %s: %v", requestId, err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	err = ws.SendWSMessage("REQUEST_UPDATE", map[string]interface{}{"receiverId": receiverId})
+	if err != nil {
+		utils.LogInfo("GroupRequestInviteRejectHandler", "Error sending WebSocket message: %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}

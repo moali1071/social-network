@@ -73,7 +73,7 @@ export default function NotificationsPage() {
 								<Skeleton className="h-4 w-[30rem]" />
 							</div>
 						))
-					) : notifsSuccess && notifsData.pages.length > 0 ? (
+					) : notifsSuccess && notifications.length > 0 ? (
 						notifications.map((notification, index) => (
 							<div key={notification.id} ref={index === (notifications.length || 0) - 3 ? ref : null}>
 								<Notification notification={notification} />
@@ -93,7 +93,7 @@ export default function NotificationsPage() {
 								<Skeleton className="h-4 w-[30rem]" />
 							</div>
 						))
-					) : reqsSuccess && reqsData.pages.length > 0 ? (
+					) : reqsSuccess && requests.length > 0 ? (
 						requests.map((request, index) => (
 							<div key={request.id} ref={index === (requests.length || 0) - 3 ? reqsRef : null}>
 								<Request request={request} />
