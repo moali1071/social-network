@@ -111,7 +111,12 @@ export const AppSidebar = () => {
 													}}
 												>
 													<div className={state === "collapsed" ? "flex-col items-center" : "flex items-center gap-4"}>
-														<MenuIcon active={pathname === item.url} name={item.title} />
+														<div className={item.title === "Notifications" ? `relative` : ""}>
+															<MenuIcon active={pathname === item.url} name={item.title} />
+															{item.title === "Notifications" && (
+																<span className="absolute top-0 right-0 h-2 w-2 bg-red-500 rounded-full"></span>
+															)}
+														</div>
 														<span className="text-lg">{item.title}</span>
 													</div>
 												</SidebarMenuButton>

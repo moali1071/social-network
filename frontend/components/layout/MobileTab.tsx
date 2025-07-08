@@ -48,7 +48,12 @@ export const MobileTab = (props: TabsProps) => {
 		<div className="bottom-0 fixed py-5 flex justify-around items-center bg-white w-full shadow-lg z-50 border-t-2 border-gray-200 dark:bg-gray-800 dark:text-white dark:border-gray-700">
 			{items.map(item => (
 				<div key={item.title} className="cursor-pointer" onClick={() => router.push(item.url)}>
-					<MenuIcon active={pathname === item.url} name={item.title} />
+					<div className={item.title === "Notifications" ? `relative` : ""}>
+						<MenuIcon active={pathname === item.url} name={item.title} />
+						{item.title === "Notifications" && (
+							<span className="absolute top-0 right-0 h-2 w-2 bg-red-500 rounded-full"></span>
+						)}
+					</div>
 				</div>
 			))}
 
