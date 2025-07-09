@@ -120,6 +120,7 @@ export const FollowersDialog = (props: FollowersDialogProps) => {
 										src={follower.profilePicture}
 									/>
 									<span
+										className="text-sm font-semibold cursor-pointer transition-colors duration-200 ease-in-out hover:text-blue-500 dark:hover:text-blue-400"
 										onClick={() =>
 											router.push(follower?.nickname ? `/${follower.nickname}` : `/profile/${follower?.id}`)
 										}
