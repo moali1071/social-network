@@ -13,9 +13,12 @@ import {
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEffect, useState } from "react";
+import { useNotificationsRead, useNotificationsUnread } from "@/api/endpoints/notifications";
 import { usePathname, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { UserDropdownMenu } from "./UserDropdownMenu";
-import { useState } from "react";
+import { useWebSocketContext } from "@/contexts/WebSocketContext";
 
 const items = [
 	{
@@ -65,7 +68,7 @@ export const MenuIcon = ({ active, name }: { active: boolean; name: string }) =>
 };
 
 export const AppSidebar = () => {
-	const { isLoggedIn } = useAuth();
+	const { user, isLoggedIn } = useAuth();
 	const { state, setOpen } = useSidebar();
 
 	const [openDropdown, setOpenDropdown] = useState(false);
@@ -73,6 +76,41 @@ export const AppSidebar = () => {
 	const router = useRouter();
 
 	const pathname = usePathname();
+
+	const queryClient = useQueryClient();
+
+	const { onWSMessage } = useWebSocketContext();
+
+	const { data: notificationsUnread } = useNotificationsUnread(user?.id ?? 0, { enabled: !!user?.id });
+	const unreadNotifs = notificationsUnread?.newNotifs === 1 ? true : false;
+
+	const [markNotifs, setMarkNotifs] = useState<boolean>(unreadNotifs);
+
+	useEffect(() => {
+		setMarkNotifs(unreadNotifs);
+	}, [unreadNotifs]);
+
+	onWSMessage(data => {
+		switch (data.type) {
+			case "NEW_NOTIFICATION":
+			case "NOTIFICATION_UPDATE":
+			case "NEW_REQUEST":
+			case "REQUEST_UPDATE":
+			case "NOTIFICATION_REQUEST_UPDATE":
+				setMarkNotifs(true);
+		}
+	});
+
+	const { mutate: readNotifications } = useNotificationsRead();
+
+	const isNotifsPage = pathname === "/notifications";
+
+	useEffect(() => {
+		if (!isNotifsPage || !unreadNotifs) return;
+		setMarkNotifs(false);
+		readNotifications({ userId: user?.id ?? 0 });
+		queryClient.invalidateQueries({ queryKey: ["notifications", user?.id, "unread"] });
+	}, [isNotifsPage, unreadNotifs]);
 
 	return (
 		<Sidebar className="border-r-gray-200 box-border dark:border-r-gray-900" collapsible="icon">
@@ -113,7 +151,7 @@ export const AppSidebar = () => {
 													<div className={state === "collapsed" ? "flex-col items-center" : "flex items-center gap-4"}>
 														<div className={item.title === "Notifications" ? `relative` : ""}>
 															<MenuIcon active={pathname === item.url} name={item.title} />
-															{item.title === "Notifications" && (
+															{item.title === "Notifications" && markNotifs && !isNotifsPage && (
 																<span className="absolute top-0 right-0 h-2 w-2 bg-red-500 rounded-full"></span>
 															)}
 														</div>

@@ -8,8 +8,7 @@ import { Spinner } from "@/components/common";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useMemo } from "react";
-import { useFetchNotifications } from "@/api/endpoints/notifications/useFetchNotifications";
-import { useFetchRequests } from "@/api/endpoints/notifications/useFetchRequests";
+import { useFetchNotifications, useFetchRequests } from "@/api/endpoints/notifications/";
 import { useInView } from "react-intersection-observer";
 
 export default function NotificationsPage() {
@@ -26,10 +25,13 @@ export default function NotificationsPage() {
 		hasNextPage: notifsHasNextPg,
 		fetchNextPage: fetchNextPageNotifs,
 		isFetchingNextPage: fetchingNextPageNotifs,
-	} = useFetchNotifications({
-		userId: user?.id || 0,
-		limit: 15,
-	});
+	} = useFetchNotifications(
+		{
+			userId: user?.id || 0,
+			limit: 15,
+		},
+		{ enabled: !!user?.id },
+	);
 
 	const {
 		data: reqsData,
@@ -38,10 +40,13 @@ export default function NotificationsPage() {
 		hasNextPage: reqsHasNextPg,
 		fetchNextPage: fetchNextPageReqs,
 		isFetchingNextPage: fetchingNextPageReqs,
-	} = useFetchRequests({
-		userId: user?.id || 0,
-		limit: 15,
-	});
+	} = useFetchRequests(
+		{
+			userId: user?.id || 0,
+			limit: 15,
+		},
+		{ enabled: !!user?.id },
+	);
 
 	useEffect(() => {
 		if (inView && notifsHasNextPg) {
