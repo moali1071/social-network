@@ -15,6 +15,7 @@ import {
 } from "@/api/endpoints/users/follows";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 
 interface ProfileHeaderProps {
 	user: IUser;
@@ -26,6 +27,8 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 	const { user: currentUser } = useAuth();
 
 	const isMobile = useIsMobile();
+
+	const router = useRouter();
 
 	const isCurrentUser = currentUser?.id === user.id;
 
@@ -100,7 +103,7 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 					<div className="flex gap-2">
 						<FollowButton user={user} />
 
-						<Button>
+						<Button onClick={() => router.push(`/messages?userId=${user.id}`)}>
 							<i className="fas fa-envelope"></i>
 							Message
 						</Button>

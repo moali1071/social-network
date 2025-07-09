@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useRef, useState } from "react";
 import { useFetchChats } from "@/api/endpoints/chats";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSearchParams } from "next/navigation";
 import { useWebSocketContext } from "@/contexts/WebSocketContext";
 
 export default function Chats() {
@@ -17,7 +18,10 @@ export default function Chats() {
 
 	const isMobile = useIsMobile();
 
-	const [chatUserId, setChatUserId] = useState<number | undefined>();
+	const params = useSearchParams();
+	const userId = Number(params.get("userId")) || undefined;
+
+	const [chatUserId, setChatUserId] = useState<number | undefined>(userId);
 
 	const { data, isLoading, isSuccess, hasNextPage, isFetchingNextPage, fetchNextPage, isFetchingPreviousPage } =
 		useFetchChats({
