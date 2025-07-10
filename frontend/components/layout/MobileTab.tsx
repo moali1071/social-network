@@ -1,8 +1,12 @@
 import { MenuIcon } from "./AppSidebar";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEffect, useState } from "react";
 import { useFetchUserBasicInfo } from "@/api/endpoints/users";
+import { useNotificationsRead, useNotificationsUnread } from "@/api/endpoints/notifications";
 import { usePathname, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { UserAvatar } from "../common";
+import { useWebSocketContext } from "@/contexts/WebSocketContext";
 
 interface TabsProps {}
 
@@ -42,6 +46,41 @@ export const MobileTab = (props: TabsProps) => {
 
 	const profileUrl = user?.nickname ? `/${user?.nickname}` : `/profile/${user?.id}`;
 
+	const queryClient = useQueryClient();
+
+	const { onWSMessage } = useWebSocketContext();
+
+	const { data: notificationsUnread } = useNotificationsUnread(currentUser?.id ?? 0, { enabled: !!currentUser?.id });
+	const unreadNotifs = notificationsUnread?.newNotifs === 1 ? true : false;
+
+	const [markNotifs, setMarkNotifs] = useState<boolean>(unreadNotifs);
+
+	useEffect(() => {
+		setMarkNotifs(unreadNotifs);
+	}, [unreadNotifs]);
+
+	onWSMessage(data => {
+		switch (data.type) {
+			case "NEW_NOTIFICATION":
+			case "NOTIFICATION_UPDATE":
+			case "NEW_REQUEST":
+			case "REQUEST_UPDATE":
+			case "NOTIFICATION_REQUEST_UPDATE":
+				setMarkNotifs(true);
+		}
+	});
+
+	const { mutate: readNotifications } = useNotificationsRead();
+
+	const isNotifsPage = pathname === "/notifications";
+
+	useEffect(() => {
+		if (!isNotifsPage || !unreadNotifs) return;
+		setMarkNotifs(false);
+		readNotifications({ userId: user?.id ?? 0 });
+		queryClient.invalidateQueries({ queryKey: ["notifications", user?.id, "unread"] });
+	}, [isNotifsPage, unreadNotifs]);
+
 	if (!isLoggedIn) return null;
 
 	return (
@@ -50,7 +89,7 @@ export const MobileTab = (props: TabsProps) => {
 				<div key={item.title} className="cursor-pointer" onClick={() => router.push(item.url)}>
 					<div className={item.title === "Notifications" ? `relative` : ""}>
 						<MenuIcon active={pathname === item.url} name={item.title} />
-						{item.title === "Notifications" && (
+						{item.title === "Notifications" && markNotifs && !isNotifsPage && (
 							<span className="absolute top-0 right-0 h-2 w-2 bg-red-500 rounded-full"></span>
 						)}
 					</div>
