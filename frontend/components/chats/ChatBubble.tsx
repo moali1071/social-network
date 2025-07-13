@@ -13,6 +13,8 @@ interface ChatBubbleProps {
 export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>((props, ref) => {
 	const { message, currentUserId } = props;
 
+	const utcOffset = dayjs().utcOffset();
+
 	return (
 		<>
 			<div className="flex items-center gap-4">
@@ -49,7 +51,7 @@ export const ChatBubble = forwardRef<HTMLDivElement, ChatBubbleProps>((props, re
 			</div>
 
 			<span className={cn("text-xs text-gray-400", message.senderId === currentUserId ? "ml-auto" : "mr-auto")}>
-				{dayjs(message.createdAt).format("hh:mm A")}
+				{dayjs(message.createdAt).add(utcOffset, "m").format("hh:mm A")}
 			</span>
 		</>
 	);

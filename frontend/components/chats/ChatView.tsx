@@ -99,6 +99,8 @@ export const ChatView = (props: ChatViewProps) => {
 		}
 	}, [messagesData]);
 
+	const utcOffset = dayjs().utcOffset();
+
 	const user = userData?.user;
 	const messages = useMemo(() => {
 		return messagesData?.pages
@@ -106,11 +108,11 @@ export const ChatView = (props: ChatViewProps) => {
 			.reverse()
 			.reduce(
 				(acc, message) => {
-					const date = dayjs(message.createdAt).isSame(dayjs(), "day")
+					const date = dayjs(message.createdAt).add(utcOffset, "m").isSame(dayjs(), "day")
 						? "Today"
-						: dayjs(message.createdAt).isSame(dayjs().subtract(1, "day"), "day")
+						: dayjs(message.createdAt).add(utcOffset, "m").isSame(dayjs().subtract(1, "day"), "day")
 							? "Yesterday"
-							: dayjs(message.createdAt).format("DD MMM YYYY");
+							: dayjs(message.createdAt).add(utcOffset, "m").format("DD MMM YYYY");
 					const existingDateGroup = acc.find(group => group.date === date);
 					if (existingDateGroup) {
 						existingDateGroup.messages.push(message);

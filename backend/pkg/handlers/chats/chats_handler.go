@@ -45,7 +45,7 @@ SELECT json_object(
     'message', message,
     'senderId', senderId,
     'isRead', isRead,
-    'createdAt', createdAt,
+    'createdAt', strftime('%Y-%m-%dT%H:%M:%SZ', createdAt, 'utc'),
     'user', json_object(
         'id', otherUserId,
         'name', 

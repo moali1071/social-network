@@ -14,6 +14,8 @@ interface Props {
 }
 
 export const Chat = ({ chat, chatUserId }: Props) => {
+	const utcOffset = dayjs().utcOffset();
+
 	return (
 		<div className="hover:cursor-pointer hover:bg-gray-50 hover:dark:bg-[rgb(11,11,13)]">
 			<CardHeader className="flex flex-row items-center p-1 pb-1 pr-5">
@@ -28,7 +30,7 @@ export const Chat = ({ chat, chatUserId }: Props) => {
 						<CardDescription className="text-xs">{chat.user.nickname}</CardDescription>
 					</div>
 
-					<CardDescription className="text-xs">{dayjs(chat.createdAt).fromNow()}</CardDescription>
+					<CardDescription className="text-xs">{dayjs(chat.createdAt).add(utcOffset, "m").fromNow()}</CardDescription>
 				</div>
 			</CardHeader>
 			<div className="flex flex-row justify-between relative bottom-2 pb-1">

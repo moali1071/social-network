@@ -23,8 +23,8 @@ func MessagesHandler(w http.ResponseWriter, r *http.Request) {
 		'message', message,
 		'attachments', attachments,
 		'isRead', isRead,
-		'createdAt', createdAt,
-		'updatedAt', updatedAt,
+		'createdAt', strftime('%Y-%m-%dT%H:%M:%SZ', createdAt, 'utc'),
+		'updatedAt', strftime('%Y-%m-%dT%H:%M:%SZ', updatedAt, 'utc'),
 		'sender', json_object(
 		'id', senderId,
 		'name', SFN || ' ' || SLN,
