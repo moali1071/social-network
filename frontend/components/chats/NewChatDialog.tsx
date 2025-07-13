@@ -29,12 +29,15 @@ export const NewChatDialog = (props: NewChatDialogProps) => {
 
 	const { ref, inView } = useInView();
 
-	const { data, isLoading, hasNextPage, fetchNextPage, refetch, isFetchingNextPage, isSuccess } = useFetchChatUsers({
-		userId: user?.id || 0,
-		search,
-		offset: 0,
-		limit: 10,
-	});
+	const { data, isLoading, hasNextPage, fetchNextPage, refetch, isFetchingNextPage, isSuccess } = useFetchChatUsers(
+		{
+			userId: user?.id || 0,
+			search,
+			offset: 0,
+			limit: 10,
+		},
+		{ enabled: open && !!user?.id },
+	);
 
 	useEffect(() => {
 		if (inView && hasNextPage) {
