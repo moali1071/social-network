@@ -34,8 +34,8 @@ const formSchema = z.object({
 	dateOfBirth: z.string().min(1, {
 		message: "Date of birth is required.",
 	}),
-	password: z.string().min(1, {
-		message: "Password is required.",
+	password: z.string().min(8, {
+		message: "Password is required and must be at least 8 characters long.",
 	}),
 	profilePicture: z.optional(z.string()),
 	bio: z.optional(z.string()),
