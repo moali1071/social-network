@@ -7,8 +7,14 @@ interface Params {
 	limit: number;
 }
 
+interface Group extends IGroup {
+	authorName: string;
+	memberCount: number;
+	isMember: boolean;
+}
+
 interface GroupsResponse {
-	groups: IGroup[];
+	groups: Group[];
 }
 
 interface Response {
