@@ -124,7 +124,7 @@ export const GroupChatBox = ({ groupId }: GroupChatBoxProps) => {
 	return (
 		<div className="relative">
 			<Button
-				className="fixed bottom-4 right-4 rounded-full p-4 bg-blue-500 size-14"
+				className="fixed right-4 bottom-24 rounded-full p-4 bg-blue-500 size-14 md:bottom-4"
 				variant="ghost"
 				onClick={() => setIsOpen(true)}
 			>
