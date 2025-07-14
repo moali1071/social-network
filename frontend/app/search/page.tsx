@@ -4,9 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDebouncedCallback } from "use-debounce";
 import { useEffect, useRef, useState } from "react";
+import { useFetchSearchUsers } from "@/api/endpoints/misc/useFetchSearchUsers";
 import { UserAvatar } from "@/components/common";
 import { useRouter } from "next/navigation";
-import { useFetchSearchUsers } from "@/api/endpoints/misc/useFetchSearchUsers";
 
 export default function Search() {
 	const [search, setSearch] = useState("");
