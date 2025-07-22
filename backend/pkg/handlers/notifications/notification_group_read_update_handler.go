@@ -5,14 +5,21 @@ import (
 	"net/http"
 	"social-network/pkg/db/sqlite"
 	"social-network/pkg/utils"
+	"strconv"
 )
 
 func NotificationsGroupReadUpdateHandler(w http.ResponseWriter, r *http.Request) {
 	groupId := r.PathValue("groupId")
 	userId := r.PathValue("userId")
 
+	userIdInt, err := strconv.Atoi(userId)
+	if err != nil {
+		http.Error(w, "Invalid user ID", http.StatusBadRequest)
+		return
+	}
+
 	query := `
-	SELECT c.message, cr.userId IS NOT NULL AS is_read
+	SELECT c.message, c.senderId, cr.userId IS NOT NULL AS is_read
 	FROM Chats c
 	LEFT JOIN ChatReads cr ON c.id = cr.chatId AND cr.userId = ?
 	WHERE c.groupId = ?
@@ -28,16 +35,27 @@ func NotificationsGroupReadUpdateHandler(w http.ResponseWriter, r *http.Request)
 	}
 	defer stmt.Close()
 
-	var result struct {
-		Message string `json:"message"`
-		IsRead  bool   `json:"isRead"`
-	}
+	var message string
+	var senderId int
+	var isRead bool
 
-	err = stmt.QueryRow(userId, groupId).Scan(&result.Message, &result.IsRead)
+	err = stmt.QueryRow(userIdInt, groupId).Scan(&message, &senderId, &isRead)
 	if err != nil {
 		http.Error(w, "No message found", http.StatusNotFound)
 		utils.LogInfo("NotificationsGroupReadUpdateHandler", err.Error())
 		return
+	}
+
+	if senderId == userIdInt {
+		isRead = true
+	}
+
+	result := struct {
+		Message string `json:"message"`
+		IsRead  bool   `json:"isRead"`
+	}{
+		Message: message,
+		IsRead:  isRead,
 	}
 
 	w.Header().Set("Content-Type", "application/json")
