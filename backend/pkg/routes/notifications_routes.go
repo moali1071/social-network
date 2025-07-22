@@ -13,5 +13,7 @@ func NotificationsRoutes() {
 	http.HandleFunc("GET /notifications/{userId}/requests/count", notifications.RequestsCountHandler)
 
 	http.HandleFunc("POST /notifications/{userId}/read", notifications.NotificationsReadHandler)
-	
+
+	http.HandleFunc("POST /notifications/{groupId}/{userId}/read", notifications.NotificationsGroupReadHandler)
+	http.HandleFunc("GET /notifications/{groupId}/{userId}/update", notifications.NotificationsGroupReadUpdateHandler)
 }
