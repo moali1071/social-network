@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFetchNotificationsGroupUpdate } from "@/api/endpoints/notifications/useFetchNotificationsGroupUpdate";
 import { useNotificationsGroupRead } from "@/api/endpoints/notifications/useNotificationsGroupRead";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface GroupChatBoxProps {
 	groupId: number;
@@ -19,6 +20,7 @@ export const GroupChatBox = ({ groupId }: GroupChatBoxProps) => {
 	const prevScrollHeightRef = useRef<number>(0);
 	const lastMessageRef = useRef<number | null>(null);
 	const isLoadingOldMessages = useRef(false);
+	const queryClient = useQueryClient();
 
 	const {
 		data: messagesData,
@@ -47,6 +49,7 @@ export const GroupChatBox = ({ groupId }: GroupChatBoxProps) => {
 		if (isOpen && user && lastMessage) {
 			mutation.mutate({ groupId, userId: user.id });
 		}
+		queryClient.invalidateQueries({ queryKey: ["notifications", "group-update"] });
 	}, [isOpen, user, groupId, lastMessage]);
 
 	const { data: notifications, isLoading: isLoadingNotifications } = useFetchNotificationsGroupUpdate(
@@ -145,7 +148,7 @@ export const GroupChatBox = ({ groupId }: GroupChatBoxProps) => {
 				onClick={() => setIsOpen(true)}
 			>
 				<div className="fa-sharp fa-thin fa-comment fa-xl" />
-				{!isLoadingNotifications && notifications?.isRead === false && (
+				{!isLoadingNotifications && !notifications?.isRead && (
 					<span className="absolute top-1 right-1 h-4 w-4 rounded-full bg-red-500 border-2 border-white shadow-sm" />
 				)}
 			</Button>

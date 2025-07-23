@@ -14,6 +14,7 @@ import { ThemeSwitcher } from "./ThemeSwitcher";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState } from "react";
+import { useMessagesUnread } from "@/api/endpoints/chats/useMessagesUnread";
 import { useNotificationsRead, useNotificationsUnread } from "@/api/endpoints/notifications";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -84,11 +85,16 @@ export const AppSidebar = () => {
 	const { data: notificationsUnread } = useNotificationsUnread(user?.id ?? 0, { enabled: !!user?.id });
 	const unreadNotifs = notificationsUnread?.newNotifs === 1 ? true : false;
 
+	const { data: messagesUnread } = useMessagesUnread(user?.id ?? 0, { enabled: !!user?.id });
+	const unreadMsgs = messagesUnread?.newMsgs === 1 ? true : false;
+
 	const [markNotifs, setMarkNotifs] = useState<boolean>(unreadNotifs);
+	const [markMsgs, setMarkMsgs] = useState<boolean>(unreadMsgs);
 
 	useEffect(() => {
 		setMarkNotifs(unreadNotifs);
-	}, [unreadNotifs]);
+		setMarkMsgs(unreadMsgs);
+	}, [unreadNotifs, unreadMsgs]);
 
 	onWSMessage(data => {
 		switch (data.type) {
@@ -98,12 +104,17 @@ export const AppSidebar = () => {
 			case "REQUEST_UPDATE":
 			case "NOTIFICATION_REQUEST_UPDATE":
 				setMarkNotifs(true);
+				break;
+			case "CHAT_MESSAGE":
+				setMarkMsgs(true);
+				break;
 		}
 	});
 
 	const { mutate: readNotifications } = useNotificationsRead();
 
 	const isNotifsPage = pathname === "/notifications";
+	const isMessagesPage = pathname === "/messages";
 
 	useEffect(() => {
 		if (!isNotifsPage || !unreadNotifs) return;
@@ -111,6 +122,11 @@ export const AppSidebar = () => {
 		readNotifications({ userId: user?.id ?? 0 });
 		queryClient.invalidateQueries({ queryKey: ["notifications", user?.id, "unread"] });
 	}, [isNotifsPage, unreadNotifs]);
+
+	useEffect(() => {
+		if (!isMessagesPage) return;
+		setMarkMsgs(false);
+	}, [isMessagesPage]);
 
 	return (
 		<Sidebar className="border-r-gray-200 box-border dark:border-r-gray-900" collapsible="icon">
@@ -149,9 +165,14 @@ export const AppSidebar = () => {
 													}}
 												>
 													<div className={state === "collapsed" ? "flex-col items-center" : "flex items-center gap-4"}>
-														<div className={item.title === "Notifications" ? `relative` : ""}>
+														<div
+															className={item.title === "Notifications" || item.title === "Messages" ? `relative` : ""}
+														>
 															<MenuIcon active={pathname === item.url} name={item.title} />
 															{item.title === "Notifications" && markNotifs && !isNotifsPage && (
+																<span className="absolute top-0 right-0 h-2 w-2 bg-red-500 rounded-full"></span>
+															)}
+															{item.title === "Messages" && markMsgs && !isMessagesPage && (
 																<span className="absolute top-0 right-0 h-2 w-2 bg-red-500 rounded-full"></span>
 															)}
 														</div>
