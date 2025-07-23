@@ -101,6 +101,7 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 					break;
 				case "GROUP_CHAT":
 					queryClient.refetchQueries({ queryKey: ["chats", "group-messages"] });
+					queryClient.refetchQueries({ queryKey: ["notifications", "group-update"] });
 					break;
 				case "NEW_NOTIFICATION":
 				case "NOTIFICATION_UPDATE":

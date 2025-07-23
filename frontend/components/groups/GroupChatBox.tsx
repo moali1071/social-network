@@ -5,7 +5,8 @@ import { GroupMessageInput } from "@/components/groups/GroupMessageInput";
 import { Spinner } from "@/components/common";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useWebSocketContext } from "@/contexts/WebSocketContext";
+import { useFetchNotificationsGroupUpdate } from "@/api/endpoints/notifications/useFetchNotificationsGroupUpdate";
+import { useNotificationsGroupRead } from "@/api/endpoints/notifications/useNotificationsGroupRead";
 
 interface GroupChatBoxProps {
 	groupId: number;
@@ -16,7 +17,6 @@ export const GroupChatBox = ({ groupId }: GroupChatBoxProps) => {
 	const { user } = useAuth();
 	const chatContainerRef = useRef<HTMLDivElement>(null);
 	const prevScrollHeightRef = useRef<number>(0);
-	const { sendWSMessage } = useWebSocketContext();
 	const lastMessageRef = useRef<number | null>(null);
 	const isLoadingOldMessages = useRef(false);
 
@@ -31,6 +31,31 @@ export const GroupChatBox = ({ groupId }: GroupChatBoxProps) => {
 		limit: 20,
 		offset: 0,
 	});
+
+	const lastMessage = messagesData?.pages?.[0]?.messages?.[0];
+
+	const mutation = useNotificationsGroupRead({
+		onSuccess: () => {
+			console.log("Marked as read");
+		},
+		onError: error => {
+			console.error("Failed", error);
+		},
+	});
+
+	useEffect(() => {
+		if (isOpen && user && lastMessage) {
+			mutation.mutate({ groupId, userId: user.id });
+		}
+	}, [isOpen, user, groupId, lastMessage]);
+
+	const { data: notifications, isLoading: isLoadingNotifications } = useFetchNotificationsGroupUpdate(
+		groupId,
+		user?.id || 0,
+		{
+			enabled: !!user?.id,
+		},
+	);
 
 	const messages = useMemo(() => {
 		if (!messagesData?.pages) return [];
@@ -112,15 +137,6 @@ export const GroupChatBox = ({ groupId }: GroupChatBoxProps) => {
 		}
 	}, [messagesData, isFetchingNextPage]);
 
-	useEffect(() => {
-		if (isOpen) {
-			sendWSMessage({
-				type: "GROUP_CHAT",
-				data: { groupId },
-			});
-		}
-	}, [isOpen, groupId]);
-
 	return (
 		<div className="relative">
 			<Button
@@ -129,6 +145,9 @@ export const GroupChatBox = ({ groupId }: GroupChatBoxProps) => {
 				onClick={() => setIsOpen(true)}
 			>
 				<div className="fa-sharp fa-thin fa-comment fa-xl" />
+				{!isLoadingNotifications && notifications?.isRead === false && (
+					<span className="absolute top-1 right-1 h-4 w-4 rounded-full bg-red-500 border-2 border-white shadow-sm" />
+				)}
 			</Button>
 
 			{isOpen && (
