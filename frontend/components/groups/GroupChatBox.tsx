@@ -154,7 +154,7 @@ export const GroupChatBox = ({ groupId }: GroupChatBoxProps) => {
 			</Button>
 
 			{isOpen && (
-				<div className="fixed bottom-0 right-0 sm:max-w-[500px] w-full max-w-[90vw] h-[600px] flex flex-col p-0 bg-white dark:bg-gray-900 shadow-lg rounded-lg z-50">
+				<div className="fixed pb-20 md:pb-0 bottom-0 right-0 sm:max-w-[500px] w-full max-w-[90vw] h-[600px] flex flex-col p-0 bg-white dark:bg-gray-900 shadow-lg rounded-lg z-50">
 					<div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
 						<div>
 							<div className="text-lg font-semibold">Group Chat</div>

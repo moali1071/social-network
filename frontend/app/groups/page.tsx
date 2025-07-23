@@ -57,7 +57,7 @@ export default function Groups() {
 					<TabsTrigger value="joined">My Groups</TabsTrigger>
 				</TabsList>
 				<TabsContent value="all">
-					<div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 3xl:grid-cols-5">
+					<div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 3xl:grid-cols-5 sm:pb-20 md:pb-0">
 						{isLoading ? (
 							<>
 								{[...Array(12)].map((_, index) => (
