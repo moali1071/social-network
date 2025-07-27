@@ -105,15 +105,15 @@ export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
 					break;
 				case "NEW_NOTIFICATION":
 				case "NOTIFICATION_UPDATE":
-					queryClient.invalidateQueries({ queryKey: ["notifications", user?.id] });
+					queryClient.refetchQueries({ queryKey: ["notifications", user?.id] });
 					break;
 				case "NEW_REQUEST":
 				case "REQUEST_UPDATE":
-					queryClient.invalidateQueries({ queryKey: ["notifications", "requests", user?.id] });
+					queryClient.refetchQueries({ queryKey: ["notifications", "requests", user?.id] });
 					break;
 				case "NOTIFICATION_REQUEST_UPDATE":
-					queryClient.invalidateQueries({ queryKey: ["notifications", user?.id] });
-					queryClient.invalidateQueries({ queryKey: ["notifications", "requests", user?.id] });
+					queryClient.refetchQueries({ queryKey: ["notifications", user?.id] });
+					queryClient.refetchQueries({ queryKey: ["notifications", "requests", user?.id] });
 					break;
 			}
 		};

@@ -35,7 +35,11 @@ func FollowRequestAcceptHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// update the notification type to "follow_accepted"
-	followsIdQuery := `SELECT id FROM follows WHERE followerId = ? AND followingId = ? AND status = 'Accepted'`
+	followsIdQuery := `SELECT id 
+	FROM follows 
+	WHERE followerId = ? AND followingId = ? AND status = 'Accepted'
+	ORDER BY createdAt DESC`
+	
 	var followsId int
 	err = sqlite.GetDB().QueryRow(followsIdQuery, currentUserId, body.UserId).Scan(&followsId)
 	if err != nil {

@@ -35,7 +35,11 @@ func FollowRequestRejectHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// delete the notification for this follow request
-	followsIdQuery := `SELECT id FROM follows WHERE followerId = ? AND followingId = ? AND status = 'Rejected'`
+	followsIdQuery := `SELECT id 
+	FROM follows 
+	WHERE followerId = ? AND followingId = ? AND status = 'Rejected'
+	ORDER BY createdAt DESC`
+	
 	var followsId int
 	err = sqlite.GetDB().QueryRow(followsIdQuery, currentUserId, body.UserId).Scan(&followsId)
 	if err != nil {

@@ -40,7 +40,7 @@ interface Response {
 
 export function useFetchRequests({ userId, limit = 15 }: Params, options?: InfiniteQueryOptions<Response>) {
 	const client = useAxios();
-	const queryKey = ["notifications", userId, "requests"];
+	const queryKey = ["notifications", "requests", userId];
 
 	const fetchTotalCount = async (): Promise<number> => {
 		const response = await client.get(`/notifications/${userId}/requests/count`);
