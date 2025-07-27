@@ -19,9 +19,9 @@ export const InvitationsAndRequestsTab = (props: InvitationsAndRequestsTabProps)
 	const { data: invitationsData, isLoading: isLoadingInvitations } = useFetchGroupRequestInvites({ groupId });
 
 	return (
-		<div className="grid grid-cols-1 md:grid-cols-[1fr_1fr] gap-4">
+		<div className="grid grid-cols-1 md:grid-cols-[1fr_1fr] gap-7">
 			<div className="flex flex-col gap-4">
-				<div className="flex items-center justify-between">
+				<div className="flex items-center justify-between pr-2">
 					<h3 className="text-lg font-semibold">Pending Invitations</h3>
 
 					<GroupInviteUserDialog
