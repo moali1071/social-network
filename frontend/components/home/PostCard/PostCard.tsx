@@ -2,7 +2,6 @@
 
 import { Button } from "../../ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDistanceToNow } from "date-fns";
 import { IPost, IUser } from "@/api/types";
 import { PostReply } from "./PostReply";
 import { toast } from "sonner";
@@ -12,6 +11,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { UserAvatar } from "../../common";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import dayjs from "dayjs";
+import relativeTime from "dayjs/plugin/relativeTime";
+
+dayjs.extend(relativeTime);
 
 interface PostProps {
 	post: IPost & {
@@ -27,6 +30,8 @@ interface PostProps {
 type PostCardPost = PostProps["post"];
 
 export const PostCard = ({ post, containerClassName, clickable = true }: PostProps) => {
+	const utcOffset = dayjs().utcOffset();
+
 	const { user } = useAuth();
 	const router = useRouter();
 
@@ -150,7 +155,7 @@ export const PostCard = ({ post, containerClassName, clickable = true }: PostPro
 					</div>
 
 					<CardDescription className="text-xs">
-						<span>{formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })} </span>
+						<span>{dayjs(post.createdAt).add(utcOffset, "m").fromNow()} </span>
 					</CardDescription>
 				</div>
 			</CardHeader>
