@@ -1,6 +1,7 @@
 package notifications
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"social-network/pkg/db/sqlite"
@@ -41,6 +42,16 @@ func NotificationsGroupReadUpdateHandler(w http.ResponseWriter, r *http.Request)
 
 	err = stmt.QueryRow(userIdInt, groupId).Scan(&message, &senderId, &isRead)
 	if err != nil {
+		if err == sql.ErrNoRows || message == "" {
+			noMessage := struct {
+				IsNMRead bool `json:"isRead"`
+			}{
+				IsNMRead: true,
+			}
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(noMessage)
+			return
+		}
 		http.Error(w, "No message found", http.StatusNotFound)
 		utils.LogInfo("NotificationsGroupReadUpdateHandler", err.Error())
 		return
@@ -51,11 +62,9 @@ func NotificationsGroupReadUpdateHandler(w http.ResponseWriter, r *http.Request)
 	}
 
 	result := struct {
-		Message string `json:"message"`
-		IsRead  bool   `json:"isRead"`
+		IsRead bool `json:"isRead"`
 	}{
-		Message: message,
-		IsRead:  isRead,
+		IsRead: isRead,
 	}
 
 	w.Header().Set("Content-Type", "application/json")

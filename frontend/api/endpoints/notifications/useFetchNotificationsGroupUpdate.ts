@@ -3,7 +3,6 @@ import { useAxios } from "@/api/hooks/useAxios";
 import { useQuery } from "@tanstack/react-query";
 
 interface Response {
-	message: string;
 	isRead: boolean;
 }
 
@@ -13,9 +12,6 @@ export function useFetchNotificationsGroupUpdate(groupId: number, userId: number
 
 	const request = async (): Promise<Response> => {
 		const response = await client.get(`/notifications/${groupId}/${userId}/update`);
-
-		console.log("Fetched notifications for group update:", response.data);
-
 		return response.data;
 	};
 
