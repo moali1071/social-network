@@ -21,12 +21,12 @@ export const InvitationsAndRequestsTab = (props: InvitationsAndRequestsTabProps)
 	return (
 		<div className="grid grid-cols-1 md:grid-cols-[1fr_1fr] gap-7">
 			<div className="flex flex-col gap-4">
-				<div className="flex items-center justify-between pr-2">
+				<div className="flex items-center justify-between px-2">
 					<h3 className="text-lg font-semibold">Pending Invitations</h3>
 
 					<GroupInviteUserDialog
 						buttonContent={<i className="fa-solid fa-plus"></i>}
-						buttonProps={{ className: "w-8 h-8 p-0" }}
+						buttonProps={{ className: "w-7 h-7 p-0" }}
 						groupId={groupId}
 					/>
 				</div>
