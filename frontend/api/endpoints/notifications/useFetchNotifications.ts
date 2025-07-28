@@ -1,4 +1,13 @@
-import { IChat, IComment, IGroupRequest, InfiniteQueryOptions, INotification, IReaction, IUser } from "@/api/types";
+import {
+	IChat,
+	IComment,
+	IGroupEvent,
+	IGroupRequest,
+	InfiniteQueryOptions,
+	INotification,
+	IReaction,
+	IUser,
+} from "@/api/types";
 import { useAxios } from "@/api/hooks/useAxios";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
@@ -29,6 +38,10 @@ export type NotificationStruct = Pick<
 	};
 } & {
 	group_request_accepted: Pick<IGroupRequest, "id" | "senderId" | "receiverId" | "groupId" | "type" | "status"> & {
+		user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
+	};
+} & {
+	group_event: Pick<IGroupEvent, "id" | "groupId" | "title"> & {
 		user: Pick<IUser, "id" | "name" | "nickname" | "profilePicture">;
 	};
 };

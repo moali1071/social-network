@@ -14,6 +14,7 @@ type NotificationBody struct {
 	FollowsId int `json:"followsId"`
 	CommentId int `json:"commentId"`
 	GroupRequestId int `json:"groupRequestId"`
+	GroupEventId int `json:"groupEventId"`
 	ReactionId int `json:"reactionId"`
 	IsRead bool `json:"isRead"`
 }
@@ -31,6 +32,8 @@ func NotificationCreateHandler(notif NotificationBody) {
 		query = fmt.Sprintf(`INSERT INTO Notifications (receiverId, type, isRead, groupRequestId) VALUES (?, ?, ?, %d)`, notif.GroupRequestId)
 	case "reaction":
 		query = fmt.Sprintf(`INSERT INTO Notifications (receiverId, type, isRead, reactionId) VALUES (?, ?, ?, %d)`, notif.ReactionId)
+	case "group_event":
+		query = fmt.Sprintf(`INSERT INTO Notifications (receiverId, type, isRead, groupEventId) VALUES (?, ?, ?, %d)`, notif.GroupEventId)
 	}
 
 	stmt, err := sqlite.GetDB().Prepare(query)

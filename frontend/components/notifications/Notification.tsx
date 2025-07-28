@@ -15,7 +15,15 @@ export const Notification = ({ notification }: Props) => {
 	const router = useRouter();
 
 	const content =
-		notification[notification.type as "chat" | "comment" | "follow_accepted" | "reaction" | "group_request_accepted"];
+		notification[
+			notification.type as
+				| "chat"
+				| "comment"
+				| "follow_accepted"
+				| "reaction"
+				| "group_request_accepted"
+				| "group_event"
+		];
 	const user = {
 		id: content.user.id,
 		name: content.user.name,
@@ -71,6 +79,10 @@ export const Notification = ({ notification }: Props) => {
 		case "group_request_accepted":
 			msg = "Your group request was accepted.";
 			link = `/groups/${notification.group_request_accepted.groupId}`;
+			break;
+		case "group_event":
+			msg = `${user.name} created a group event: '${notification.group_event.title}'`;
+			link = `/groups/${notification.group_event.groupId}`;
 			break;
 		default:
 			return null;

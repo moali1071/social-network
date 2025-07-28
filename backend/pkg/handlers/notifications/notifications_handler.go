@@ -86,6 +86,17 @@ func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
 					'profilePicture', grUserPfp
 				)
 			),
+            'group_event', json_object(
+                'id', groupEventId,
+                'groupId', groupEventGroupId,
+                'title', groupEventTitle,
+                'user', json_object(
+                    'id', groupEventUserId,
+                    'name', groupEventUserName,
+                    'nickname', groupEventUserNickname,
+                    'profilePicture', groupEventUserPfp
+                )
+            ),
 			'isRead', isRead
 		)
 	) AS notifications FROM (
@@ -95,6 +106,7 @@ func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
 	r.id AS rId, r.authorId AS rAuthorId, r.postId AS rPostId, r.commentId AS rCommentId, r.chatId AS rChatId, r.reaction,
     f.id AS fId, f.followerId AS fFollowerId, f.followingId AS fFollowingId,
     gr.id AS grId, gr.senderId AS grSenderId, gr.receiverId AS grReceiverId, gr.groupId AS grGroupId, gr.type AS grType, gr.status as grStatus,
+    groupEvent.id AS groupEventId, groupEvent.groupId AS groupEventGroupId, groupEvent.title AS groupEventTitle,
 
 	chatUser.id AS chatUserId,
 	chatUser.firstName || ' ' || chatUser.lastName AS chatUserName,
@@ -119,7 +131,12 @@ func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
     grUser.id AS grUserId,
 	grUser.firstName || ' ' || grUser.lastName AS grUserName,
 	grUser.nickname AS grUserNickname,
-	grUser.profilePicture AS grUserPfp
+	grUser.profilePicture AS grUserPfp,
+
+    groupEventUser.id AS groupEventUserId,
+    groupEventUser.firstName || ' ' || groupEventUser.lastName AS groupEventUserName,
+    groupEventUser.nickname AS groupEventUserNickname,
+    groupEventUser.profilePicture AS groupEventUserPfp
 
 	FROM Notifications n
 	LEFT JOIN Chats c on n.chatId = c.id
@@ -137,8 +154,11 @@ func NotificationsHandler(w http.ResponseWriter, r *http.Request) {
     LEFT JOIN GroupRequests gr on n.groupRequestId = gr.id
     LEFT JOIN Users grUser on gr.senderId = grUser.id
 
+    LEFT JOIN GroupEvents groupEvent on n.groupEventId = groupEvent.id
+    LEFT JOIN Users groupEventUser on groupEvent.authorId = groupEventUser.id
+
 	WHERE n.receiverId = ?
-	AND n.type IN ('follow_accepted', 'group_request_accepted', 'chat', 'comment', 'reaction')
+	AND n.type IN ('follow_accepted', 'group_request_accepted', 'chat', 'comment', 'reaction', 'group_event')
 	ORDER BY n.createdAt DESC
 	LIMIT ? OFFSET ?
 	)`
