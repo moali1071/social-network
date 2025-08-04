@@ -149,7 +149,15 @@ export const PostCard = ({ post, containerClassName, clickable = true }: PostPro
 					<div className="flex flex-row items-center gap-2">
 						<UserAvatar containerClassname="m-0 size-11" fallback={post.author.name} src={post.author.profilePicture} />
 						<div className="flex flex-col ml-1">
-							<CardTitle className="text-sm">{post.author.name}</CardTitle>
+							<CardTitle
+								className="text-sm cursor-pointer transition-colors duration-200 ease-in-out hover:text-blue-500 dark:hover:text-blue-400"
+								onClick={e => {
+									e.stopPropagation();
+									router.push(post.author.nickname ? `/${post.author.nickname}` : `/profile/${post.author.id}`);
+								}}
+							>
+								{post.author.name}
+							</CardTitle>
 							<CardDescription className="text-xs">{post.author.nickname}</CardDescription>
 						</div>
 					</div>
