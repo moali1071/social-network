@@ -90,7 +90,7 @@ export const PostCard = ({ post, containerClassName, clickable = true }: PostPro
 				},
 			);
 
-			queryClient.setQueryData(["posts", post.id], (oldData: { post: PostCardPost }) => {
+			queryClient.setQueryData(["post", post.id.toString()], (oldData: { post: PostCardPost }) => {
 				if (oldData) {
 					return {
 						...oldData,
