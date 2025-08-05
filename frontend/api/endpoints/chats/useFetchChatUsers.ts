@@ -34,7 +34,7 @@ export function useFetchChatUsers(params: Params, options?: InfiniteQueryOptions
 	const request = async ({ pageParam = 0 }: { pageParam?: number }): Promise<Response> => {
 		const response = await client.get("/chats/list", {
 			params: {
-				limit: params.limit || 10,
+				limit: params.limit,
 				offset: pageParam,
 				user: params.userId,
 				search: params.search,

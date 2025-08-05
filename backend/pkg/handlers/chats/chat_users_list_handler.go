@@ -14,7 +14,7 @@ func ChatUsersListHandler(w http.ResponseWriter, r *http.Request) {
 	limit := params.Get("limit")
 	offset := params.Get("offset")
 
-	query := `SELECT json_group_array(
+	baseQuery := `SELECT json_group_array(
 		json_object(
 			'id', id,
 			'name', firstName || ' ' || lastName,
@@ -39,11 +39,23 @@ func ChatUsersListHandler(w http.ResponseWriter, r *http.Request) {
 		AND (
 			firstName || ' ' || lastName LIKE '%' || ? || '%'
 			OR nickname LIKE '%' || ? || '%'
-		)
-        LIMIT ? OFFSET ?
-    )`
+		)`
 
-	stmt, err := sqlite.GetDB().Prepare(query)
+	args := []interface{}{userId, userId, search, search}
+
+	if limit != "" {
+		baseQuery += " LIMIT ?"
+		args = append(args, limit)
+
+		if offset != "" {
+			baseQuery += " OFFSET ?"
+			args = append(args, offset)
+		}
+	}
+
+	baseQuery += ")"
+
+	stmt, err := sqlite.GetDB().Prepare(baseQuery)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		utils.LogInfo("ChatUsersListHandler", err.Error())
@@ -52,7 +64,7 @@ func ChatUsersListHandler(w http.ResponseWriter, r *http.Request) {
 	defer stmt.Close()
 
 	var chatUsers string
-	err = stmt.QueryRow(userId, userId, search, search, limit, offset).Scan(&chatUsers)
+	err = stmt.QueryRow(args...).Scan(&chatUsers)
 	if err != nil || chatUsers == "" {
 		chatUsers = "[]" // Ensure empty array when no data
 	}

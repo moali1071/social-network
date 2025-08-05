@@ -8,6 +8,7 @@ import { LogoutButton, UserAvatar } from "../common";
 import { Skeleton } from "../ui/skeleton";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { useFetchChatUsers } from "@/api/endpoints/chats/useFetchChatUsers";
 import {
 	useFetchIsPendingFollowRequest,
 	useFollowRequestAccept,
@@ -33,6 +34,10 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 	const isCurrentUser = currentUser?.id === user.id;
 
 	const queryClient = useQueryClient();
+
+	const { data: chatUsersData } = useFetchChatUsers({ userId: currentUser?.id || 0 }, { enabled: !!currentUser });
+	const chatUsers = chatUsersData?.pages.flatMap(page => page.chatUsers) || [];
+	const canMsg = chatUsers.some(chatUser => chatUser.id === user.id);
 
 	const { data: isPendingData, isLoading: isLoadingIsPending } = useFetchIsPendingFollowRequest(
 		{ id: user.id || 0, userId: currentUser?.id || 0 },
@@ -103,7 +108,7 @@ export const ProfileHeader = (props: ProfileHeaderProps) => {
 					<div className="flex gap-2">
 						<FollowButton user={user} />
 
-						<Button onClick={() => router.push(`/messages?userId=${user.id}`)}>
+						<Button disabled={!canMsg} onClick={() => router.push(`/messages?userId=${user.id}`)}>
 							<i className="fas fa-envelope"></i>
 							Message
 						</Button>
