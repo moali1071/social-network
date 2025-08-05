@@ -35,16 +35,12 @@ export const PostCard = ({ post, containerClassName, clickable = true }: PostPro
 	const { user } = useAuth();
 	const router = useRouter();
 
-	const [isLiked, setIsLiked] = useState(post.isLiked);
 	const [animate, setAnimate] = useState(false);
-	const [likeCount, setLikeCount] = useState(post.likeCount);
 
 	const queryClient = useQueryClient();
 
 	const { mutate } = usePostLikeReaction({
 		onMutate: () => {
-			setIsLiked(prev => !prev);
-			setLikeCount(prev => (isLiked ? prev - 1 : prev + 1));
 			setAnimate(true);
 			setTimeout(() => setAnimate(false), 300);
 
@@ -54,15 +50,15 @@ export const PostCard = ({ post, containerClassName, clickable = true }: PostPro
 					if (oldData) {
 						const updatedPosts = oldData.pages.map(page => ({
 							...page,
-							posts: page.posts.map(post => {
-								if (post.id === post.id) {
+							posts: page.posts.map(p => {
+								if (post.id === p.id) {
 									return {
-										...post,
-										isLiked: !isLiked,
-										likeCount: isLiked ? post.likeCount - 1 : post.likeCount + 1,
+										...p,
+										isLiked: !post.isLiked,
+										likeCount: post.isLiked ? p.likeCount - 1 : p.likeCount + 1,
 									};
 								}
-								return post;
+								return p;
 							}),
 						}));
 						return { ...oldData, pages: updatedPosts };
@@ -77,15 +73,15 @@ export const PostCard = ({ post, containerClassName, clickable = true }: PostPro
 					if (oldData) {
 						const updatedPosts = oldData.pages.map(page => ({
 							...page,
-							posts: page.posts.map(post => {
-								if (post.id === post.id) {
+							posts: page.posts.map(p => {
+								if (post.id === p.id) {
 									return {
-										...post,
-										isLiked: !isLiked,
-										likeCount: isLiked ? post.likeCount - 1 : post.likeCount + 1,
+										...p,
+										isLiked: !post.isLiked,
+										likeCount: post.isLiked ? p.likeCount - 1 : p.likeCount + 1,
 									};
 								}
-								return post;
+								return p;
 							}),
 						}));
 						return { ...oldData, pages: updatedPosts };
@@ -100,8 +96,13 @@ export const PostCard = ({ post, containerClassName, clickable = true }: PostPro
 						...oldData,
 						post: {
 							...oldData.post,
-							isLiked: !isLiked,
-							likeCount: isLiked ? oldData.post.likeCount - 1 : oldData.post.likeCount + 1,
+							isLiked: post.id === oldData.post.id ? !post.isLiked : oldData.post.isLiked,
+							likeCount:
+								post.id === oldData.post.id
+									? post.isLiked
+										? oldData.post.likeCount - 1
+										: oldData.post.likeCount + 1
+									: oldData.post.likeCount,
 						},
 					};
 				}
@@ -176,10 +177,10 @@ export const PostCard = ({ post, containerClassName, clickable = true }: PostPro
 			<CardFooter className="gap-4 ml-0 md:ml-[3.2rem]">
 				<Button className="w-[6rem] data-no-propagation" onClick={e => handleLike(e)}>
 					<i
-						className={`${isLiked ? "fa-solid text-red-500" : "fa-regular"} fa-lg fa-heart 
+						className={`${post.isLiked ? "fa-solid text-red-500" : "fa-regular"} fa-lg fa-heart 
 							${animate ? "animate-pop" : ""}`}
 					></i>
-					{likeCount}
+					{post.likeCount}
 				</Button>
 				<PostReply post={post} />
 			</CardFooter>
